@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action 12 — Adhérents</title>
+<meta name="description" content="Application de gestion d'un club de course à pied : chaque coureur remplit sa fiche adhérent, déclare sa cotisation, répond aux événements et donne ses disponibilités pour les journées de bénévolat. Un espace bureau réservé affiche les tableaux de suivi. Aux couleurs du club : sarcelle profond et vert citron, avec le logo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: club associatif, direct et chaleureux, outil de tous les jours.
+   IDEA: l'affiche du club : fond sarcelle profond, vert citron, logo du coureur.
+   PICTURE: le logo Action 12 dans un bandeau sarcelle avec un trait citron en diagonale.
+   COLOUR and TYPE: sarcelle #12353b, vert #88c53a, crème #f4eddb, sable #e8c477 ; Barlow Condensed + Barlow.
+   LAYOUT: une colonne calme pour les coureurs ; tableaux larges et compteurs pour le bureau. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f1e6,#0e2a2f);--card:light-dark(#fff,#16393f);--ink:light-dark(#12353b,#f4eddb);--mute:light-dark(#4f6466,#9fb7b8);--line:light-dark(#dcd6c6,#2b5157);--teal:#12353b;--teal2:#19444a;--lime:#88c53a;--sand:#e8c477;--track:var(--teal);--bib:var(--lime);--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#a35a00,#ffb44d);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:30px;margin-bottom:6px}h3{font-size:22px}
+.hero{background:linear-gradient(135deg,transparent 0 78%,rgba(136,197,58,.9) 78% 79.2%,transparent 79.2%),linear-gradient(160deg,#12353b,#19444a);color:#f4eddb;padding:24px max(5vw,16px) 0}
+.logo{display:block;width:min(340px,80vw);height:auto;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 52%,#000 62%,transparent 100%)}
+.hero h1{color:var(--lime)}
+.hero-in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap-reverse;gap:12px 28px;align-items:center;justify-content:space-between}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero p{margin:6px 0 18px;max-width:46ch;opacity:.92}
+nav{display:flex;gap:6px;flex-wrap:wrap;max-width:1100px;margin:22px auto 0}
+nav a{color:#f4eddb;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px 8px 0 0;background:rgba(0,0,0,.18);min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:28px max(5vw,16px) 60px}
+.col{max-width:700px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+.lead{color:var(--mute);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:14px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:70px}
+:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--lime);border-color:var(--lime);color:#12353b}
+button[disabled]{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.check{display:flex;gap:10px;align-items:center;font-weight:600}
+.rgpd{background:rgba(136,197,58,.1);border:1px solid rgba(136,197,58,.45);border-radius:10px;padding:8px 12px;font-size:.92em}.rgpd summary{cursor:pointer;font-weight:700}.rgpd p{margin:6px 0}
+.check input{width:22px;height:22px;min-height:0;margin:0}
+.msg{font-size:14px;color:var(--mute)}
+.ev{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.date{font:800 28px/1 "Barlow Condensed";text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px}
+.date small{display:block;font:600 13px Barlow;color:var(--mute);text-transform:capitalize}
+.ev p{margin:2px 0 8px;color:var(--mute);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 14px}
+.seg button[aria-pressed=true].oui{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button[aria-pressed=true].non{background:var(--no);border-color:var(--no);color:#fff}
+.seg button[aria-pressed=true].pe{background:var(--warn);border-color:var(--warn);color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.no{color:var(--no)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font:800 clamp(30px,5vw,42px)/1 "Barlow Condensed"}
+.kpi span{font-size:14px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs a{font-weight:600;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.tabs a[aria-selected=true]{background:var(--lime);color:#12353b;border-color:var(--lime)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.names{font-size:14px;color:var(--mute)}
+.hb{display:grid;grid-template-columns:minmax(70px,150px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px;margin:3px 0}.hb .bar{margin:0;height:14px}.hb b{text-align:right}.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}.gal figure{margin:0;position:relative}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:var(--bg)}.gal figcaption{font-size:13px;color:var(--mute)}
+.mini{padding:4px 12px;min-height:36px;font-size:14px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) 130px 110px;gap:8px;align-items:end;margin-top:6px}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res .who{grid-column:1/-1}}
+.neg{color:var(--no)}.pos{color:var(--ok)}
+.paylink{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;background:var(--lime);color:#12353b;font-weight:600;text-decoration:none}
+.maplink{color:light-dark(#2f6b12,var(--lime));font-weight:600}
+.fam{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.who{font-weight:600;margin:10px 0 4px}
+.notice{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px}
+.sample{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){.grid,.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.ev{grid-template-columns:64px minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.saved{animation:pop .5s}@keyframes pop{from{transform:scale(.9);opacity:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Espace adhérents</h1>
+      <p style="margin:2px 0 0;font-weight:600;opacity:.85">Saison <span id="saisonTxt">2026–2027</span><span id="bibNum"></span></p>
+      <p>Entraînements, courses, bénévolat et inscription : tout le club au même endroit.</p>
+    </div>
+    <img class="logo" src="logo.jpg" alt="Logo Action 12 Aveyron" width="520" height="270">
+  </div>
+  <nav>
+    <a href="#entrainements" id="navC">Espace coureur</a>
+    <a href="#bureau-entrainements" id="navB" hidden>Espace bureau</a>
+    <span id="acct" hidden style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="acctMail" style="font-size:14px;opacity:.85"></span><button type="button" data-logout class="mini" style="background:rgba(0,0,0,.25);color:#f4eddb;border-color:transparent">Se déconnecter</button></span>
+  </nav>
+</header>
+
+<main>
+  <section id="auth" class="card col" hidden>
+    <h2 id="authTitle">Connexion</h2>
+    <p class="lead" id="authLead">Connectez-vous avec votre adresse e-mail et votre mot de passe.</p>
+    <form id="fAuth" class="grid">
+      <label class="full">E-mail<input name="email" type="email" required autocomplete="email"></label>
+      <label class="full">Mot de passe<input name="pass" type="password" minlength="6" required autocomplete="current-password"></label>
+      <label class="full" id="pass2Lbl" hidden>Confirmer le mot de passe<input name="pass2" type="password" minlength="6" autocomplete="new-password"></label>
+      <label class="check full" id="rgpdLbl" hidden style="font-weight:500"><input type="checkbox" name="rgpdOk"> <span>J'ai compris que l'association Action 12 utilise mes données pour gérer mon adhésion. Elles sont vues seulement par moi et le bureau, hébergées dans l'Union européenne, et supprimées au plus tard une saison après ma dernière cotisation. Le détail est dans ma fiche.</span></label>
+      <div class="row full" style="margin-top:0"><button class="main" type="submit" id="authBtn">Se connecter</button><span class="msg" id="mAuth"></span></div>
+    </form>
+    <div class="row"><button type="button" id="authSwitch">Pas encore de compte ? Créer un compte</button><button type="button" id="authForgot">Mot de passe oublié</button></div>
+  </section>
+  <section id="verify" class="card col" hidden>
+    <h2>Vérifiez votre adresse e-mail</h2>
+    <p class="lead">Un lien de confirmation a été envoyé à <b id="vMail"></b>. Cliquez dessus, puis revenez ici.</p>
+    <div class="row"><button type="button" class="main" id="vDone">J'ai confirmé mon adresse</button><button type="button" id="vResend">Renvoyer l'e-mail</button><button type="button" data-logout>Se déconnecter</button><span class="msg" id="mVerify"></span></div>
+  </section>
+  <div id="loading" class="notice">Chargement…</div>
+  <div id="nodb" class="notice" hidden><h3>Connexion impossible</h3><p class="lead">Connectez-vous à votre compte pour remplir votre fiche. Si le problème persiste, prévenez le bureau.</p></div>
+
+  <!-- ESPACE COUREUR -->
+  <div id="vC" class="col" hidden>
+    <div class="tabs" role="tablist">
+      <a role="tab" href="#entrainements" data-t="entr">Entraînements</a>
+      <a role="tab" href="#courses" data-t="course">Courses</a>
+      <a role="tab" href="#covoiturage" data-t="cov">Covoiturage</a>
+      <a role="tab" href="#benevolat" data-t="ben">Bénévolat</a>
+      <a role="tab" href="#inscription" data-t="insc">Inscription</a>
+    </div>
+    <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
+    <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> pour remplir votre fiche.</p>
+
+    <section class="card" data-pane="entr">
+      <h2>Entraînements</h2>
+      <p class="lead">Dites si vous venez aux prochains entraînements. Votre réponse est enregistrée dès que vous cliquez.</p>
+      <div id="lEntr"></div>
+    </section>
+
+    <section class="card" data-pane="course" hidden>
+      <h2>Courses</h2>
+      <p class="lead">Les courses où le club se retrouve. Indiquez si vous participez.</p>
+      <div id="lCourse"></div>
+      <h2 style="margin-top:24px">Mes résultats</h2>
+      <p class="lead">Après une course, indiquez votre temps et votre classement.</p>
+      <div id="lRes"></div>
+      <h2 style="margin-top:24px" hidden>Photos des courses</h2>
+      <div class="fam" data-up hidden><h3>Ajouter des photos</h3><p class="names" style="margin:4px 0 8px">Ne publiez que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select data-upev style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upfile style="display:none"></label><span class="msg" data-upmsg></span></div></div><p class="names" data-noup hidden>L'ajout de photos n'est pas disponible avec votre compte, mais vous pouvez voir celles des autres.</p>
+      <div id="lPhotos"></div>
+    </section>
+
+    <section class="card" data-pane="cov" hidden>
+      <h2>Covoiturage</h2>
+      <p class="lead">Proposez votre voiture ou montez dans celle d'un autre. Les frais sont partagés à parts égales entre tous les occupants, conducteur compris, et les comptes sont soldés entre adhérents tous les trois mois. Tarif : <b id="prixKmTxt"></b> par km.</p>
+      <div id="covMine"></div>
+      <div id="lCov"></div>
+    </section>
+
+    <section class="card" data-pane="ben" id="benevolat" hidden>
+      <h2>Journées de bénévolat</h2>
+      <p class="lead">Cochez les journées où vous pouvez donner un coup de main. C'est grâce à ce temps donné que l'association peut vous offrir votre licence.</p>
+      <div id="benCount" hidden></div>
+      <div id="lBen"></div>
+    </section>
+
+    <div data-pane="insc" hidden>
+    <section class="card">
+      <h2>Ma fiche adhérent</h2>
+      <p class="lead">Ces informations ne sont visibles que par vous et par le bureau.</p>
+      <form id="fInfos" class="grid">
+        <label>Prénom<input name="prenom" required autocomplete="given-name"></label>
+        <label>Nom<input name="nom" required autocomplete="family-name"></label>
+        <label>Date de naissance<input name="naissance" type="date"></label>
+        <label>Téléphone<input name="tel" type="tel" autocomplete="tel"></label>
+        <label class="full">E-mail<input name="email" type="email" autocomplete="email"></label>
+        <label class="full">Adresse<input name="adresse" autocomplete="street-address"></label>
+        <label>Type de licence<select name="typeLicence"><option value="">— choisir —</option><option>FFA</option><option>FFS</option><option>FFPM</option><option>Adhérent</option></select></label>
+        <label>N° de licence (si licencié)<input name="licence"></label>
+        <label class="full">Certificat médical / PPS du<input name="certificat" type="date"></label>
+        <label>Contact d'urgence (nom)<input name="urgNom"></label>
+        <label>Contact d'urgence (tél.)<input name="urgTel" type="tel"></label>
+        <label>Taille de maillot<select name="taille"><option value="">— choisir —</option><option value="4 ans">4 ans</option><option value="6 ans">6 ans</option><option value="8 ans">8 ans</option><option value="10 ans">10 ans</option><option value="12 ans">12 ans</option><option value="14 ans">14 ans</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></label>
+        <details class="rgpd full"><summary>Vos données personnelles (RGPD) : à lire</summary>
+          <p><b>Responsable :</b> l'association Action 12 (Laissac-Séverac).</p>
+          <p><b>À quoi elles servent :</b> gérer votre adhésion et votre cotisation, demander votre licence, organiser les entraînements, les courses, le covoiturage et le bénévolat, et prévenir votre contact en cas d'urgence.</p>
+          <p><b>Qui les voit :</b> vous et les membres du bureau. Pour une licence, les informations nécessaires sont transmises à la fédération concernée (FFA, FFS ou FFPM). Votre nom apparaît aux autres adhérents quand vous proposez ou rejoignez un covoiturage. Rien n'est vendu ni utilisé pour de la publicité.</p>
+          <p><b>Hébergement :</b> Google Firebase, sur des serveurs situés dans l'Union européenne.</p>
+          <p><b>Durée :</b> pendant votre adhésion, puis au plus une saison après votre dernière cotisation. Votre fiche est ensuite supprimée.</p>
+          <p><b>Certificat médical :</b> seule sa date est enregistrée, jamais le document.</p>
+          <p><b>Vos droits :</b> vous pouvez consulter et corriger votre fiche ici à tout moment, et demander au bureau une copie de vos données ou leur suppression. Si vous inscrivez des membres de votre famille, merci de les informer de ces règles. En cas de désaccord, vous pouvez saisir la CNIL (cnil.fr).</p>
+        </details>
+        <label class="check full"><input type="checkbox" name="rgpd" required> J'ai pris connaissance de l'information sur mes données personnelles ci-dessus</label>
+        <label class="check full"><input type="checkbox" name="droitImage"> J'accepte que le club publie des photos où j'apparais</label>
+        <div class="row full"><button class="main" type="submit">Enregistrer ma fiche</button><span class="msg" id="mInfos"></span></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Ma famille</h2>
+      <p class="lead">Inscrivez ici les membres de votre famille (enfants, conjoint…). Ils utilisent votre compte : vous répondrez pour eux aux entraînements, courses et journées de bénévolat.</p>
+      <div id="famList"></div>
+      <div class="row"><button type="button" id="famAdd">+ Ajouter un membre</button><button type="button" class="main" id="famSave">Enregistrer la famille</button><span class="msg" id="mFam"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Ma cotisation · saison <span id="cotSaison"></span></h2>
+      <p class="lead">Une cotisation unique de <b>15 € par personne</b>. <span id="cotTotal"></span> Indiquez comment vous avez réglé, le bureau confirme la réception.</p>
+      <p class="notice" style="padding:14px 16px;margin:0 0 16px"><b>Votre licence est payée par l'association.</b> En retour, le club compte sur vous pour donner un peu de votre temps lors des journées de bénévolat.</p>
+      <p class="row" style="margin:0 0 16px"><a class="paylink" href="https://www.helloasso.com/associations/action-12/boutiques/maillot-enfant-action-12" target="_blank" rel="noopener">Payer en ligne sur HelloAsso</a><span class="msg">Puis revenez ici cocher « J'ai payé » avec le mode « En ligne ».</span></p>
+      <form id="fCot" class="grid">
+        <label>Formule<select name="formule" id="selFormule"></select></label>
+        <label>Mode de paiement<select name="mode"><option value="">— choisir —</option><option>Virement</option><option>Chèque</option><option>Espèces</option><option>En ligne</option></select></label>
+        <label>Date du paiement<input name="datePaiement" type="date"></label>
+        <label class="check" style="align-self:end"><input type="checkbox" name="paye"> J'ai payé</label>
+                <div class="row full"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mCot"></span></div>
+      </form>
+    </section>
+    </div>
+  </div>
+
+  <!-- ESPACE BUREAU -->
+  <div id="vB" hidden>
+    <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur.</p><textarea id="annTxt" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" role="tablist">
+      <a role="tab" href="#bureau-entrainements" data-t="entr">Entraînements</a>
+      <a role="tab" href="#bureau-courses" data-t="course">Courses</a>
+      <a role="tab" href="#bureau-covoiturage" data-t="cov">Covoiturage</a>
+      <a role="tab" href="#bureau-benevolat" data-t="ben">Bénévolat</a>
+      <a role="tab" href="#bureau-inscription" data-t="insc">Inscription</a>
+      <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
+    </div>
+
+    <section class="card" data-pane="entr">
+      <h2>Entraînements</h2>
+      <form id="fNewEntr" class="grid" data-cat="entr">
+        <label class="full">Titre<input name="titre" required placeholder="Ex. Fractionné sur piste"></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Heure<input name="heure" type="time"></label>
+        <label>Lieu<input name="lieu"></label>
+        <label>Détails (allure, distance…)<input name="details"></label>
+        <label class="check full"><input type="checkbox" name="hebdo"> Toutes les semaines : le lendemain, l'entraînement passe automatiquement à la semaine suivante et les réponses repartent à zéro</label>
+        <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter l'entraînement">Ajouter l'entraînement</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
+      </form>
+      <div id="bEntr" style="margin-top:20px"></div>
+    </section>
+
+    <section class="card" data-pane="course" hidden>
+      <h2>Courses</h2>
+      <form id="fNewCourse" class="grid" data-cat="course">
+        <label class="full">Titre<input name="titre" required placeholder="Ex. Trail des Monts"></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Heure<input name="heure" type="time"></label>
+        <label>Lieu<input name="lieu"></label>
+        <label class="full">Formats proposés, séparés par des virgules<input name="formats" placeholder="Ex. 10 km, 21 km, 42 km"></label>
+        <label>Places maximum (vide = illimité)<input name="placesMax" type="number" min="1"></label>
+        <label>Date limite d'inscription<input name="limite" type="date"></label>
+        <label class="full">Site internet de la course<input name="site" type="url" placeholder="https://…"></label>
+        <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter la course">Ajouter la course</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
+      </form>
+      <div id="bCourse" style="margin-top:20px"></div>
+      <h2 style="margin-top:24px">Résultats du club</h2>
+      <div id="bRes"></div>
+      <h2 style="margin-top:24px" hidden>Photos des courses</h2>
+      <div class="fam" data-up hidden><h3>Ajouter des photos</h3><p class="names" style="margin:4px 0 8px">Ne publiez que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select data-upev style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upfile style="display:none"></label><span class="msg" data-upmsg></span></div></div><p class="names" data-noup hidden>L'ajout de photos n'est pas disponible avec votre compte, mais vous pouvez voir celles des autres.</p>
+      <div id="bPhotos"></div>
+    </section>
+
+    <section class="card" data-pane="cov" hidden>
+      <h2>Covoiturage</h2>
+      <form id="fPrix" class="row" style="margin-top:0"><label>Tarif au km (€)<input name="prixKm" type="number" step="0.01" min="0" style="width:140px"></label><button class="main" type="submit">Enregistrer le tarif</button><span class="msg" id="mPrix"></span></form>
+      <div class="fam" style="margin-top:20px"><div class="row" style="margin-top:0;justify-content:space-between"><h3>Récapitulatif trimestriel</h3><select id="covQ" style="width:auto;margin:0"></select></div>
+        <div id="covRecap"></div>
+        <div class="row"><button type="button" id="covCsv">Télécharger le CSV</button><button type="button" class="main" id="covDone"></button><span class="msg" id="mCovB"></span></div>
+      </div>
+      <h3 style="margin-top:20px">Voitures des prochains événements</h3>
+      <div id="bCov" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card" data-pane="ben" hidden>
+      <h2>Journées de bénévolat</h2>
+      <form id="fNewBen" class="grid">
+        <label class="full">Mission<input name="titre" required placeholder="Ex. Ravitaillement de la course du club"></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Bénévoles nécessaires<input name="besoin" type="number" min="1" value="5"></label>
+        <label class="full">Lieu / horaires<input name="lieu"></label>
+        <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter la journée">Ajouter la journée</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
+      </form>
+      <div id="bBen" style="margin-top:20px"></div>
+      <h2 style="margin-top:24px">Compteur de la saison</h2>
+      <p class="lead">Journées où chaque adhérent s'est déclaré disponible depuis le 1er septembre.</p>
+      <table class="stack"><thead><tr><th>Adhérent</th><th style="text-align:right">Journées passées</th><th style="text-align:right">À venir</th></tr></thead><tbody id="tbBen"></tbody></table>
+    </section>
+
+    <section class="card" data-pane="stats" hidden>
+      <h2>Statistiques de la saison</h2>
+      <p class="lead" id="statsSub"></p>
+      <div class="kpis" id="statsKpi"></div>
+      <h3>Fréquentation des entraînements</h3><div id="stEntr"></div>
+      <h3 style="margin-top:20px">Participants par course</h3><div id="stCourse"></div>
+      <h3 style="margin-top:20px">Bénévoles par journée</h3><div id="stBen"></div>
+    </section>
+
+    <section class="card" data-pane="insc" hidden>
+      <div class="row" style="margin-top:0;justify-content:space-between">
+        <h2>Inscriptions · saison <span id="bSaison"></span></h2>
+        <div class="row" style="margin-top:0"><input id="q" placeholder="Rechercher un nom…" style="width:220px;margin:0"><button id="btnCsv">Télécharger le CSV</button><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mCsv"></span></div>
+      </div>
+      <div class="fam" style="margin-bottom:14px"><h3>Accès à l'espace bureau</h3><p class="names" style="margin:4px 0 8px">Une adresse e-mail par ligne. La personne doit avoir créé son compte et confirmé son adresse.</p><textarea id="bureauMails" placeholder="prenom.nom@exemple.fr"></textarea><div class="row"><button type="button" class="main" id="bureauSave">Enregistrer</button><span class="msg" id="mBureau"></span></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Changement de saison</h3><p class="names" style="margin:4px 0 0">En début de saison, passez à la suivante : les fiches et les familles sont gardées, les cotisations et les paiements repartent à zéro.</p>
+        <div class="row"><button type="button" id="btnSaison"></button><span class="msg" id="mSaison"></span></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Retirer des adhérents</h3><p class="names" style="margin:4px 0 0">Chaque ligne du tableau a un bouton « Retirer ». En début de saison, affichez les foyers qui n'ont pas encore payé pour retirer ceux qui ne reviennent pas. Pensez à faire une sauvegarde complète avant.</p><p class="names" id="rgpdOld" style="margin:6px 0 0"></p>
+        <div class="row"><label class="check"><input type="checkbox" id="onlyOld"> Non réinscrits cette saison uniquement</label><label class="check"><input type="checkbox" id="onlyRgpd"> À supprimer (RGPD) uniquement</label><span class="msg" id="mDel"></span></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Tailles de maillot</h3><div id="tailles"></div><div class="row"><button type="button" id="btnTailles">Télécharger la liste des tailles (CSV)</button><span class="msg" id="mTailles"></span></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Groupe WhatsApp</h3><p class="names" style="margin:4px 0 0">Les foyers pas encore ajoutés au groupe sont marqués « Nouveau ». <span id="waCount"></span></p>
+        <div class="row"><label class="check"><input type="checkbox" id="onlyNew"> Nouveaux arrivants uniquement</label></div>
+        <div class="row"><button type="button" id="waCopy">Copier les contacts des nouveaux</button><button type="button" id="waCsv">Contacts pour le téléphone (CSV)</button><button type="button" class="main" id="waDone">Marquer comme ajoutés au groupe</button><span class="msg" id="mWa"></span></div></div>
+      <table class="stack"><thead><tr><th>Nom</th><th>Contact</th><th>Certificat</th><th>Cotisation</th><th>Bureau</th></tr></thead><tbody id="tbAdh"></tbody></table>
+    </section>
+  </div>
+<div id="csvBox" class="card" style="position:fixed;inset:auto 12px 12px 12px;max-width:900px;margin:auto;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px" hidden>
+  <div class="row" style="margin-top:0;justify-content:space-between"><b id="csvName"></b><button type="button" id="csvClose">Fermer</button></div>
+  <p class="msg">Le tableau est sélectionné : faites Ctrl+C (ou Cmd+C), puis collez-le dans Excel ou Google Sheets.</p>
+  <textarea id="csvTxt" readonly style="min-height:200px;font:13px monospace;white-space:pre"></textarea>
+</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+{
+/* Configuration du projet Firebase du club (informations publiques) */
+const firebaseConfig = {apiKey:"AIzaSyCB-bT67Jh68oqLp8mKO6HNpnnuq_8d1Us",authDomain:"action-12.firebaseapp.com",projectId:"action-12",storageBucket:"action-12.firebasestorage.app",messagingSenderId:"685823612992",appId:"1:685823612992:web:f6bad59b0e68102612e7a5"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true,merge:true});auth.languageCode="fr";
+const q=s=>document.querySelector(s);
+const ERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"E-mail ou mot de passe incorrect.","auth/user-not-found":"Aucun compte avec cette adresse.","auth/email-already-in-use":"Un compte existe déjà avec cette adresse : connectez-vous.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/invalid-email":"Adresse e-mail invalide.","auth/too-many-requests":"Trop de tentatives, réessayez dans quelques minutes.","auth/network-request-failed":"Pas de connexion internet."};
+const msg=e=>ERR[e&&e.code]||"Une erreur est survenue, réessayez.";
+let mode="login",ready=null;const waitUser=new Promise(r=>ready=r);
+function setMode(m){mode=m;q("#authTitle").textContent=m==="login"?"Connexion":"Créer mon compte";q("#authLead").textContent=m==="login"?"Connectez-vous avec votre adresse e-mail et votre mot de passe.":"Choisissez votre adresse e-mail et un mot de passe d'au moins 6 caractères. Une famille n'a besoin que d'un compte.";
+  q("#authBtn").textContent=m==="login"?"Se connecter":"Créer mon compte";q("#authSwitch").textContent=m==="login"?"Pas encore de compte ? Créer un compte":"Déjà un compte ? Se connecter";q("#pass2Lbl").hidden=m==="login";q("#rgpdLbl").hidden=m==="login";q("#mAuth").textContent=""}
+q("#authSwitch").addEventListener("click",()=>setMode(mode==="login"?"signup":"login"));
+q("#fAuth").addEventListener("submit",async e=>{e.preventDefault();const f=e.target.elements,em=f.email.value.trim(),pw=f.pass.value;
+  if(mode==="signup"&&!f.rgpdOk.checked){q("#mAuth").textContent="Merci de cocher la case sur vos données personnelles.";return}
+  if(mode==="signup"&&pw!==f.pass2.value){q("#mAuth").textContent="Les deux mots de passe ne correspondent pas.";return}
+  q("#mAuth").textContent="…";
+  try{if(mode==="login")await auth.signInWithEmailAndPassword(em,pw);else{const c=await auth.createUserWithEmailAndPassword(em,pw);await c.user.sendEmailVerification()}q("#mAuth").textContent=""}catch(err){q("#mAuth").textContent=msg(err)}});
+q("#authForgot").addEventListener("click",async()=>{const em=q("#fAuth").elements.email.value.trim();if(!em){q("#mAuth").textContent="Indiquez d'abord votre e-mail ci-dessus.";return}
+  try{await auth.sendPasswordResetEmail(em);q("#mAuth").textContent="E-mail de réinitialisation envoyé ✓"}catch(err){q("#mAuth").textContent=msg(err)}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-logout]"))auth.signOut().then(()=>location.reload())});
+q("#vResend").addEventListener("click",()=>auth.currentUser.sendEmailVerification().then(()=>q("#mVerify").textContent="E-mail renvoyé ✓").catch(err=>q("#mVerify").textContent=msg(err)));
+q("#vDone").addEventListener("click",async()=>{await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);location.reload()}else q("#mVerify").textContent="Adresse pas encore confirmée."});
+auth.onAuthStateChanged(async u=>{q("#loading").hidden=true;
+  if(!u){q("#auth").hidden=false;q("#verify").hidden=true;return}
+  q("#auth").hidden=true;q("#acct").hidden=false;q("#acctMail").textContent=u.email;
+  if(!u.emailVerified){q("#verify").hidden=false;q("#vMail").textContent=u.email;return}
+  q("#verify").hidden=true;q("#loading").hidden=false;
+  /* récupérer une fiche importée de l'ancienne appli, si l'adresse correspond */
+  try{const me=await fs.collection("adherents").doc(u.uid).get();if(!me.exists){const old=await fs.collection("anciens").where("email","==",u.email.toLowerCase()).limit(1).get();
+    if(!old.empty){const d=old.docs[0];await fs.collection("adherents").doc(u.uid).set(d.data().fiche||{});await d.ref.delete()}}}catch(err){console.warn(err)}
+  let bureau=false;try{await fs.collection("config").doc("bureau").get();bureau=true}catch(e){bureau=false}
+  ready({u,bureau})});
+const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?"text/csv":/\.json$/.test(filename)?"application/json":/\.ics$/.test(filename)?"text/calendar":"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{status:"saved"}}};
+window.claude={use:async n=>{if(n==="downloads")return dl;if(n==="assets")return null;const{u,bureau}=await waitUser;
+  if(n==="db")return fs;if(n==="user")return{id:async()=>u.uid,canEdit:async()=>bureau,isOwner:async()=>false};return null}};
+}
+</script>
+<script>
+{
+const FORMULES=[["unique","Cotisation annuelle — 15 € par personne",15]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const pd=s=>{const[y,m,d]=String(s||"").split("-").map(Number);return y?new Date(y,m-1,d):null};
+const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):"—"};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+$("#selFormule").innerHTML=FORMULES.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join("");
+
+let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events=[],bens=[],adhs=[],valids={};
+let saving=Promise.resolve();
+
+const TABS={statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+function show(){
+  const h=location.hash.slice(1);
+  const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
+  const t=TABS[b?h.slice(7):h]||"entr";
+  $("#vC").hidden=v!=="C"||!db;$("#vB").hidden=v!=="B"||!db;
+  $("#navC").setAttribute("aria-current",v==="C"?"page":"false");
+  $("#navB").setAttribute("aria-current",v==="B"?"page":"false");
+  const root=b?$("#vB"):$("#vC");
+  for(const a of root.querySelectorAll(".tabs a"))a.setAttribute("aria-selected",a.dataset.t===t);
+  for(const s of root.querySelectorAll("[data-pane]"))s.hidden=s.dataset.pane!==t;
+}
+addEventListener("hashchange",show);
+
+/* ---------- Coureur ---------- */
+const PRIX=15;
+const curS=()=>cfg.saison||"2026-2027",sLbl=v=>String(v).replace("-","–");
+const nextS=v=>{const y=+String(v).slice(0,4)+1;return y+"-"+(y+1)};
+const prevS=v=>{const y=+String(v).slice(0,4)-1;return y+"-"+(y+1)};
+const tooOld=a=>!!(a.paye&&a.cotSaison&&a.cotSaison<prevS(curS()));
+const payeOk=a=>!!a.paye&&(a.cotSaison||"2026-2027")===curS();
+const recuOk=id=>{const v=valids[id];return!!(v&&v.recu&&(v.saison||"2026-2027")===curS())};
+let famDraft=[],famDirty=false;
+const famOf=a=>Array.isArray(a.famille)?a.famille:[];
+function fillForms(){
+  for(const f of ["#fInfos","#fCot"]) for(const el of $(f).elements){
+    if(!el.name)continue;
+    if(el.type==="checkbox")el.checked=!!me[el.name];else el.value=me[el.name]??(el.name==="formule"?"unique":"");
+  }
+  {const n=((me.prenom||"")+" "+(me.nom||"")).trim();$("#bibNum").textContent=n?" · "+n:"";}
+  if(!famDirty){famDraft=JSON.parse(JSON.stringify(famOf(me)));renderFam()}
+  $("#saisonTxt").textContent=sLbl(curS());$("#cotSaison").textContent=sLbl(curS());
+  if(!payeOk(me)){const f=$("#fCot").elements;f.paye.checked=false;f.datePaiement.value=""}
+  const n=1+famOf(me).length;$("#cotTotal").textContent=n>1?`Pour vous et ${n-1} membre${n>2?"s":""} de votre famille : ${n*PRIX} €.`:`Pour vous seul : ${PRIX} €.`;
+}
+const TAILLES=["","4 ans","6 ans","8 ans","10 ans","12 ans","14 ans","XS","S","M","L","XL","XXL"];
+const FAMF=[["prenom","Prénom","text"],["nom","Nom","text"],["naissance","Date de naissance","date"],["typeLicence","Type de licence","lic"],["licence","N° de licence","text"],["certificat","Certificat / PPS du","date"],["taille","Taille de maillot","taille"]];
+function renderFam(){
+  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
+}
+$("#famList").addEventListener("input",e=>{const el=e.target.closest("[data-n]");if(!el)return;const i=+el.closest(".fam").dataset.i;
+  famDraft[i][el.dataset.n]=el.type==="checkbox"?el.checked:el.value.trim();famDirty=true;$("#mFam").textContent="Modifications non enregistrées"});
+$("#famList").addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(!b)return;famDraft.splice(+b.dataset.rm,1);famDirty=true;renderFam();$("#mFam").textContent="Modifications non enregistrées"});
+$("#famAdd").addEventListener("click",()=>{famDraft.push({mid:newId()});famDirty=true;renderFam();const f=$("#famList").lastElementChild;f&&f.querySelector("input")?.focus()});
+$("#famSave").addEventListener("click",()=>{if(!meLoaded)return;
+  if(famDraft.some(m=>!m.prenom||!m.nom)){$("#mFam").textContent="Indiquez au moins le prénom et le nom de chaque membre.";return}
+  famDirty=false;save({famille:JSON.parse(JSON.stringify(famDraft)),montant:PRIX*(1+famDraft.length)},$("#mFam"));fillForms();renderC()});
+function save(patch,msgEl){
+  if(!meLoaded)return;
+  Object.assign(me,patch,{majLe:new Date().toISOString()});
+  const snapshot=JSON.parse(JSON.stringify(me));
+  saving=saving.then(()=>db.collection("adherents").doc(uid).set(snapshot)).then(()=>{
+    if(msgEl){msgEl.textContent="Enregistré ✓";msgEl.className="msg saved";}
+  }).catch(e=>{if(msgEl)msgEl.textContent="Échec de l'enregistrement, réessayez.";console.error(e)});
+}
+function formData(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:(el.type==="number"?Number(el.value):el.value.trim())}return o}
+$("#fInfos").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);if(d.rgpd&&!me.rgpdLe)d.rgpdLe=today();save(d,$("#mInfos"));fillForms();renderC()});
+$("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
+
+const upcoming=list=>list.filter(x=>(x.date||"")>=today()).sort((a,b)=>(a.date+(a.heure||"")).localeCompare(b.date+(b.heure||"")));
+const dateBox=s=>{const d=pd(s);return d?`<div class="date">${d.getDate()}<small>${esc(d.toLocaleDateString("fr-FR",{month:"short"}))}</small><small>${d.getFullYear()}</small></div>`:'<div class="date">?</div>'};
+const cat=x=>x.cat||(x.type==="Course"?"course":"entr");
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function occ(x){if(!x.hebdo||!x.date)return x;const d=pd(x.date),t=pd(today());
+  if(d<t){const w=Math.ceil((t-d)/864e5/7);d.setDate(d.getDate()+7*w)}
+  const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  return{...x,tid:x.id,id:x.id+"@"+ds,date:ds,debut:x.date}}
+const evMeta=x=>[x.hebdo?"Chaque "+JOURS[pd(x.date).getDay()]:"",x.heure,x.lieu,x.details].filter(Boolean).map(esc).join(" · ");
+const gpsUrl=x=>{const g=String(x.gps||"").trim();const m=g.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if(m)return"https://www.google.com/maps/dir/?api=1&destination="+m[1]+","+m[2];return /^https:\/\//.test(g)?g:""};
+const mapLink=x=>{const u=gpsUrl(x);const w=/^https:\/\//.test(String(x.site||"").trim())?String(x.site).trim():"";
+  return (u||w)?`<p class="row" style="margin:0 0 8px;gap:16px">${w?`<a class="maplink" href="${esc(w)}" target="_blank" rel="noopener">Site de la course</a>`:""}${u?`<a class="maplink" href="${esc(u)}" target="_blank" rel="noopener">Voir le lieu et l'itinéraire</a>`:""}</p>`:""};
+const fmtTel=v=>{let d=String(v||"").replace(/[^\d+]/g,"");if(d.startsWith("+33"))d="0"+d.slice(3);return /^0\d{9}$/.test(d)?d.replace(/(\d{2})(?=\d)/g,"$1 "):String(v||"").trim()};
+const qTel=v=>{const t=fmtTel(v);return t?'"=""'+t+'"""':'""'};
+const fmts=x=>String(x.formats||"").split(",").map(t=>t.trim()).filter(Boolean);
+const people=()=>[{k:"me",o:me,n:me.prenom||"Moi"},...famOf(me).map(m=>({k:m.mid,o:m,n:m.prenom||"Membre"}))];
+const pend={},pendBen={},errs={};let flash="";
+const okRow=(id,dirty,has)=>`<div class="row" style="margin-top:10px"><button type="button" class="main" data-ok="${esc(id)}" ${dirty?"":"disabled"}>Valider</button><span class="msg${flash===id?" saved":""}">${flash===id?"Validé ✓":(dirty?"Choix non enregistré":(has?"Réponse enregistrée":""))}</span></div>`;
+const seasonStart=()=>{const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+"-09-01"};
+const nInsc=id=>Object.values(insc).reduce((a,d)=>a+(+((d.ev||{})[id])||0),0);
+function capa(x){const max=+x.placesMax||0,n=nInsc(x.id),late=!!x.limite&&today()>x.limite,full=max>0&&n>=max;return{max,n,late,full,closed:late||full}}
+function capaLine(x){const c=capa(x);if(!c.max&&!x.limite)return"";
+  return`<p class="names" style="margin:0 0 6px">${c.max?`${c.n} / ${c.max} places prises`:""}${c.max&&x.limite?" · ":""}${x.limite?`inscriptions jusqu'au ${esc(fmt(x.limite))}`:""} ${c.late?'<span class="tag no">Inscriptions closes</span>':c.full?'<span class="tag no">Complet</span>':""}</p>`}
+const icsBtn=(k,id)=>`<button type="button" class="mini" data-ics="${k}:${esc(id)}">Ajouter à mon agenda</button>`;
+const icsEsc=v=>String(v||"").replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
+function icsFor(x){const d=String(x.date).replace(/-/g,"");let st,en;
+  if(x.heure){const[h,m]=x.heure.split(":").map(Number),t=new Date(pd(x.date));t.setHours(h,m);const t2=new Date(t.getTime()+2*36e5);
+    const f=v=>v.getFullYear()+String(v.getMonth()+1).padStart(2,"0")+String(v.getDate()).padStart(2,"0")+"T"+String(v.getHours()).padStart(2,"0")+String(v.getMinutes()).padStart(2,"0")+"00";
+    st="DTSTART;TZID=Europe/Paris:"+f(t);en="DTEND;TZID=Europe/Paris:"+f(t2)}
+  else{const t=new Date(pd(x.date));t.setDate(t.getDate()+1);st="DTSTART;VALUE=DATE:"+d;en="DTEND;VALUE=DATE:"+t.getFullYear()+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0")}
+  const desc=[x.details,x.site&&"Site : "+x.site,gpsUrl(x)&&"Itinéraire : "+gpsUrl(x)].filter(Boolean).join("\n");
+  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Action 12//Adherents//FR","BEGIN:VEVENT","UID:"+x.id+"@action12","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",st,en,"SUMMARY:"+icsEsc("Action 12 · "+x.titre),x.lieu?"LOCATION:"+icsEsc(x.lieu):"",desc?"DESCRIPTION:"+icsEsc(desc):"","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-ics]");if(!b)return;const[k,...r]=b.dataset.ics.split(":"),id=r.join(":");
+  const x=k==="b"?bens.find(v=>v.id===id):events.find(v=>v.id===id);if(!x)return;const old=b.textContent;
+  if(!dls){b.textContent="Indisponible sur cet appareil";setTimeout(()=>b.textContent=old,3000);return}
+  dls.save({filename:("action12 "+x.titre+" "+x.date).replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".ics",data:icsFor(x)}).then(()=>{b.textContent="Ajouté ✓"}).catch(()=>{b.textContent="Annulé"}).finally(()=>setTimeout(()=>b.textContent=old,3000))});
+const toSec=t=>{const p=String(t||"").trim().split(/[:h'"]/).filter(Boolean).map(Number);if(!p.length||p.some(isNaN))return Infinity;return p.reduce((a,v)=>a*60+v,0)};
+function resList(){const lim=new Date();lim.setFullYear(lim.getFullYear()-1);const ls=lim.getFullYear()+"-"+String(lim.getMonth()+1).padStart(2,"0")+"-"+String(lim.getDate()).padStart(2,"0");
+  const past=events.filter(x=>cat(x)==="course"&&x.date<today()&&x.date>=ls).sort((a,b)=>b.date.localeCompare(a.date));
+  const out=past.map(x=>{const ps=people().filter(p=>(p.o.presences||{})[x.id]==="oui");if(!ps.length)return"";
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div data-resev="${esc(x.id)}">${ps.map(p=>{const r=(p.o.resultats||{})[x.id]||{};return`<div class="res" data-k="${esc(p.k)}"><div class="who">${esc(p.n)}${(p.o.formats||{})[x.id]?" · "+esc(p.o.formats[x.id]):""}</div><label>Temps<input data-r="temps" placeholder="1:45:30" value="${esc(r.temps||"")}"></label><label>Classement<input data-r="place" type="number" min="1" value="${esc(r.place||"")}"></label></div>`}).join("")}</div>
+    <div class="row"><button type="button" class="main" data-ressave="${esc(x.id)}">Enregistrer</button><span class="msg${flash==="r:"+x.id?" saved":""}">${flash==="r:"+x.id?"Enregistré ✓":""}</span></div></div></div>`}).join("");
+  return out||'<p class="msg">Vos courses passées apparaîtront ici pour saisir vos résultats.</p>'}
+function evList(c){const ev=upcoming(events.filter(x=>cat(x)===c)),ps=people(),multi=ps.length>1;
+  const opts=x=>{const f=fmts(x);return f.length?[...f.map(v=>["oui",v,v]),["non","Absent"]]:[["oui",multi?"Présent":"Je viens"],["non","Absent"]]};
+  return ev.length?ev.map(x=>{const P=pend[x.id]||{},C=capa(x);let dirty=false,has=false;
+    const rows=ps.map(p=>{const sv={v:(p.o.presences||{})[x.id],f:(p.o.formats||{})[x.id]},cur=P[p.k]||sv;
+      if(sv.v)has=true;if(P[p.k]&&(cur.v!==sv.v||(cur.f||"")!==(sv.f||"")))dirty=true;
+      return`${multi?`<div class="who">${esc(p.n)}</div>`:""}<div class="seg" data-ev="${esc(x.id)}" data-k="${esc(p.k)}">${!multi&&fmts(x).length?'<span class="msg" style="width:100%">Choisissez votre format :</span>':""}${opts(x).map(([k,l,f])=>`<button type="button" class="${k}" data-v="${k}"${f?` data-f="${esc(f)}"`:""} aria-pressed="${cur.v===k&&(!f||cur.f===f)}" ${k==="oui"&&C.closed&&sv.v!=="oui"?"disabled":""}>${esc(l)}</button>`).join("")}</div>`}).join("");
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
+function renderC(){
+  renderCov();renderPhotos();
+  $("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();
+  {const ss=seasonStart(),t=today(),ps=people();const txt=ps.map(p=>{const bv=p.o.benevolat||{},ds=bens.filter(b=>bv[b.id]&&b.date>=ss);const a=ds.filter(b=>b.date<t).length,f=ds.length-a;
+    return`${ps.length>1?esc(p.n)+" : ":""}<b>${a}</b> journée${a>1?"s":""} donnée${a>1?"s":""}${f?`, ${f} prévue${f>1?"s":""}`:""}`}).join("<br>");
+   $("#benCount").innerHTML=meLoaded?`<div class="fam"><h3>Ma saison de bénévolat</h3><p style="margin:4px 0 0">${txt}</p></div>`:""}
+  $("#hint").hidden=!meLoaded||!!(me.prenom&&me.nom);
+  const bn=upcoming(bens),ps=people(),multi=ps.length>1;
+  $("#lBen").innerHTML=bn.length?bn.map(x=>{const P=pendBen[x.id]||{};let dirty=false,has=false;
+    const rows=ps.map(p=>{const bv=p.o.benevolat||{},sv=!!bv[x.id],cur=p.k in P?P[p.k]:sv;if(x.id in bv)has=true;if(cur!==sv)dirty=true;
+      return`<label class="check"><input type="checkbox" data-ben="${esc(x.id)}" data-k="${esc(p.k)}" ${cur?"checked":""}> ${multi?esc(p.n)+" est disponible":"Je suis disponible"}</label>`}).join("");
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${x.lieu?esc(x.lieu):""}</p>${mapLink(x)}${icsBtn("b",x.id)}${rows}${okRow("b:"+x.id,dirty,has)}</div></div>`}).join(""):'<p class="msg">Aucune journée de bénévolat prévue.</p>';
+}
+function flashOk(id){flash=id;renderC();setTimeout(()=>{if(flash===id){flash="";renderC()}},2500)}
+function commit(fn){const m=JSON.parse(JSON.stringify(me));if(!Array.isArray(m.famille))m.famille=[];
+  fn(k=>k==="me"?m:m.famille.find(x=>x.mid===k));save(m)}
+for(const el of [$("#lEntr"),$("#lCourse")])el.addEventListener("click",e=>{if(!meLoaded)return;
+  const b=e.target.closest("button[data-v]");
+  if(b){const s=b.parentElement,id=s.dataset.ev;(pend[id]=pend[id]||{})[s.dataset.k]={v:b.dataset.v,f:b.dataset.f};if(flash===id)flash="";renderC();return}
+  const ok=e.target.closest("button[data-ok]");if(!ok)return;const id=ok.dataset.ok,P=pend[id];if(!P)return;
+  const x=events.find(v=>v.id===id)||{},C=capa(x),gp=k=>(people().find(p=>p.k===k)||{o:{}}).o;
+  const before=people().filter(p=>(p.o.presences||{})[id]==="oui").length;
+  const after=people().filter(p=>(P[p.k]?P[p.k].v:(p.o.presences||{})[id])==="oui").length;
+  if(after>before&&(C.late||(C.max&&C.n-before+after>C.max))){errs[id]=C.late?"Les inscriptions sont closes.":`Il ne reste que ${Math.max(0,C.max-C.n)} place(s).`;renderC();return}
+  delete errs[id];db.collection("inscrits").doc(uid).set({ev:{...((insc[uid]||{}).ev||{}),[id]:after}}).catch(console.error);
+  commit(get=>{for(const k in P){const o=get(k);if(!o)continue;o.presences={...(o.presences||{}),[id]:P[k].v};o.formats={...(o.formats||{})};if(P[k].f)o.formats[id]=P[k].f;else delete o.formats[id]}});
+  delete pend[id];flashOk(id)});
+$("#lRes").addEventListener("click",e=>{const b=e.target.closest("button[data-ressave]");if(!b||!meLoaded)return;const id=b.dataset.ressave;
+  const rows=[...$("#lRes").querySelectorAll(`[data-resev="${CSS.escape(id)}"] .res`)];
+  commit(get=>{for(const r of rows){const o=get(r.dataset.k);if(!o)continue;const t=r.querySelector('[data-r="temps"]').value.trim(),pl=r.querySelector('[data-r="place"]').value.trim();
+    o.resultats={...(o.resultats||{})};if(t||pl)o.resultats[id]={temps:t,place:pl?Number(pl):""};else delete o.resultats[id]}});flashOk("r:"+id)});
+$("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
+  (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
+$("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
+  const id=ok.dataset.ok.slice(2),P=pendBen[id];if(!P)return;
+  commit(get=>{for(const k in P){const o=get(k);if(o)o.benevolat={...(o.benevolat||{}),[id]:P[k]}}});
+  delete pendBen[id];flashOk("b:"+id)});
+
+/* ---------- Covoiturage ---------- */
+let cars={},pass={},prixKm=0.30,covOpen="",cfg={},covQ="";
+const qKey=ds=>{const[y,m]=String(ds).split("-");return y+"-T"+(Math.floor((+m-1)/3)+1)};
+const qLabel=k=>{const[y,t]=k.split("-T");return["janvier – mars","avril – juin","juillet – septembre","octobre – décembre"][+t-1]+" "+y};
+function allTrips(){const r=[];for(const[duid,d]of Object.entries(cars))for(const[evId,o]of Object.entries(d.offres||{})){
+  const ev=events.find(v=>v.id===evId)||{},date=o.date||ev.date||evId.split("@")[1]||"";if(!/^\d{4}-\d{2}/.test(date))continue;
+  const pax=[];for(const[puid,p]of Object.entries(pass)){const t=(p.trajets||{})[evId];if(t&&t.driver===duid)pax.push({puid,nom:p.nom||"?",places:Math.max(1,+t.places||1)})}
+  const occ=1+pax.reduce((a,p)=>a+p.places,0),cout=(+o.km||0)*prixKm;r.push({duid,nom:d.nom||"?",evId,titre:o.titre||ev.titre||"",date,km:+o.km||0,pax,occ,cout,part:cout/occ})}
+  return r}
+function ledger(q){const bal={},names={},km={},trips=allTrips().filter(t=>qKey(t.date)===q);
+  for(const t of trips){names[t.duid]=t.nom;km[t.duid]=(km[t.duid]||0)+t.km;for(const p of t.pax){names[p.puid]=p.nom;const m=t.part*p.places;bal[p.puid]=(bal[p.puid]||0)-m;bal[t.duid]=(bal[t.duid]||0)+m}}
+  return{bal,names,km,trips}}
+function settle(bal){const cr=[],db_=[];for(const[k,v]of Object.entries(bal)){if(v>0.005)cr.push([k,v]);else if(v<-0.005)db_.push([k,-v])}
+  cr.sort((a,b)=>b[1]-a[1]);db_.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db_.length&&j<cr.length){const m=Math.min(db_[i][1],cr[j][1]);out.push({from:db_[i][0],to:cr[j][0],m});db_[i][1]-=m;cr[j][1]-=m;if(db_[i][1]<0.005)i++;if(cr[j][1]<0.005)j++}
+  return out}
+const eur=n=>(Math.round(n*100)/100).toFixed(2).replace(".",",")+" €";
+const myName=()=>((me.prenom||"")+" "+(me.nom||"")).trim()||"Adhérent sans nom";
+function carList(evId){const r=[];
+  for(const[duid,d]of Object.entries(cars)){const o=(d.offres||{})[evId];if(!o)continue;
+    const pax=[];for(const[puid,p]of Object.entries(pass)){const t=(p.trajets||{})[evId];if(t&&t.driver===duid)pax.push({puid,nom:p.nom||"?",places:Math.max(1,+t.places||1)})}
+    const occ=1+pax.reduce((a,p)=>a+p.places,0),cout=(+o.km||0)*prixKm;
+    r.push({duid,nom:d.nom||"?",o,pax,paid:(d.payes||{})[evId]||{},occ,cout,part:cout/occ,libres:Math.max(0,(+o.places||0)-(occ-1))})}
+  return r}
+function renderCov(){if(!uid)return;
+  $("#prixKmTxt").textContent=eur(prixKm);
+  const ev=upcoming(events),owe=[],due=[];
+  const html=ev.map(x=>{const cl=carList(x.id),myT=((pass[uid]||{}).trajets||{})[x.id],iDrive=cl.some(c=>c.duid===uid);
+    const carsH=cl.map(c=>{const mine=c.duid===uid,inIt=myT&&myT.driver===c.duid;
+      return`<div class="fam"><div class="row" style="margin-top:0;justify-content:space-between"><h3>Voiture de ${esc(c.nom)}</h3><span class="tag ${c.libres?"ok":"no"}">${c.libres} place${c.libres>1?"s":""} libre${c.libres>1?"s":""}</span></div>
+      <p class="names" style="margin:4px 0">${esc([c.o.depart&&"Départ : "+c.o.depart,c.o.heure,(+c.o.km||0)+" km aller-retour"].filter(Boolean).join(" · "))} · coût total ${eur(c.cout)} · <b>${eur(c.part)} par personne</b></p>
+      ${c.pax.length?`<ul style="margin:6px 0;padding-left:18px">${c.pax.map(p=>`<li>${esc(p.nom)}${p.places>1?` (${p.places} places)`:""} doit <b>${eur(c.part*p.places)}</b> à ${esc(c.nom)}</li>`).join("")}</ul>`:'<p class="names">Pas encore de passager.</p>'}
+      <div class="row" style="margin-top:6px">${mine?`<button type="button" data-cact="edit" data-ev="${esc(x.id)}">Modifier</button><button type="button" data-cact="unoffer" data-ev="${esc(x.id)}">Retirer ma voiture</button>`:inIt?`<button type="button" data-cact="leave" data-ev="${esc(x.id)}">Je descends</button>`:(!iDrive&&!myT&&c.libres?`<label style="display:inline-flex;gap:6px;align-items:center">Places<select data-nb="${esc(x.id)}:${esc(c.duid)}" style="width:80px;margin:0">${Array.from({length:c.libres},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label><button type="button" class="main" data-cact="join" data-ev="${esc(x.id)}" data-d="${esc(c.duid)}">Je monte</button>`:"")}</div></div>`}).join("");
+    const my=((cars[uid]||{}).offres||{})[x.id];
+    const form=covOpen===x.id?`<div class="fam grid" data-form="${esc(x.id)}"><label>Km aller-retour<input data-f="km" type="number" min="0" value="${esc(my?.km||"")}"></label><label>Places passagers<input data-f="places" type="number" min="1" value="${esc(my?.places||3)}"></label><label>Lieu de départ<input data-f="depart" value="${esc(my?.depart||"")}"></label><label>Heure de départ<input data-f="heure" type="time" value="${esc(my?.heure||"")}"></label><div class="row full" style="margin-top:0"><button type="button" class="main" data-cact="save" data-ev="${esc(x.id)}">Valider ma voiture</button><button type="button" data-cact="cancel">Annuler</button></div></div>`
+      :(!iDrive&&!myT?`<button type="button" data-cact="offer" data-ev="${esc(x.id)}">Je propose ma voiture</button>`:"");
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${carsH}${form}</div></div>`}).join("");
+  $("#lCov").innerHTML=ev.length?html:'<p class="msg">Aucun événement à venir.</p>';
+  const qs=[...new Set(allTrips().map(t=>qKey(t.date)))].filter(q=>!(cfg.regles||{})[q]).sort();
+  $("#covMine").innerHTML=qs.map(q=>{const L=ledger(q),b=L.bal[uid]||0;if(Math.abs(b)<0.005&&!L.trips.some(t=>t.duid===uid||t.pax.some(p=>p.puid===uid)))return"";
+    const tr=settle(L.bal).filter(t=>t.from===uid||t.to===uid);
+    return`<div class="fam"><h3>Mon solde · ${esc(qLabel(q))}</h3><p style="margin:4px 0"><b class="${b<0?"neg":"pos"}">${b<0?"Je dois "+eur(-b):b>0?"On me doit "+eur(b):"Je suis à l'équilibre"}</b></p><p class="names" style="margin:0">${tr.map(t=>t.from===uid?`À verser à ${esc(L.names[t.to]||"?")} : ${eur(t.m)}`:`${esc(L.names[t.from]||"?")} vous versera ${eur(t.m)}`).join("<br>")}</p><p class="names" style="margin:4px 0 0">Les comptes sont soldés tous les trois mois, au moment du récapitulatif du bureau.</p></div>`}).join("");
+}
+function writeMine(col,fn){const src=(col==="voitures"?cars:pass)[uid];const d=src?JSON.parse(JSON.stringify(src)):{};fn(d);d.nom=myName();
+  (col==="voitures"?cars:pass)[uid]=d;renderCov();db.collection(col).doc(uid).set(d).catch(e=>{console.error(e);alertMsg()})}
+function alertMsg(){$("#covMine").insertAdjacentHTML("afterbegin",'<p class="tag no">Échec de l\'enregistrement, réessayez.</p>')}
+$("#lCov").addEventListener("click",e=>{const b=e.target.closest("button[data-cact]");if(!b||!uid)return;const a=b.dataset.cact,id=b.dataset.ev;
+  if(a==="offer"||a==="edit"){covOpen=id;renderCov();return}
+  if(a==="cancel"){covOpen="";renderCov();return}
+  if(a==="save"){const f=b.closest("[data-form]"),g=n=>f.querySelector(`[data-f="${n}"]`).value.trim();
+    const ev_=events.find(v=>v.id===id)||{};const o={km:Number(g("km"))||0,places:Math.max(1,Number(g("places"))||1),depart:g("depart"),heure:g("heure"),date:ev_.date||"",titre:ev_.titre||""};covOpen="";
+    writeMine("voitures",d=>{d.offres={...(d.offres||{}),[id]:o}});return}
+  if(a==="unoffer"){writeMine("voitures",d=>{if(d.offres)delete d.offres[id];if(d.payes)delete d.payes[id]});return}
+  if(a==="join"){const sel=$("#lCov").querySelector(`select[data-nb="${CSS.escape(id+":"+b.dataset.d)}"]`);
+    writeMine("passagers",d=>{d.trajets={...(d.trajets||{}),[id]:{driver:b.dataset.d,places:Number(sel?.value)||1}}});return}
+  if(a==="leave"){writeMine("passagers",d=>{if(d.trajets)delete d.trajets[id]});return}});
+function renderCovB(){if(!isBureau)return;const f=$("#fPrix").elements.prixKm;if(document.activeElement!==f)f.value=prixKm;
+  const cur=qKey(today()),qs=[...new Set([cur,...allTrips().map(t=>qKey(t.date))])].sort().reverse();if(!qs.includes(covQ))covQ=cur;
+  $("#covQ").innerHTML=qs.map(q=>`<option value="${q}" ${q===covQ?"selected":""}>${esc(qLabel(q))}${(cfg.regles||{})[q]?" (réglé)":""}</option>`).join("");
+  const L=ledger(covQ),ids=Object.keys(L.names).sort((a,b)=>(L.bal[a]||0)-(L.bal[b]||0)),tr=settle(L.bal),done=!!(cfg.regles||{})[covQ];
+  $("#covRecap").innerHTML=ids.length?`<table><thead><tr><th>Adhérent</th><th style="text-align:right">Km conduits</th><th style="text-align:right">Solde</th></tr></thead><tbody>${ids.map(k=>{const b=L.bal[k]||0;return`<tr><td>${esc(L.names[k])}</td><td class="n">${L.km[k]||0} km</td><td class="n"><b class="${b<0?"neg":"pos"}">${b>0?"+":""}${eur(b)}</b></td></tr>`}).join("")}</tbody></table>
+    <h3 style="margin-top:16px">Remboursements à faire</h3><p class="names">${tr.map(t=>`${esc(L.names[t.from])} verse <b>${eur(t.m)}</b> à ${esc(L.names[t.to])}`).join("<br>")||"Rien à rembourser."}</p>
+    <p class="names">${L.trips.length} trajet${L.trips.length>1?"s":""} sur la période · statut : ${done?'<span class="tag ok">réglé</span>':'<span class="tag warn">à régler</span>'}</p>`:'<p class="msg">Aucun trajet sur cette période.</p>';
+  $("#covDone").textContent=done?"Rouvrir ce trimestre":"Marquer ce trimestre comme réglé";
+  $("#bCov").innerHTML=upcoming(events).map(x=>{const cl=carList(x.id);if(!cl.length)return"";
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3>${cl.map(c=>`<p class="names" style="margin:4px 0"><b>${esc(c.nom)}</b> · ${(+c.o.km||0)} km · ${c.occ} occupant${c.occ>1?"s":""} · ${eur(c.part)}/pers. · passagers : ${esc(c.pax.map(p=>p.nom+(p.places>1?" ×"+p.places:"")).join(", ")||"aucun")}</p>`).join("")}</div></div>`}).join("")||'<p class="msg">Aucune voiture proposée pour le moment.</p>'}
+$("#covQ").addEventListener("change",e=>{covQ=e.target.value;renderCovB()});
+$("#covDone").addEventListener("click",()=>{const r={...(cfg.regles||{})};r[covQ]=!r[covQ];
+  db.collection("config").doc("club").set({...cfg,prixKm,regles:r}).then(()=>$("#mCovB").textContent=r[covQ]?"Trimestre marqué comme réglé ✓":"Trimestre rouvert").catch(()=>$("#mCovB").textContent="Échec, réessayez.")});
+$("#covCsv").addEventListener("click",()=>{const L=ledger(covQ),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',n=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+  const rows=[["type","date","evenement","de","a","montant_eur","km"].join(";")];
+  for(const t of L.trips)for(const p of t.pax)rows.push([q("trajet"),q(t.date),q(t.titre),q(p.nom+(p.places>1?" x"+p.places:"")),q(t.nom),q(n(t.part*p.places)),q(t.km)].join(";"));
+  for(const t of settle(L.bal))rows.push([q("remboursement"),"","",q(L.names[t.from]),q(L.names[t.to]),q(n(t.m)),""].join(";"));
+  getCsv("covoiturage-"+covQ+".csv",rows.join("\n"),m=>$("#mCovB").textContent=m)});
+$("#fPrix").addEventListener("submit",e=>{e.preventDefault();const v=Number(e.target.elements.prixKm.value);if(!(v>=0))return;
+  db.collection("config").doc("club").set({...cfg,prixKm:v}).then(()=>$("#mPrix").textContent="Enregistré ✓").catch(()=>$("#mPrix").textContent="Échec, réessayez.")});
+
+/* ---------- Photos ---------- */
+let photos={},assetsNs=null;claude.use("assets").then(a=>{assetsNs=a;renderPhotos()}).catch(()=>{});
+const photoCourses=()=>Object.values(rawEv).filter(x=>cat(x)==="course"&&x.date<=today()).sort((a,b)=>b.date.localeCompare(a.date));
+function shrink(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error("conversion")),"image/jpeg",.85)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("image"))};im.src=u})}
+function renderPhotos(){if(!uid)return;const cs=photoCourses();
+  for(const box of document.querySelectorAll("[data-up]")){box.hidden=!assetsNs||!cs.length;const sel=box.querySelector("[data-upev]"),v=sel.value;sel.innerHTML=cs.map(x=>`<option value="${esc(x.id)}">${esc(x.titre)} · ${esc(fmt(x.date))}</option>`).join("");if(v)sel.value=v}
+  for(const n of document.querySelectorAll("[data-noup]"))n.hidden=true;
+  const items=[];for(const[pu,d]of Object.entries(photos))for(const it of d.items||[])items.push({...it,pu,nom:d.nom||""});
+  const html=bureau=>cs.map(x=>{const l=items.filter(i=>i.ev===x.id);if(!l.length)return"";
+    let warn="";if(bureau){flatten();const no=parts.filter(a=>(a.presences||{})[x.id]==="oui"&&!a.droitImage).map(fullName);if(no.length)warn=`<p class="tag warn" style="white-space:normal">Pas d'accord photo : ${esc(no.join(", "))}</p>`}
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3>${warn}<div class="gal">${l.map(i=>`<figure><a href="/_blob/${esc(i.id)}" target="_blank" rel="noopener"><img src="/_blob/${esc(i.id)}" alt="Photo de ${esc(x.titre)}" loading="lazy" onerror="this.style.visibility='hidden'"></a><figcaption>${esc(i.nom)}${(i.pu===uid||bureau)?` · <button type="button" class="mini" data-phdel="${esc(i.pu)}|${esc(i.id)}">Retirer</button>`:""}</figcaption></figure>`).join("")}</div></div></div>`}).join("")||'<p class="msg">Aucune photo pour le moment.</p>';
+  if(!Object.keys(photos).length)return;$("#lPhotos").innerHTML=html(false);if(isBureau)$("#bPhotos").innerHTML=html(true)}
+document.addEventListener("change",async e=>{const inp=e.target.closest("[data-upfile]");if(!inp||!assetsNs)return;const box=inp.closest("[data-up]"),msg=box.querySelector("[data-upmsg]"),ev=box.querySelector("[data-upev]").value,files=[...inp.files];inp.value="";if(!ev||!files.length)return;
+  const added=[];for(let i=0;i<files.length;i++){msg.textContent=`Envoi ${i+1}/${files.length}…`;
+    try{const b=await shrink(files[i]);const r=await assetsNs.upload(b,{type:"image/jpeg"});added.push({id:r.id,ev,le:today()})}catch(err){console.error(err);msg.textContent=err&&err.code==="quota_or_state"?"Espace de stockage plein.":"Une photo n'a pas pu être envoyée."}}
+  if(!added.length)return;const d=photos[uid]?JSON.parse(JSON.stringify(photos[uid])):{items:[]};d.items=[...(d.items||[]),...added];d.nom=myName();photos[uid]=d;renderPhotos();
+  db.collection("photos").doc(uid).set(d).then(()=>msg.textContent=`${added.length} photo(s) ajoutée(s) ✓`).catch(err=>{console.error(err);msg.textContent="Échec de l'enregistrement."})});
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-phdel]");if(!b)return;
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{delete b.dataset.armed;b.textContent="Retirer"},4000);return}
+  const[pu,id]=b.dataset.phdel.split("|");const d=JSON.parse(JSON.stringify(photos[pu]||{items:[]}));d.items=(d.items||[]).filter(i=>i.id!==id);
+  try{await db.collection("photos").doc(pu).set(d);if(assetsNs)assetsNs.delete(id).catch(()=>{})}catch(err){console.error(err)}});
+
+/* ---------- Bureau ---------- */
+const fullName=a=>((a.prenom||"")+" "+(a.nom||"")).trim()||"(fiche incomplète)";
+let parts=[];
+function flatten(){parts=[];for(const a of adhs){const foyer=fullName(a),n=1+famOf(a).length;
+  parts.push({...a,paye:payeOk(a),key:a.id,foyer,titulaire:true,nFoyer:n});
+  for(const m of famOf(a))parts.push({...m,key:a.id+":"+m.mid,hid:a.id,email:a.email,tel:a.tel,adresse:a.adresse,urgNom:a.urgNom,urgTel:a.urgTel,foyer,titulaire:false,paye:payeOk(a),mode:a.mode,datePaiement:a.datePaiement})}}
+function certTag(s){const d=pd(s);if(!d)return'<span class="tag no">Manquant</span>';const lim=new Date(d);lim.setFullYear(lim.getFullYear()+1);return lim<new Date()?`<span class="tag warn">Expiré (${esc(fmt(s))})</span>`:`<span class="tag ok">${esc(fmt(s))}</span>`}
+const presents=(x,f)=>parts.filter(a=>(a.presences||{})[x.id]==="oui"&&(f===undefined||((a.formats||{})[x.id]||"")===f));
+function fmtBlock(x){const f=fmts(x);
+  if(!f.length){const p=presents(x).map(fullName);return`<p class="names">${p.length?"Présents : "+esc(p.join(", ")):""}</p>`}
+  const rest=presents(x).filter(a=>!f.includes((a.formats||{})[x.id]));
+  return f.map(v=>{const p=presents(x,v).map(fullName);return`<div style="margin-top:10px"><b>${esc(v)}</b> <span class="tag ok">${p.length} inscrits</span> <button type="button" data-csv="${esc(x.id)}" data-f="${esc(v)}" style="padding:4px 12px;min-height:36px">Télécharger le CSV</button><p class="names" style="margin:4px 0 0">${p.length?esc(p.join(", ")):"Personne pour l'instant."}</p></div>`}).join("")
+   +(rest.length?`<p class="names">Sans format choisi : ${esc(rest.map(fullName).join(", "))}</p>`:"")}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-csv]");if(!b)return;
+  const x=events.find(v=>v.id===b.dataset.csv);if(!x)return;
+  const cols=["prenom","nom","naissance","email","tel","typeLicence","licence","certificat","urgNom","urgTel"];
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=presents(x,b.dataset.f);
+  const csv=[["course","date","format",...cols,"famille"].join(";"),...rows.map(a=>[q(x.titre),q(x.date),q((a.formats||{})[x.id]||""),...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):q(a[c])),q(a.foyer)].join(";"))].join("\n");
+  const old=b.textContent;
+  const fn=("inscrits "+x.titre+" "+(b.dataset.f||"tous")+" "+x.date).replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".csv";
+  getCsv(fn,csv,m=>{b.textContent=m;setTimeout(()=>b.textContent=old,3000)})});
+$("#csvClose").addEventListener("click",()=>$("#csvBox").hidden=true);
+let dls=null;claude.use("downloads").then(d=>dls=d).catch(()=>{});
+function csvBox(name,csv){const w=$("#csvBox");$("#csvName").textContent=name;$("#csvTxt").value=csv;w.hidden=false;$("#csvTxt").focus();$("#csvTxt").select()}
+function getCsv(name,csv,msg){
+  if(!dls){csvBox(name,csv);msg("Tableau affiché ci-dessous");return}
+  dls.save({filename:name,data:(name.endsWith(".csv")?"\ufeff":"")+csv}).then(()=>msg("Fichier téléchargé ✓")).catch(e=>{if(e&&e.code==="declined"){msg("Téléchargement annulé");return}csvBox(name,csv);msg("Tableau affiché ci-dessous")})}
+function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
+  const lbl=d=>{const x=pd(d);return x?x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):d};
+  const cnt=id=>parts.filter(a=>(a.presences||{})[id]==="oui").length;
+  const ids=new Set();for(const a of parts)for(const k of Object.keys(a.presences||{}))ids.add(k);
+  const entr=[];for(const id of ids){const[tid,d]=id.split("@");const raw=rawEv[tid];if(!raw||cat(raw)!=="entr")continue;const date=d||raw.date;if(date<ss||date>t)continue;entr.push({id,titre:raw.titre,date})}
+  for(const x of Object.values(rawEv))if(cat(x)==="entr"&&!x.hebdo&&x.date>=ss&&x.date<=t&&!entr.some(e=>e.id===x.id))entr.push({id:x.id,titre:x.titre,date:x.date});
+  entr.sort((a,b)=>a.date.localeCompare(b.date));
+  const courses=Object.values(rawEv).filter(x=>cat(x)==="course"&&x.date>=ss).sort((a,b)=>a.date.localeCompare(b.date));
+  const bs=bens.filter(b=>b.date>=ss).sort((a,b)=>a.date.localeCompare(b.date));
+  const nb=b=>parts.filter(a=>(a.benevolat||{})[b.id]).length;
+  const bars=(l,val,lab,max)=>{if(!l.length)return'<p class="names">Rien pour le moment.</p>';const m=max||Math.max(1,...l.map(val));return l.map(x=>`<div class="hb" title="${esc(lab(x))} : ${val(x)}"><span>${esc(lab(x))}</span><div class="bar"><i style="width:${val(x)/m*100}%"></i></div><b>${val(x)}</b></div>`).join("")};
+  const moyE=entr.length?Math.round(entr.reduce((a,e)=>a+cnt(e.id),0)/entr.length*10)/10:0;
+  const kmTot=allTrips().filter(x=>x.date>=ss).reduce((a,x)=>a+x.km,0);
+  const jBen=bs.filter(b=>b.date<t).reduce((a,b)=>a+nb(b),0);
+  $("#statsSub").textContent="Depuis le "+fmt(ss)+" · "+parts.length+" participants dans "+adhs.length+" foyers";
+  $("#statsKpi").innerHTML=[[entr.length,"entraînements passés"],[String(moyE).replace(".",","),"présents en moyenne"],[jBen,"journées de bénévolat données"],[kmTot+" km","en covoiturage"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+  $("#stEntr").innerHTML=bars(entr.slice(-16),e=>cnt(e.id),e=>lbl(e.date)+" · "+e.titre);
+  $("#stCourse").innerHTML=bars(courses,c=>cnt(c.id),c=>lbl(c.date)+" · "+c.titre);
+  $("#stBen").innerHTML=bs.length?bs.map(b=>{const n=nb(b),need=Number(b.besoin)||1;return`<div class="hb" title="${esc(b.titre)} : ${n} / ${need}"><span>${esc(lbl(b.date)+" · "+b.titre)}</span><div class="bar"><i style="width:${Math.min(100,n/need*100)}%"></i></div><b>${n}/${need}</b></div>`}).join(""):'<p class="names">Rien pour le moment.</p>'}
+function renderB(){
+  if(!isBureau)return;
+  renderCovB();
+  flatten();renderStats();
+  const q=$("#q").value.toLowerCase();
+  $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
+  {const c={};for(const a of parts){const t=a.taille||"Non renseignée";c[t]=(c[t]||0)+1}const order=[...TAILLES.slice(1),"Non renseignée"].filter(t=>c[t]);const mx=Math.max(1,...Object.values(c));
+   $("#tailles").innerHTML=order.length?order.map(t=>`<div class="hb" title="${esc(t)} : ${c[t]}"><span>${esc(t)}</span><div class="bar"><i style="width:${c[t]/mx*100}%"></i></div><b>${c[t]}</b></div>`).join(""):'<p class="names">Aucune taille renseignée.</p>'}
+  const onlyNew=$("#onlyNew").checked;$("#waCount").textContent=newcomers().length+" nouveau"+(newcomers().length>1?"x":"")+" foyer"+(newcomers().length>1?"s":"")+" à ajouter.";
+  const list=parts.filter(a=>(fullName(a)+" "+a.foyer).toLowerCase().includes(q)&&(!onlyNew||!valids[a.titulaire?a.id:a.hid]?.whatsapp)&&(!$("#onlyRgpd").checked||tooOld(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))&&(!$("#onlyOld").checked||!payeOk(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))).sort((a,b)=>(a.foyer.split(" ").pop()+a.foyer).localeCompare(b.foyer.split(" ").pop()+b.foyer)||(b.titulaire-a.titulaire));
+  const nPaye=adhs.filter(payeOk).length,vAdh=adhs.filter(a=>recuOk(a.id));
+  const total=vAdh.reduce((s,a)=>s+PRIX*(1+famOf(a).length),0);
+  const nCert=parts.filter(a=>{const d=pd(a.certificat);if(!d)return false;d.setFullYear(d.getFullYear()+1);return d>=new Date()}).length;
+  $("#kpis").innerHTML=[[parts.length,`participants (${adhs.length} foyers)`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${vAdh.length} confirmés)`],[`${nCert}/${parts.length}`,"certificats valides"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+  $("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
+    const cot=!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`);
+    return`<tr><td><b>${esc(fullName(a))}</b>${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Né(e) le ${esc(fmt(a.naissance))}</div>`:""}</td><td>${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div></td><td>${certTag(a.certificat)}</td><td>${cot}</td>
+    <td>${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button></td></tr>`}).join(""):'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
+  const sorted=l=>[...l].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[]};for(const a of parts){const r=(a.presences||{})[x.id];if(g[r])g[r].push(fullName(a))}
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}
+    <div class="row" style="margin-top:0"><span class="tag ok">${g.oui.length} présents</span><span class="tag no">${g.non.length} absents</span><span class="tag">${parts.length-g.oui.length-g.non.length} sans réponse</span></div>
+    ${fmtBlock(x)}<div class="row"><button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
+  $("#bEntr").innerHTML=evB("entr");$("#bCourse").innerHTML=evB("course");
+  $("#bRes").innerHTML=sorted(events.filter(x=>cat(x)==="course"&&x.date<today())).map(x=>{const rs=parts.filter(a=>(a.resultats||{})[x.id]).map(a=>({a,r:a.resultats[x.id]})).sort((p,q)=>toSec(p.r.temps)-toSec(q.r.temps));if(!rs.length)return"";
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div class="scroll"><table><thead><tr><th>Adhérent</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.map(({a,r})=>`<tr><td>${esc(fullName(a))}</td><td>${esc((a.formats||{})[x.id]||"")}</td><td class="n">${esc(r.temps||"—")}</td><td class="n">${esc(r.place||"—")}</td></tr>`).join("")}</tbody></table></div><div class="row"><button type="button" data-rescsv="${esc(x.id)}">Télécharger les résultats (CSV)</button></div></div></div>`}).join("")||'<p class="msg">Aucun résultat saisi pour le moment.</p>';
+  {const ss=seasonStart(),t=today(),bs=bens.filter(b=>b.date>=ss);
+   $("#tbBen").innerHTML=parts.map(a=>{const bv=a.benevolat||{},ds=bs.filter(b=>bv[b.id]);return{a,p:ds.filter(b=>b.date<t).length,f:ds.filter(b=>b.date>=t).length}}).sort((x,y)=>y.p-x.p||y.f-x.f).map(r=>`<tr><td>${esc(fullName(r.a))}</td><td class="n">${r.p}</td><td class="n">${r.f}</td></tr>`).join("")||'<tr><td colspan="3" class="msg">Aucun adhérent.</td></tr>'}
+  $("#bBen").innerHTML=sorted(bens).map(x=>{const who=parts.filter(a=>(a.benevolat||{})[x.id]).map(fullName);const need=Number(x.besoin)||1;
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${esc(x.lieu||"")}</p>${mapLink(x)}
+    <div class="bar"><i style="width:${Math.min(100,Math.round(who.length/need*100))}%"></i></div><b>${who.length} / ${need}</b> bénévoles
+    <p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p><div class="row" style="margin-top:6px"><button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
+}
+$("#q").addEventListener("input",renderB);
+$("#bureauSave").addEventListener("click",()=>{const l=[...new Set($("#bureauMails").value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
+  db.collection("config").doc("bureau").set({emails:l}).then(()=>$("#mBureau").textContent=l.length+" adresse(s) enregistrée(s) ✓").catch(()=>$("#mBureau").textContent="Échec, réessayez.")});
+$("#btnSaison").addEventListener("click",()=>{const b=$("#btnSaison"),n=nextS(curS());
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer : passer à "+sLbl(n);setTimeout(()=>{delete b.dataset.armed;renderB()},5000);return}
+  delete b.dataset.armed;db.collection("config").doc("club").set({...cfg,prixKm,saison:n,saisonDebut:today()}).then(()=>$("#mSaison").textContent="Saison "+sLbl(n)+" démarrée ✓").catch(()=>$("#mSaison").textContent="Échec, réessayez.")});
+$("#btnTailles").addEventListener("click",()=>{flatten();const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=parts.slice().sort((a,b)=>TAILLES.indexOf(a.taille||"")-TAILLES.indexOf(b.taille||""));
+  getCsv("tailles-maillots-"+today()+".csv",[["prenom","nom","naissance","taille","famille"].join(";"),...rows.map(a=>[q(a.prenom),q(a.nom),q(a.naissance),q(a.taille||""),q(a.foyer)].join(";"))].join("\n"),m=>$("#mTailles").textContent=m)});$("#onlyNew").addEventListener("change",renderB);$("#onlyOld").addEventListener("change",renderB);$("#onlyRgpd").addEventListener("change",renderB);
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-rm-adh]");if(!b)return;
+  const[hid,mid]=b.dataset.rmAdh.split("|"),h=adhs.find(x=>x.id===hid);if(!h)return;
+  const who=mid?fullName(famOf(h).find(m=>m.mid===mid)||{}):fullName(h)+(famOf(h).length?" et sa famille":"");
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer : retirer "+who;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;renderB()}},5000);return}
+  try{if(mid){const d={...h};delete d.id;d.famille=famOf(h).filter(m=>m.mid!==mid);await db.collection("adherents").doc(hid).set(d)}
+    else{await db.collection("adherents").doc(hid).delete();await db.collection("validations").doc(hid).delete().catch(()=>{});await db.collection("inscrits").doc(hid).delete().catch(()=>{})}
+    $("#mDel").textContent=who+" retiré(e) ✓"}catch(err){console.error(err);$("#mDel").textContent="Échec, réessayez."}});
+const newcomers=()=>adhs.filter(a=>!valids[a.id]?.whatsapp);
+const intlTel=v=>{const t=fmtTel(v).replace(/\s/g,"");return /^0\d{9}$/.test(t)?"+33 "+t.slice(1).replace(/^(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/,"$1 $2 $3 $4 $5"):t};
+$("#waCopy").addEventListener("click",()=>{const l=newcomers();if(!l.length){$("#mWa").textContent="Aucun nouveau foyer.";return}
+  const txt=l.map(a=>`${fullName(a)} : ${a.tel?intlTel(a.tel):"pas de téléphone"}${famOf(a).length?" (famille : "+famOf(a).map(m=>m.prenom).join(", ")+")":""}`).join("\n");
+  const fb=()=>{csvBox("Contacts des nouveaux arrivants",txt);$("#mWa").textContent="Liste affichée en bas de la page"};
+  try{navigator.clipboard.writeText(txt).then(()=>$("#mWa").textContent=`${l.length} contact(s) copié(s) ✓`).catch(fb)}catch(e){fb()}});
+$("#waCsv").addEventListener("click",()=>{const l=newcomers().filter(a=>a.tel);if(!l.length){$("#mWa").textContent="Aucun nouveau contact avec téléphone.";return}
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=[["First Name","Last Name","Phone 1 - Type","Phone 1 - Value","E-mail 1 - Value","Labels"].join(","),...l.map(a=>[q(a.prenom),q(a.nom),q("Mobile"),q(intlTel(a.tel)),q(a.email),q("Action 12")].join(","))].join("\n");
+  getCsv("contacts-nouveaux-action12-"+today()+".csv",csv,m=>$("#mWa").textContent=m)});
+$("#waDone").addEventListener("click",async()=>{const l=newcomers();if(!l.length){$("#mWa").textContent="Aucun nouveau foyer.";return}
+  const b=$("#waDone");if(!b.dataset.armed){b.dataset.armed="1";b.textContent=`Confirmer (${l.length} foyer${l.length>1?"s":""})`;setTimeout(()=>{delete b.dataset.armed;b.textContent="Marquer comme ajoutés au groupe"},4000);return}
+  delete b.dataset.armed;b.textContent="Marquer comme ajoutés au groupe";
+  try{for(const a of l)await db.collection("validations").doc(a.id).set({...(valids[a.id]||{}),whatsapp:true,whatsappLe:today()});$("#mWa").textContent=`${l.length} foyer(s) marqué(s) comme ajoutés ✓`}catch(e){console.error(e);$("#mWa").textContent="Échec, réessayez."}});
+$("#tbAdh").addEventListener("change",e=>{const c=e.target.closest("input[data-val]");if(!c)return;
+  db.collection("validations").doc(c.dataset.val).set({...(valids[c.dataset.val]||{}),recu:c.checked,saison:curS(),le:new Date().toISOString()}).catch(err=>{console.error(err);c.checked=!c.checked})});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-del]");if(!b)return;
+  if(b.dataset.armed){const[c,id]=b.dataset.del.split("/");db.collection(c).doc(id).delete().catch(console.error)}
+  else{const o=b.textContent;b.dataset.armed="1";b.textContent="Confirmer la suppression";setTimeout(()=>{delete b.dataset.armed;b.textContent=o},4000)}});
+for(const d of document.querySelectorAll('#vB input[type=date]'))d.min=today();
+function resetForm(f){f.reset();delete f.dataset.edit;const b=f.querySelector("button[type=submit]");b.textContent=b.dataset.lbl;f.querySelector("[data-cancel]").hidden=true;for(const d of f.querySelectorAll("input[type=date]"))d.min=today()}
+function addForm(f,col,extra){f.querySelector("[data-cancel]").addEventListener("click",()=>{resetForm(f);f.querySelector(".msg").textContent=""});
+  f.addEventListener("submit",e=>{e.preventDefault();const d=formData(f);const ed=f.dataset.edit,id=ed||newId();const m=f.querySelector(".msg");
+  const base=ed?(col==="evenements"?rawEv[ed]:bens.find(b=>b.id===ed))||{}:{};
+  db.collection(col).doc(id).set({...base,...d,...extra,id}).then(()=>{resetForm(f);m.textContent=ed?"Modifié ✓":"Ajouté ✓"}).catch(err=>{console.error(err);m.textContent="Échec, réessayez."})})}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-edit]");if(!b)return;const[col,id]=b.dataset.edit.split("/");
+  const d=col==="evenements"?rawEv[id]:bens.find(x=>x.id===id);if(!d)return;
+  const f=col==="benevolat"?$("#fNewBen"):(cat(d)==="course"?$("#fNewCourse"):$("#fNewEntr"));
+  for(const el of f.elements){if(!el.name)continue;if(el.type==="checkbox")el.checked=!!d[el.name];else el.value=d[el.name]??"";if(el.type==="date")el.min=""}
+  f.dataset.edit=id;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";f.querySelector("[data-cancel]").hidden=false;f.querySelector(".msg").textContent="Modification en cours";
+  f.scrollIntoView({behavior:"smooth",block:"start"})});
+addForm($("#fNewEntr"),"evenements",{cat:"entr",type:"Entraînement"});addForm($("#fNewCourse"),"evenements",{cat:"course",type:"Course"});addForm($("#fNewBen"),"benevolat",{});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-rescsv]");if(!b)return;const x=events.find(v=>v.id===b.dataset.rescsv);if(!x)return;flatten();
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rs=parts.filter(a=>(a.resultats||{})[x.id]).sort((p,r)=>toSec(p.resultats[x.id].temps)-toSec(r.resultats[x.id].temps));
+  const csv=[["course","date","prenom","nom","naissance","format","temps","classement"].join(";"),...rs.map(a=>[q(x.titre),q(x.date),q(a.prenom),q(a.nom),q(a.naissance),q((a.formats||{})[x.id]),q(a.resultats[x.id].temps),q(a.resultats[x.id].place)].join(";"))].join("\n");
+  const old=b.textContent;getCsv(("resultats "+x.titre+" "+x.date).replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".csv",csv,m=>{b.textContent=m;setTimeout(()=>b.textContent=old,3000)})});
+$("#impFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("#mCsv");
+  try{const d=JSON.parse(await f.text());let n=0;
+    for(const x of d.evenements||[]){const{id,...r}=x;await db.collection("evenements").doc(id).set({...r,id});n++}
+    for(const x of d.benevolat||[]){const{id,...r}=x;await db.collection("benevolat").doc(id).set({...r,id});n++}
+    for(const x of d.adherents||[]){const{id,...r}=x;if(!r.email)continue;await db.collection("anciens").doc(id).set({email:String(r.email).toLowerCase(),fiche:r});n++}
+    if(d.config){const{annonce,prixKm,saison,regles}=d.config;await db.collection("config").doc("club").set(JSON.parse(JSON.stringify({...cfg,annonce,prixKm,saison,regles})))}
+    m.textContent=n+" éléments importés ✓ (chaque adhérent retrouvera sa fiche en créant son compte avec la même adresse e-mail)"}catch(err){console.error(err);m.textContent="Import impossible : fichier invalide ou droits insuffisants."}});
+$("#btnBackup").addEventListener("click",()=>{const all={sauvegarde:new Date().toISOString(),adherents:adhs,validations:valids,evenements:Object.values(rawEv),benevolat:bens,voitures:cars,passagers:pass,inscrits:insc,config:cfg};
+  getCsv("sauvegarde-action12-"+today()+".json",JSON.stringify(all,null,1),m=>$("#mCsv").textContent=m)});
+function renderAnn(){const a=cfg.annonce||{},t=(a.texte||"").trim();$("#annonce").hidden=!t;$("#annBody").textContent=t;$("#annDate").textContent=a.le?"· "+fmt(a.le):"";
+  if(document.activeElement!==$("#annTxt"))$("#annTxt").value=a.texte||""}
+function pubAnn(texte){db.collection("config").doc("club").set({...cfg,prixKm,annonce:{texte,le:today()}}).then(()=>$("#mAnn").textContent=texte?"Annonce publiée ✓":"Annonce effacée ✓").catch(()=>$("#mAnn").textContent="Échec, réessayez.")}
+$("#annPub").addEventListener("click",()=>pubAnn($("#annTxt").value.trim()));
+$("#annDel").addEventListener("click",()=>{$("#annTxt").value="";pubAnn("")});
+$("#btnCsv").addEventListener("click",()=>{
+  flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","droitImage","rgpdLe","mode","datePaiement","paye"];
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non")].join(";"))].join("\n");
+  getCsv("adherents-action12-"+today()+".csv",csv,m=>$("#mCsv").textContent=m)});
+
+/* ---------- Démarrage ---------- */
+const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du temps… patientez ou rechargez la page plus tard."},10000);
+(async()=>{
+  const [d,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  clearTimeout(timer);$("#loading").hidden=true;
+  if(!d||!user){$("#nodb").hidden=false;return}
+  db=d;uid=await user.id();
+  isBureau=!!(await user.canEdit());
+  $("#navB").hidden=!isBureau;show();
+  db.collection("adherents").doc(uid).onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!s.exists&&!meLoaded)return;
+    me=s.exists?{...s.data()}:{};meLoaded=true;fillForms();renderC();
+  },e=>{console.error(e);meLoaded=true;fillForms();renderC()});
+  db.collection("evenements").onSnapshot(s=>{rawEv={};for(const x of s.docs)rawEv[x.id]={...x.data(),id:x.id};events=Object.values(rawEv).map(occ);renderC();renderB()},console.error);
+  db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
+  db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
+  db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
+  db.collection("inscrits").onSnapshot(s=>{insc={};for(const x of s.docs)insc[x.id]=x.data();renderC();renderB()},console.error);
+  db.collection("benevolat").onSnapshot(s=>{bens=s.docs.map(x=>({...x.data(),id:x.id}));renderC();renderB()},console.error);
+  if(isBureau){
+    db.collection("adherents").onSnapshot(s=>{adhs=s.docs.map(x=>({...x.data(),id:x.id}));renderB()},console.error);
+    db.collection("config").doc("bureau").onSnapshot(s=>{if(document.activeElement!==$("#bureauMails"))$("#bureauMails").value=((s.exists&&s.data().emails)||[]).join("\n")},console.error);
+    db.collection("validations").onSnapshot(s=>{valids={};for(const x of s.docs)valids[x.id]=x.data();renderB()},console.error);
+  }
+  renderC();renderB();
+})();
+}
+</script>
+</body>
+</html>
