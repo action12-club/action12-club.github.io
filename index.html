@@ -42,6 +42,10 @@ button{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 18px;border-
 button.main{background:var(--lime);border-color:var(--lime);color:#12353b}
 button[disabled]{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.poster{max-width:420px;margin:12px auto;background:#f4eddb;color:#12353b;border-radius:16px;padding:20px;text-align:center}
+.posterLogo{width:220px;max-width:70%;height:auto;border-radius:10px}.posterTitle{margin:10px 0 4px;color:#12353b}.posterSub{margin:4px 0;font-weight:600}
+.qrBox{background:#fff;border-radius:12px;padding:10px;margin:10px auto;max-width:300px}.qrBox svg{display:block;width:100%;height:auto}.posterUrl{font-size:.85em;word-break:break-all;margin:4px 0}
+@media print{body.printPoster *{visibility:hidden}body.printPoster #poster,body.printPoster #poster *{visibility:visible}body.printPoster #poster{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:none;width:100%;background:#fff}body.printPoster .qrBox{max-width:420px}}
 .check{display:flex;gap:10px;align-items:center;font-weight:600}
 .rgpd{background:rgba(136,197,58,.1);border:1px solid rgba(136,197,58,.45);border-radius:10px;padding:8px 12px;font-size:.92em}.rgpd summary{cursor:pointer;font-weight:700}.rgpd p{margin:6px 0}
 .check input{width:22px;height:22px;min-height:0;margin:0}
@@ -240,6 +244,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#bureau-benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#bureau-inscription" data-t="insc">Inscription</a>
       <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
+      <a role="tab" href="#bureau-inviter" data-t="inv">Inviter</a>
     </div>
 
     <section class="card" data-pane="entr">
@@ -306,6 +311,23 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <table class="stack"><thead><tr><th>Adhérent</th><th style="text-align:right">Journées passées</th><th style="text-align:right">À venir</th></tr></thead><tbody id="tbBen"></tbody></table>
     </section>
 
+    <section class="card" data-pane="inv" hidden>
+      <h2>Inviter de nouveaux adhérents</h2>
+      <p class="lead">Faites scanner ce QR code avec l'appareil photo d'un téléphone : il ouvre l'appli, où la personne crée son compte et remplit sa fiche.</p>
+      <div class="poster" id="poster">
+        <img src="logo.jpg" alt="Action 12" class="posterLogo">
+        <h2 class="posterTitle">Rejoignez Action 12 !</h2>
+        <p class="posterSub">Scannez pour créer votre compte et vous inscrire</p>
+        <div class="qrBox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 370" class="qr" id="qrSvg" role="img" aria-label="QR code vers l'appli Action 12"><g transform="scale(10)"><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#12353b" d="M2 2.5h7m1 0h4m1 0h2m2 0h1m4 0h1m3 0h7m-33 1h1m5 0h1m1 0h1m3 0h3m2 0h6m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h2m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h4m1 0h4m3 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h5m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m5 0h6m2 0h2m1 0h1m2 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h5m1 0h2m1 0h2m3 0h1m-24 1h1m2 0h9m2 0h1m1 0h5m2 0h3m2 0h1m1 0h3m-26 1h2m3 0h5m2 0h1m3 0h1m4 0h4m-30 1h1m2 0h5m3 0h1m1 0h3m3 0h1m1 0h1m1 0h1m2 0h5m-33 1h1m1 0h3m2 0h1m3 0h3m1 0h1m1 0h1m2 0h1m3 0h4m2 0h1m-28 1h1m1 0h2m2 0h1m3 0h1m1 0h2m2 0h2m1 0h3m1 0h2m3 0h1m-31 1h1m1 0h1m1 0h1m1 0h1m3 0h4m3 0h1m3 0h2m1 0h1m3 0h2m-30 1h2m2 0h2m1 0h2m1 0h2m1 0h3m1 0h2m1 0h1m4 0h1m2 0h2m-27 1h1m2 0h2m2 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m-33 1h3m2 0h4m3 0h1m2 0h1m2 0h3m1 0h1m1 0h6m-27 1h1m1 0h1m1 0h3m4 0h2m3 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m-32 1h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h3m2 0h2m1 0h6m1 0h2m1 0h1m-33 1h1m3 0h1m4 0h1m2 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h5m-33 1h1m1 0h1m1 0h4m2 0h3m3 0h2m1 0h1m2 0h3m2 0h1m1 0h1m-30 1h5m4 0h1m2 0h2m2 0h1m2 0h1m2 0h2m3 0h2m1 0h1m-31 1h1m2 0h7m2 0h1m2 0h2m1 0h1m1 0h1m1 0h5m2 0h1m1 0h2m-33 1h1m1 0h4m1 0h3m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m2 0h2m1 0h1m-33 1h3m2 0h4m1 0h1m2 0h1m2 0h1m1 0h3m2 0h7m1 0h1m-24 1h3m4 0h2m1 0h1m2 0h1m2 0h1m3 0h1m1 0h1m-31 1h7m1 0h3m2 0h1m1 0h2m2 0h3m1 0h2m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h3m2 0h2m1 0h1m1 0h1m4 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m4 0h1m1 0h7m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h4m2 0h4m1 0h2m1 0h1m3 0h2m-33 1h1m1 0h3m1 0h1m3 0h3m1 0h2m1 0h1m1 0h1m3 0h1m1 0h1m1 0h3m1 0h2m-33 1h1m5 0h1m2 0h1m4 0h2m3 0h2m1 0h2m1 0h8m-33 1h7m1 0h2m4 0h2m1 0h1m1 0h2m2 0h2m1 0h3"/></g></svg>
+</div>
+        <p class="posterUrl" id="invUrl"></p>
+        <p class="posterSub">Cotisation 15 € · licence payée par le club</p>
+      </div>
+      <div class="row" style="justify-content:center"><button type="button" class="main" id="invCopy">Copier le lien</button><button type="button" id="invPng">Télécharger le QR code (image)</button><button type="button" id="invPrint">Imprimer l'affiche</button><span class="msg" id="mInv"></span></div>
+      <h3 style="margin-top:18px">Message à envoyer</h3>
+      <textarea id="invMsg" rows="4" readonly></textarea>
+      <div class="row"><button type="button" id="invMsgCopy">Copier le message</button><a class="paylink" id="invWa" target="_blank" rel="noopener">Partager sur WhatsApp</a></div>
+    </section>
     <section class="card" data-pane="stats" hidden>
       <h2>Statistiques de la saison</h2>
       <p class="lead" id="statsSub"></p>
@@ -395,7 +417,7 @@ $("#selFormule").innerHTML=FORMULES.map(f=>`<option value="${f[0]}">${f[1]}</opt
 let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events=[],bens=[],adhs=[],valids={};
 let saving=Promise.resolve();
 
-const TABS={statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -821,6 +843,21 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   renderC();renderB();
 })();
 }
+
+/* ---------- Inviter (QR code) ---------- */
+(function(){
+  const url=location.origin+location.pathname;const $q=s=>document.querySelector(s);
+  const msg="Bonjour ! Pour t'inscrire au club Action 12 (cotisation 15 €, licence payée par le club), crée ton compte ici : "+url;
+  $q("#invUrl").textContent=url.replace(/^https?:\/\//,"");$q("#invMsg").value=msg;$q("#invWa").href="https://wa.me/?text="+encodeURIComponent(msg);
+  const copy=(t,el)=>{const done=()=>el.textContent="Copié ✓";if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{$q("#invMsg").select();el.textContent="Sélectionnez et copiez le texte."});else el.textContent=t};
+  $q("#invCopy").addEventListener("click",()=>copy(url,$q("#mInv")));
+  $q("#invMsgCopy").addEventListener("click",()=>copy(msg,$q("#mInv")));
+  $q("#invPrint").addEventListener("click",()=>{document.body.classList.add("printPoster");window.print();setTimeout(()=>document.body.classList.remove("printPoster"),500)});
+  $q("#invPng").addEventListener("click",()=>{const src=new XMLSerializer().serializeToString($q("#qrSvg")).replace('viewBox="0 0 370 370"','width="1110" height="1110" viewBox="0 0 370 370"');
+    const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=1110;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,1110,1110);g.drawImage(im,0,0,1110,1110);
+      c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="qr-code-action12.png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$q("#mInv").textContent="Image téléchargée ✓"},"image/png")};
+    im.onerror=()=>$q("#mInv").textContent="Échec du téléchargement.";im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(src)});
+})();
 </script>
 </body>
 </html>
