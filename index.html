@@ -159,6 +159,19 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h2 style="margin-top:24px">Mes résultats</h2>
       <p class="lead">Après une course, indiquez votre temps et votre classement.</p>
       <div id="lRes"></div>
+      <h2 style="margin-top:24px">Une course hors club ?</h2>
+      <p class="lead">Vous courez une course que le club ne propose pas ? Ajoutez-la ici avec votre temps : le bureau la verra dans les résultats.</p>
+      <form id="fPerso" class="grid">
+        <label class="full" id="persoWhoL">Pour qui<select name="who"></select></label>
+        <label class="full">Nom de la course<input name="titre" required placeholder="Ex. Marathon d'Albi"></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Lieu<input name="lieu" placeholder="Ex. Albi"></label>
+        <label>Distance<input name="distance" placeholder="Ex. 21 km"></label>
+        <label>Temps<input name="temps" placeholder="1:45:30"></label>
+        <label>Classement<input name="place" type="number" min="1"></label>
+        <div class="row full"><button class="main" type="submit">Ajouter la course</button><span class="msg" id="mPerso"></span></div>
+      </form>
+      <div id="lPerso"></div>
       <h2 style="margin-top:24px" hidden>Photos des courses</h2>
       <div class="fam" data-up hidden><h3>Ajouter des photos</h3><p class="names" style="margin:4px 0 8px">Ne publiez que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select data-upev style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upfile style="display:none"></label><span class="msg" data-upmsg></span></div></div><p class="names" data-noup hidden>L'ajout de photos n'est pas disponible avec votre compte, mais vous pouvez voir celles des autres.</p>
       <div id="lPhotos"></div>
@@ -279,6 +292,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div id="bCourse" style="margin-top:20px"></div>
       <h2 style="margin-top:24px">Résultats du club</h2>
       <div id="bRes"></div>
+      <h3 style="margin-top:20px">Courses hors club</h3>
+      <div id="bPerso"></div>
       <h2 style="margin-top:24px" hidden>Photos des courses</h2>
       <div class="fam" data-up hidden><h3>Ajouter des photos</h3><p class="names" style="margin:4px 0 8px">Ne publiez que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select data-upev style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upfile style="display:none"></label><span class="msg" data-upmsg></span></div></div><p class="names" data-noup hidden>L'ajout de photos n'est pas disponible avec votre compte, mais vous pouvez voir celles des autres.</p>
       <div id="bPhotos"></div>
@@ -529,7 +544,7 @@ function evList(c){const ev=upcoming(events.filter(x=>cat(x)===c)),ps=people(),m
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
 function renderC(){
   renderCov();renderPhotos();
-  $("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();
+  $("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
   {const ss=seasonStart(),t=today(),ps=people();const txt=ps.map(p=>{const bv=p.o.benevolat||{},ds=bens.filter(b=>bv[b.id]&&b.date>=ss);const a=ds.filter(b=>b.date<t).length,f=ds.length-a;
     return`${ps.length>1?esc(p.n)+" : ":""}<b>${a}</b> journée${a>1?"s":""} donnée${a>1?"s":""}${f?`, ${f} prévue${f>1?"s":""}`:""}`}).join("<br>");
    $("#benCount").innerHTML=meLoaded?`<div class="fam"><h3>Ma saison de bénévolat</h3><p style="margin:4px 0 0">${txt}</p></div>`:""}
@@ -558,6 +573,28 @@ $("#lRes").addEventListener("click",e=>{const b=e.target.closest("button[data-re
   const rows=[...$("#lRes").querySelectorAll(`[data-resev="${CSS.escape(id)}"] .res`)];
   commit(get=>{for(const r of rows){const o=get(r.dataset.k);if(!o)continue;const t=r.querySelector('[data-r="temps"]').value.trim(),pl=r.querySelector('[data-r="place"]').value.trim();
     o.resultats={...(o.resultats||{})};if(t||pl)o.resultats[id]={temps:t,place:pl?Number(pl):""};else delete o.resultats[id]}});flashOk("r:"+id)});
+/* ---------- Courses hors club ---------- */
+function renderPerso(){const ps=people(),sel=$("#fPerso").elements.who,cur=sel.value;
+  sel.innerHTML=ps.map(p=>`<option value="${esc(p.k)}">${esc(p.n)}</option>`).join("");if(ps.some(p=>p.k===cur))sel.value=cur;$("#persoWhoL").hidden=ps.length<2;
+  const items=[];for(const p of ps)for(const[id,c]of Object.entries(p.o.perso||{}))items.push({p,id,c});
+  items.sort((a,b)=>String(b.c.date).localeCompare(String(a.c.date)));
+  $("#lPerso").innerHTML=items.map(({p,id,c})=>`<div class="ev">${dateBox(c.date)}<div><h3>${esc(c.titre)}</h3><p>${[ps.length>1?esc(p.n):"",esc(c.lieu||""),esc(c.distance||"")].filter(Boolean).join(" · ")}</p>
+    <div class="res" data-pk="${esc(p.k)}" data-pid="${esc(id)}"><label>Temps<input data-r="temps" placeholder="1:45:30" value="${esc(c.temps||"")}"></label><label>Classement<input data-r="place" type="number" min="1" value="${esc(c.place||"")}"></label></div>
+    <div class="row"><button type="button" class="main" data-psave="${esc(p.k)}|${esc(id)}">Enregistrer</button><button type="button" data-pdel="${esc(p.k)}|${esc(id)}">Supprimer</button><span class="msg${flash==="p:"+id?" saved":""}">${flash==="p:"+id?"Enregistré ✓":""}</span></div></div></div>`).join("")}
+$("#fPerso").addEventListener("submit",e=>{e.preventDefault();if(!meLoaded)return;const f=e.target.elements,k=f.who.value||"me",id="p"+Date.now().toString(36);
+  const c={titre:f.titre.value.trim(),date:f.date.value,lieu:f.lieu.value.trim(),distance:f.distance.value.trim(),temps:f.temps.value.trim(),place:f.place.value?Number(f.place.value):""};if(!c.titre||!c.date)return;
+  commit(get=>{const o=get(k);if(!o)return;o.perso={...(o.perso||{}),[id]:c}});e.target.reset();$("#mPerso").textContent="Course ajoutée ✓";setTimeout(()=>$("#mPerso").textContent="",3000)});
+$("#lPerso").addEventListener("click",e=>{const b=e.target.closest("button[data-psave],button[data-pdel]");if(!b||!meLoaded)return;
+  if(b.dataset.pdel){if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
+    const[k,id]=b.dataset.pdel.split("|");commit(get=>{const o=get(k);if(!o||!o.perso)return;o.perso={...o.perso};delete o.perso[id]});return}
+  const[k,id]=b.dataset.psave.split("|"),row=b.closest(".ev").querySelector(".res");const t=row.querySelector('[data-r="temps"]').value.trim(),pl=row.querySelector('[data-r="place"]').value.trim();
+  commit(get=>{const o=get(k);if(!o||!(o.perso||{})[id])return;o.perso={...o.perso,[id]:{...o.perso[id],temps:t,place:pl?Number(pl):""}}});flashOk("p:"+id)});
+function persoRows(){flatten();const r=[];for(const a of parts)for(const c of Object.values(a.perso||{}))r.push({a,c});return r.sort((x,y)=>String(y.c.date).localeCompare(String(x.c.date)))}
+function renderPersoB(){const rs=persoRows();
+  $("#bPerso").innerHTML=rs.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Adhérent</th><th>Course</th><th>Distance</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.map(({a,c})=>`<tr><td>${esc(fmt(c.date))}</td><td>${esc(fullName(a))}</td><td>${esc(c.titre)}${c.lieu?`<div class="names">${esc(c.lieu)}</div>`:""}</td><td>${esc(c.distance||"")}</td><td class="n">${esc(c.temps||"—")}</td><td class="n">${esc(c.place||"—")}</td></tr>`).join("")}</tbody></table></div><div class="row"><button type="button" id="persoCsv">Télécharger les courses hors club (CSV)</button><span class="msg" id="mPersoCsv"></span></div>`:'<p class="msg">Aucune course hors club déclarée pour le moment.</p>'}
+document.addEventListener("click",e=>{if(!e.target.closest("#persoCsv"))return;const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=[["date","prenom","nom","naissance","course","lieu","distance","temps","classement"].join(";"),...persoRows().map(({a,c})=>[q(c.date),q(a.prenom),q(a.nom),q(a.naissance),q(c.titre),q(c.lieu),q(c.distance),q(c.temps),q(c.place)].join(";"))].join("\n");
+  getCsv("courses-hors-club-"+today()+".csv",csv,m=>$("#mPersoCsv").textContent=m)});
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -734,7 +771,7 @@ function renderB(){
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}
     <div class="row" style="margin-top:0"><span class="tag ok">${g.oui.length} présents</span><span class="tag no">${g.non.length} absents</span><span class="tag">${parts.length-g.oui.length-g.non.length} sans réponse</span></div>
     ${fmtBlock(x)}<div class="row"><button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
-  $("#bEntr").innerHTML=evB("entr");$("#bCourse").innerHTML=evB("course");
+  $("#bEntr").innerHTML=evB("entr");$("#bCourse").innerHTML=evB("course");renderPersoB();
   $("#bRes").innerHTML=sorted(events.filter(x=>cat(x)==="course"&&x.date<today())).map(x=>{const rs=parts.filter(a=>(a.resultats||{})[x.id]).map(a=>({a,r:a.resultats[x.id]})).sort((p,q)=>toSec(p.r.temps)-toSec(q.r.temps));if(!rs.length)return"";
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div class="scroll"><table><thead><tr><th>Adhérent</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.map(({a,r})=>`<tr><td>${esc(fullName(a))}</td><td>${esc((a.formats||{})[x.id]||"")}</td><td class="n">${esc(r.temps||"—")}</td><td class="n">${esc(r.place||"—")}</td></tr>`).join("")}</tbody></table></div><div class="row"><button type="button" data-rescsv="${esc(x.id)}">Télécharger les résultats (CSV)</button></div></div></div>`}).join("")||'<p class="msg">Aucun résultat saisi pour le moment.</p>';
   {const ss=seasonStart(),t=today(),bs=bens.filter(b=>b.date>=ss);
