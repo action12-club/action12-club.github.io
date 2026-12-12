@@ -264,12 +264,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
     <section class="card">
       <h2>Ma cotisation · saison <span id="cotSaison"></span></h2>
-      <p class="lead">Une cotisation unique de <b>15 € par personne</b>. <span id="cotTotal"></span> Indiquez comment vous avez réglé, le bureau confirme la réception.</p>
+      <p class="lead">Une cotisation unique de <b>15 € par personne</b>. <span id="cotTotal"></span> Le paiement se fait uniquement en ligne sur HelloAsso, puis le bureau confirme la réception.</p>
       <p class="notice" style="padding:14px 16px;margin:0 0 16px"><b>Votre licence est payée par l'association.</b> En retour, le club compte sur vous pour donner un peu de votre temps lors des journées de bénévolat.</p>
-      <p class="row" style="margin:0 0 16px"><a class="paylink" href="https://www.helloasso.com/associations/action-12/boutiques/maillot-enfant-action-12" target="_blank" rel="noopener">Payer en ligne sur HelloAsso</a><span class="msg">Puis revenez ici cocher « J'ai payé » avec le mode « En ligne ».</span></p>
+      <p class="row" style="margin:0 0 16px"><a class="paylink" href="https://www.helloasso.com/associations/action-12/boutiques/maillot-enfant-action-12" target="_blank" rel="noopener">Payer en ligne sur HelloAsso</a><span class="msg">Puis revenez ici cocher « J'ai payé » avec la date du paiement.</span></p>
       <form id="fCot" class="grid">
         <label>Formule<select name="formule" id="selFormule"></select></label>
-        <label>Mode de paiement<select name="mode"><option value="">— choisir —</option><option>Virement</option><option>Chèque</option><option>Espèces</option><option>En ligne</option></select></label>
+        <label>Mode de paiement<input value="HelloAsso (en ligne)" readonly tabindex="-1"></label>
         <label>Date du paiement<input name="datePaiement" type="date"></label>
         <label class="check" style="align-self:end"><input type="checkbox" name="paye"> J'ai payé</label>
                 <div class="row full"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mCot"></span></div>
@@ -536,7 +536,7 @@ function save(patch,msgEl){
 }
 function formData(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:(el.type==="number"?Number(el.value):el.value.trim())}return o}
 $("#fInfos").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);if(d.rgpd&&!me.rgpdLe)d.rgpdLe=today();save(d,$("#mInfos"));fillForms();renderC()});
-$("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
+$("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.mode="HelloAsso";d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
 
 const upcoming=list=>list.filter(x=>(x.date||"")>=today()).sort((a,b)=>(a.date+(a.heure||"")).localeCompare(b.date+(b.heure||"")));
 const dateBox=s=>{const d=pd(s);return d?`<div class="date">${d.getDate()}<small>${esc(d.toLocaleDateString("fr-FR",{month:"short"}))}</small><small>${d.getFullYear()}</small></div>`:'<div class="date">?</div>'};
