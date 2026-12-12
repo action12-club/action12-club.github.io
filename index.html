@@ -289,6 +289,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#bureau-benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#bureau-inscription" data-t="insc">Inscription</a>
       <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
+      <a role="tab" href="#bureau-weekend" data-t="we">Week-end</a>
       <a role="tab" href="#bureau-inviter" data-t="inv">Inviter</a>
     </div>
 
@@ -361,6 +362,18 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <table class="stack"><thead><tr><th>Adhérent</th><th style="text-align:right">Journées passées</th><th style="text-align:right">À venir</th></tr></thead><tbody id="tbBen"></tbody></table>
     </section>
 
+    <section class="card" data-pane="we" hidden>
+      <h2>Résumé du week-end</h2>
+      <p class="lead">Tout ce que le club a fait du vendredi au dimanche : courses, résultats, sorties, entraînements et bénévolat. Un texte prêt pour Facebook est rédigé en dessous.</p>
+      <div class="row" style="margin-top:0"><button type="button" id="wePrev">‹ Week-end précédent</button><b id="weLbl" style="padding:0 6px"></b><button type="button" id="weNext">Week-end suivant ›</button></div>
+      <div class="kpis" id="weKpi" style="margin-top:12px"></div>
+      <div id="weBody"></div>
+      <h3 style="margin-top:20px">Texte pour Facebook</h3>
+      <div class="row" style="margin-top:4px"><label style="display:inline-flex;gap:6px;align-items:center;margin:0">Noms<select id="weNoms" style="width:auto;margin:0"><option value="init">Prénom + initiale (Ana B.)</option><option value="full">Prénom et nom</option><option value="none">Sans noms</option></select></label><button type="button" id="weRegen">Proposer une autre version</button></div>
+      <textarea id="weTxt" rows="14" style="margin-top:8px"></textarea>
+      <div class="row"><button type="button" class="main" id="weCopy">Copier le texte</button><a class="paylink" href="https://www.facebook.com/" target="_blank" rel="noopener">Ouvrir Facebook</a><span class="msg" id="mWe"></span></div>
+      <p class="names">Relisez avant de publier : vous pouvez modifier le texte librement. Ne citez que les personnes d'accord pour apparaître sur la page du club.</p>
+    </section>
     <section class="card" data-pane="inv" hidden>
       <h2>Inviter de nouveaux adhérents</h2>
       <p class="lead">Faites scanner ce QR code avec l'appareil photo d'un téléphone : il ouvre l'appli, où la personne crée son compte et remplit sa fiche.</p>
@@ -479,7 +492,7 @@ $("#selFormule").innerHTML=FORMULES.map(f=>`<option value="${f[0]}">${f[1]}</opt
 let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events=[],bens=[],adhs=[],valids={};
 let saving=Promise.resolve();
 
-const TABS={sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -730,6 +743,64 @@ $("#lSort").addEventListener("click",async e=>{const b=e.target.closest("button"
     try{const g=await db.collection("gpx").doc(id).get();if(!g.exists)throw 0;const blob=new Blob([g.data().gpx],{type:"application/gpx+xml"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);
       a.download=(g.data().nom||(x&&x.titre)||"trace").replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".gpx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);b.textContent="Téléchargée ✓"}
     catch(err){b.textContent="Indisponible"}setTimeout(()=>b.textContent=old,3000)}});
+/* ---------- Résumé du week-end ---------- */
+let weOff=0,weSeed=0,weDirty=false,weLast="";
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function weRange(){const t=pd(today()),dw=t.getDay();const sat=new Date(t);sat.setDate(t.getDate()+(dw===6?0:dw===0?-1:-(dw+1)));sat.setDate(sat.getDate()+7*weOff);
+  const fri=new Date(sat);fri.setDate(sat.getDate()-1);const sun=new Date(sat);sun.setDate(sat.getDate()+1);return{a:iso(fri),b:iso(sun),sat,sun}}
+function weData(){flatten();const{a,b}=weRange(),inR=d=>d>=a&&d<=b,res=[];
+  const courses=Object.values(rawEv).filter(x=>cat(x)==="course"&&inR(x.date)).sort((x,y)=>x.date.localeCompare(y.date)).map(x=>{const runners=parts.filter(p=>(p.presences||{})[x.id]==="oui");
+    const rs=runners.map(p=>({p,r:(p.resultats||{})[x.id]||null,f:(p.formats||{})[x.id]||""}));return{x,rs}});
+  const perso=[];for(const p of parts)for(const c of Object.values(p.perso||{}))if(inR(c.date))perso.push({p,c});
+  const so=sorties.filter(x=>inR(x.date)).map(x=>{const who=Object.values(sPart).filter(d=>(d.s||{})[x.id]);return{x,n:who.reduce((t,d)=>t+(+d.s[x.id]||1),0),who}});
+  const ids=new Set();for(const p of parts)for(const k of Object.keys(p.presences||{}))ids.add(k);
+  const entr=[];for(const id of ids){const[tid,d]=id.split("@");const raw=rawEv[tid];if(!raw||cat(raw)!=="entr")continue;const date=d||raw.date;if(!inR(date))continue;entr.push({id,x:raw,date,n:parts.filter(p=>(p.presences||{})[id]==="oui").length})}
+  for(const x of Object.values(rawEv))if(cat(x)==="entr"&&!x.hebdo&&inR(x.date)&&!entr.some(e=>e.id===x.id))entr.push({id:x.id,x,date:x.date,n:parts.filter(p=>(p.presences||{})[x.id]==="oui").length});
+  const ben=bens.filter(x=>inR(x.date)).map(x=>({x,n:parts.filter(p=>(p.benevolat||{})[x.id]).length}));
+  return{courses,perso,so,entr:entr.sort((x,y)=>x.date.localeCompare(y.date)),ben}}
+const nomF=p=>{const m=$("#weNoms").value,pr=(p.prenom||"").trim(),no=(p.nom||"").trim();return m==="full"?(pr+" "+no).trim():m==="init"?(pr+(no?" "+no[0].toUpperCase()+".":"")).trim():""};
+const pick=(l,k)=>l[(weSeed+k)%l.length];
+const rang=n=>n===1?"1er":n+"e";
+function weText(D){const{sat,sun}=weRange(),noms=$("#weNoms").value!=="none",L=[],jour=d=>pd(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const nbC=new Set(D.courses.flatMap(c=>c.rs.map(r=>r.p.key))).size+D.perso.length;
+  L.push(pick(["🏃 Retour sur le week-end de l'Action 12 !","🔥 Quel week-end pour l'Action 12 !","💚 Le week-end en vert et sarcelle !","📣 Les nouvelles du week-end à l'Action 12"],0));
+  const intro=[];if(nbC)intro.push(`${nbC} coureur${nbC>1?"s":""} sur les courses`);const nbS=D.so.reduce((t,s)=>t+s.n,0);if(nbS)intro.push(`${nbS} en sortie`);const nbE=D.entr.reduce((t,e)=>t+e.n,0);if(nbE)intro.push(`${nbE} présence${nbE>1?"s":""} aux entraînements`);
+  if(intro.length)L.push(pick(["Au programme : ","Le bilan : ","En chiffres : "],1)+intro.join(", ")+".");
+  for(const{x,rs}of D.courses){L.push("");L.push(`🏁 ${x.titre}${x.lieu?" ("+x.lieu+")":""}, ${jour(x.date)}`);
+    if(!rs.length){L.push("Pas de coureur du club inscrit cette fois.");continue}
+    L.push(pick([`${rs.length} maillot${rs.length>1?"s":""} Action 12 au départ !`,`${rs.length} coureur${rs.length>1?"s":""} du club sur la ligne de départ.`,`Belle délégation avec ${rs.length} coureur${rs.length>1?"s":""} du club !`],2));
+    const by={};for(const r of rs)(by[r.f||""]=by[r.f||""]||[]).push(r);
+    for(const[f,l]of Object.entries(by)){const done=l.filter(r=>r.r&&(r.r.temps||r.r.place)).sort((p,q)=>toSec(p.r.temps)-toSec(q.r.temps));
+      const pod=done.filter(r=>+r.r.place>=1&&+r.r.place<=3);
+      if(noms&&done.length){L.push(`${f?"➡️ Sur le "+f+" : ":"➡️ "}`+done.map(r=>`${+r.r.place<=3&&+r.r.place>=1?["🥇","🥈","🥉"][+r.r.place-1]+" ":""}${nomF(r.p)}${r.r.temps?" en "+r.r.temps:""}${r.r.place?" ("+rang(+r.r.place)+")":""}`).join(", ")+(l.length>done.length?` et ${l.length-done.length} autre${l.length-done.length>1?"s":""} finisher${l.length-done.length>1?"s":""}`:"")+".")}
+      else if(f)L.push(`➡️ Sur le ${f} : ${l.length} coureur${l.length>1?"s":""}.`);
+      if(pod.length)L.push(pick([`Et ${pod.length>1?"des podiums":"un podium"} pour couronner le tout ! 🏆`,`Mention spéciale pour ${pod.length>1?"les podiums":"le podium"} ! 🏆`],3))}}
+  if(D.perso.length){L.push("");L.push("🌍 Ailleurs sur les routes et les sentiers :");
+    for(const{p,c}of D.perso)L.push(`• ${noms?nomF(p)+" sur ":""}${c.titre}${c.distance?" ("+c.distance+")":""}${c.lieu?" à "+c.lieu:""}${c.temps?" en "+c.temps:""}${c.place?", "+rang(+c.place):""}`)}
+  for(const{x,n}of D.so){L.push("");const tr=x.gpx?` ${String(x.gpx.km).replace(".",",")} km${x.gpx.dplus?" et "+x.gpx.dplus+" m de dénivelé":""}`:(x.details?" "+x.details:"");
+    L.push(`🌄 Sortie « ${x.titre} »${x.lieu?" au départ de "+x.lieu:""}, ${jour(x.date)} : `+(n?pick([`${n} coureur${n>1?"s":""} ${n>1?"ont":"a"} répondu présent${n>1?"s":""}`,`${n} participant${n>1?"s":""} au rendez-vous`],4):"une belle balade")+(tr?`, au menu${tr}`:"")+(noms&&x.ownerNom?`. Merci à ${x.ownerNom.split(" ")[0]} pour l'organisation !`:"."))}
+  const E=D.entr.filter(e=>e.n);if(E.length){L.push("");L.push("💪 Entraînements : "+E.map(e=>`${e.x.titre}${e.x.typeEntr&&!e.x.titre.toLowerCase().includes(e.x.typeEntr.toLowerCase())?" ("+e.x.typeEntr+")":""}, ${e.n} présent${e.n>1?"s":""}`).join(" · "))}
+  const B=D.ben.filter(b=>b.n);if(B.length){L.push("");L.push("🙌 Merci aux bénévoles : "+B.map(b=>`${b.n} sur « ${b.x.titre} »`).join(", ")+". Sans vous, rien ne serait possible !")}
+  const nx=upcoming(covEv()).filter(x=>x.date>iso(sun))[0];if(nx){L.push("");L.push(`📅 Prochain rendez-vous : ${nx.titre}, ${jour(nx.date)}${nx.heure?" à "+nx.heure:""}${nx.lieu?" ("+nx.lieu+")":""}.`)}
+  L.push("");L.push(pick(["Bravo à toutes et à tous ! 👏","Fiers de vous ! 💚","Merci à tous et rendez-vous très vite ! 🙌"],5));
+  L.push("#Action12 #CourseAPied #Trail #Aveyron #LaissacSéverac");
+  if(!D.courses.length&&!D.perso.length&&!D.so.length&&!E.length&&!B.length)return"Pas d'activité enregistrée ce week-end dans l'appli. Ajoutez les résultats ou les sorties, puis revenez ici.";
+  return L.join("\n")}
+function renderWE(){if(!isBureau)return;const{a,b,sat,sun}=weRange(),D=weData();
+  $("#weLbl").textContent="Week-end du "+sat.getDate()+" au "+sun.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});$("#weNext").disabled=weOff>=0;
+  const nbC=new Set(D.courses.flatMap(c=>c.rs.map(r=>r.p.key))).size+D.perso.length;
+  $("#weKpi").innerHTML=[[nbC,"coureurs en course"],[D.so.reduce((t,s)=>t+s.n,0),"en sortie"],[D.entr.reduce((t,e)=>t+e.n,0),"présences à l'entraînement"],[D.ben.reduce((t,x)=>t+x.n,0),"bénévoles"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join("");
+  const blk=[];for(const{x,rs}of D.courses)blk.push(`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${rs.length?`<div class="scroll"><table><thead><tr><th>Coureur</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.sort((p,q)=>toSec(p.r&&p.r.temps)-toSec(q.r&&q.r.temps)).map(r=>`<tr><td>${esc(fullName(r.p))}</td><td>${esc(r.f)}</td><td class="n">${esc(r.r&&r.r.temps||"—")}</td><td class="n">${esc(r.r&&r.r.place||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<p class="names">Aucun coureur inscrit.</p>'}</div></div>`);
+  if(D.perso.length)blk.push(`<h3 style="margin-top:12px">Courses hors club</h3><ul>${D.perso.map(({p,c})=>`<li>${esc(fullName(p))} · ${esc(c.titre)}${c.distance?" · "+esc(c.distance):""}${c.temps?" · "+esc(c.temps):""}${c.place?" · "+esc(rang(+c.place)):""}</li>`).join("")}</ul>`);
+  for(const{x,n,who}of D.so)blk.push(`<div class="ev">${dateBox(x.date)}<div><h3>Sortie · ${esc(x.titre)}</h3><p>${evMeta(x)}</p>${x.gpx?trkSvg(x.gpx.prev):""}<p class="names">${n} participant${n>1?"s":""}${who.length?" : "+esc(who.map(d=>d.nom).join(", ")):""}</p></div></div>`);
+  if(D.entr.length)blk.push(`<h3 style="margin-top:12px">Entraînements</h3><ul>${D.entr.map(e=>`<li>${esc(fmt(e.date))} · ${esc(e.x.titre)}${e.x.typeEntr?" ("+esc(e.x.typeEntr)+")":""} · ${e.n} présent${e.n>1?"s":""}</li>`).join("")}</ul>`);
+  if(D.ben.length)blk.push(`<h3 style="margin-top:12px">Bénévolat</h3><ul>${D.ben.map(x=>`<li>${esc(x.x.titre)} · ${x.n} bénévole${x.n>1?"s":""}</li>`).join("")}</ul>`);
+  $("#weBody").innerHTML=blk.join("")||'<p class="msg">Rien d\'enregistré ce week-end.</p>';
+  const t=weText(D);if(!weDirty||t===weLast){if(document.activeElement!==$("#weTxt"))$("#weTxt").value=t;weDirty=false}weLast=t}
+$("#wePrev").addEventListener("click",()=>{weOff--;weDirty=false;renderWE()});$("#weNext").addEventListener("click",()=>{if(weOff<0)weOff++;weDirty=false;renderWE()});
+$("#weNoms").addEventListener("change",()=>{weDirty=false;renderWE()});$("#weRegen").addEventListener("click",()=>{weSeed++;weDirty=false;renderWE()});
+$("#weTxt").addEventListener("input",()=>weDirty=true);
+$("#weCopy").addEventListener("click",()=>{const t=$("#weTxt").value;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$("#mWe").textContent="Texte copié ✓ Collez-le dans une publication Facebook.",()=>{$("#weTxt").select();$("#mWe").textContent="Sélectionnez le texte et copiez-le."});else{$("#weTxt").select();$("#mWe").textContent="Sélectionnez le texte et copiez-le."}});
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -889,7 +960,7 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();renderStats();
+  flatten();renderStats();renderWE();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts){const t=a.taille||"Non renseignée";c[t]=(c[t]||0)+1}const order=[...TAILLES.slice(1),"Non renseignée"].filter(t=>c[t]);const mx=Math.max(1,...Object.values(c));
