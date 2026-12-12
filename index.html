@@ -67,6 +67,7 @@ button[disabled]{opacity:.5;cursor:default}
 .seg button[aria-pressed=true].oui{background:var(--ok);border-color:var(--ok);color:#fff}
 .seg button[aria-pressed=true].non{background:var(--no);border-color:var(--no);color:#fff}
 .seg button[aria-pressed=true].pe{background:var(--warn);border-color:var(--warn);color:#fff}
+.trk{display:block;width:100%;max-width:420px;height:auto;background:light-dark(#eef3e6,#0e2a2f);border-radius:10px;margin:6px 0}
 .tag.tt{background:#88c53a;color:#12353b;border-color:#88c53a}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.no{color:var(--no)}
@@ -147,6 +148,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="tabs" role="tablist">
       <a role="tab" href="#entrainements" data-t="entr">Entraînements</a>
       <a role="tab" href="#courses" data-t="course">Courses</a>
+      <a role="tab" href="#sorties" data-t="sortie">Sorties</a>
       <a role="tab" href="#covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#inscription" data-t="insc">Inscription</a>
@@ -184,6 +186,26 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h2 style="margin-top:24px" hidden>Photos des courses</h2>
       <div class="fam" data-up hidden><h3>Ajouter des photos</h3><p class="names" style="margin:4px 0 8px">Ne publiez que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select data-upev style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upfile style="display:none"></label><span class="msg" data-upmsg></span></div></div><p class="names" data-noup hidden>L'ajout de photos n'est pas disponible avec votre compte, mais vous pouvez voir celles des autres.</p>
       <div id="lPhotos"></div>
+    </section>
+
+    <section class="card" data-pane="sortie" hidden>
+      <h2>Sorties</h2>
+      <p class="lead">Des sorties proposées par les coureurs, ouvertes à tous les adhérents. Vous partez courir ? Proposez votre sortie !</p>
+      <div class="row" style="margin-top:0"><button type="button" class="main" id="sortNew">Proposer une sortie</button></div>
+      <form id="fSortie" class="grid fam" hidden style="margin-top:12px">
+        <label class="full">Titre<input name="titre" required placeholder="Ex. Tour du Puech de Buzeins"></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Heure de départ<input name="heure" type="time"></label>
+        <label>Lieu de rendez-vous<input name="lieu" placeholder="Ex. Parking de l'église, Laissac"></label>
+        <label>Distance, dénivelé, allure<input name="details" placeholder="Ex. 15 km, 400 m D+, allure tranquille"></label>
+        <label class="full">Point GPS ou lien Google Maps du rendez-vous<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <label class="full">Description<textarea name="desc" placeholder="Parcours, niveau, ravitaillement…"></textarea></label>
+        <label class="full">Trace GPX (fichier)<input name="gpxFile" type="file" accept=".gpx,application/gpx+xml"></label>
+        <label class="full">ou lien vers la trace (Strava, Komoot, Openrunner…)<input name="traceUrl" type="url" placeholder="https://…"></label>
+        <p class="names full" id="gpxInfo" style="margin:0"></p>
+        <div class="row full" style="margin-top:0"><button class="main" type="submit">Publier la sortie</button><button type="button" id="sortCancel">Annuler</button><span class="msg" id="mSort"></span></div>
+      </form>
+      <div id="lSort" style="margin-top:16px"></div>
     </section>
 
     <section class="card" data-pane="cov" hidden>
@@ -457,7 +479,7 @@ $("#selFormule").innerHTML=FORMULES.map(f=>`<option value="${f[0]}">${f[1]}</opt
 let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events=[],bens=[],adhs=[],valids={};
 let saving=Promise.resolve();
 
-const TABS={inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -556,7 +578,7 @@ function icsFor(x){const d=String(x.date).replace(/-/g,"");let st,en;
   const desc=[x.details,x.site&&"Site : "+x.site,gpsUrl(x)&&"Itinéraire : "+gpsUrl(x)].filter(Boolean).join("\n");
   return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Action 12//Adherents//FR","BEGIN:VEVENT","UID:"+x.id+"@action12","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",st,en,"SUMMARY:"+icsEsc("Action 12 · "+x.titre),x.lieu?"LOCATION:"+icsEsc(x.lieu):"",desc?"DESCRIPTION:"+icsEsc(desc):"","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-ics]");if(!b)return;const[k,...r]=b.dataset.ics.split(":"),id=r.join(":");
-  const x=k==="b"?bens.find(v=>v.id===id):events.find(v=>v.id===id);if(!x)return;const old=b.textContent;
+  const x=k==="b"?bens.find(v=>v.id===id):k==="s"?(o=>o&&{...o,titre:"Sortie · "+o.titre})(sorties.find(v=>v.id===id)):events.find(v=>v.id===id);if(!x)return;const old=b.textContent;
   if(!dls){b.textContent="Indisponible sur cet appareil";setTimeout(()=>b.textContent=old,3000);return}
   dls.save({filename:("action12 "+x.titre+" "+x.date).replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".ics",data:icsFor(x)}).then(()=>{b.textContent="Ajouté ✓"}).catch(()=>{b.textContent="Annulé"}).finally(()=>setTimeout(()=>b.textContent=old,3000))});
 const toSec=t=>{const p=String(t||"").trim().split(/[:h'"]/).filter(Boolean).map(Number);if(!p.length||p.some(isNaN))return Infinity;return p.reduce((a,v)=>a*60+v,0)};
@@ -574,7 +596,7 @@ function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&a
       return`${multi?`<div class="who">${esc(p.n)}</div>`:""}<div class="seg" data-ev="${esc(x.id)}" data-k="${esc(p.k)}">${!multi&&fmts(x).length?'<span class="msg" style="width:100%">Choisissez votre format :</span>':""}${opts(x).map(([k,l,f])=>`<button type="button" class="${k}" data-v="${k}"${f?` data-f="${esc(f)}"`:""} aria-pressed="${cur.v===k&&(!f||cur.f===f)}" ${k==="oui"&&C.closed&&sv.v!=="oui"?"disabled":""}>${esc(l)}</button>`).join("")}</div>`}).join("");
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
 function renderC(){
-  renderCov();renderPhotos();
+  renderCov();renderSort();renderPhotos();
   {const has=events.some(x=>cat(x)==="entr"&&x.typeEntr);$("#entrFilt").hidden=!has;$("#entrFilt").innerHTML=has?[["","Tous"],...TYPES_ENTR.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join(""):""}$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
   {const ss=seasonStart(),t=today(),ps=people();const txt=ps.map(p=>{const bv=p.o.benevolat||{},ds=bens.filter(b=>bv[b.id]&&b.date>=ss);const a=ds.filter(b=>b.date<t).length,f=ds.length-a;
     return`${ps.length>1?esc(p.n)+" : ":""}<b>${a}</b> journée${a>1?"s":""} donnée${a>1?"s":""}${f?`, ${f} prévue${f>1?"s":""}`:""}`}).join("<br>");
@@ -653,6 +675,61 @@ $("#relCopyMsg").addEventListener("click",()=>cpy($("#relMsg").value,"Message co
 $("#relCopyMails").addEventListener("click",()=>cpy(relMails.join(", "),relMails.length+" adresse(s) copiée(s) ✓"));
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-rel]");if(!b)return;const[k,...r]=b.dataset.rel.split(":");openRel(k,r.join(":"))});
 $("#entrFilt").addEventListener("click",e=>{const b=e.target.closest("button[data-ef]");if(!b)return;entrF=b.dataset.ef;renderC()});
+/* ---------- Sorties proposées par les coureurs ---------- */
+let sorties=[],sPart={},gpxDraft=null,sortEdit="";
+const covEv=()=>[...events,...sorties.map(x=>({...x,id:"s:"+x.id,titre:"Sortie · "+x.titre,cat:"sortie"}))];
+function hav(a,b){const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function parseGpx(txt,nom){const x=new DOMParser().parseFromString(txt,"application/xml");if(x.querySelector("parsererror"))throw new Error("Fichier GPX illisible");
+  let pts=[...x.getElementsByTagName("trkpt")];if(!pts.length)pts=[...x.getElementsByTagName("rtept")];if(!pts.length)throw new Error("Aucun point dans ce fichier");
+  let P=pts.map(e=>{const el=e.getElementsByTagName("ele")[0];return[+e.getAttribute("lat"),+e.getAttribute("lon"),el?+el.textContent:null]}).filter(q=>isFinite(q[0])&&isFinite(q[1]));
+  let d=0,up=0,ref=P[0][2];for(let i=1;i<P.length;i++){d+=hav(P[i-1],P[i]);const e=P[i][2];if(e!=null&&ref!=null){if(e-ref>=3){up+=e-ref;ref=e}else if(ref-e>=3)ref=e}else if(e!=null)ref=e}
+  const k=Math.max(1,Math.ceil(P.length/6000)),S=P.filter((q,i)=>i%k===0||i===P.length-1);
+  const nm=String(nom||"trace").replace(/\.gpx$/i,"").replace(/[<&>"]/g,"");
+  const gpx='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Action 12" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+nm+'</name><trkseg>'+S.map(q=>`<trkpt lat="${q[0].toFixed(5)}" lon="${q[1].toFixed(5)}">${q[2]!=null?`<ele>${Math.round(q[2])}</ele>`:""}</trkpt>`).join("")+"</trkseg></trk></gpx>";
+  const kp=Math.max(1,Math.ceil(P.length/250)),prev=P.filter((q,i)=>i%kp===0||i===P.length-1).map(q=>q[0].toFixed(4)+","+q[1].toFixed(4)).join(";");
+  return{nom:nm,km:Math.round(d/100)/10,dplus:Math.round(up),prev,gpx}}
+function trkSvg(prev){const P=String(prev||"").split(";").map(t=>t.split(",").map(Number)).filter(q=>q.length===2&&isFinite(q[0]));if(P.length<2)return"";
+  const la=P.map(q=>q[0]),lo=P.map(q=>q[1]),c=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180);
+  const X=P.map(q=>q[1]*c),Y=P.map(q=>-q[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0||1e-6,h=Math.max(...Y)-y0||1e-6,W=400,H=200,pad=12,k=Math.min((W-2*pad)/w,(H-2*pad)/h);
+  const pt=i=>[(pad+(X[i]-x0)*k+(W-2*pad-w*k)/2).toFixed(1),(pad+(Y[i]-y0)*k+(H-2*pad-h*k)/2).toFixed(1)],l=P.length-1;
+  return`<svg class="trk" viewBox="0 0 ${W} ${H}" role="img" aria-label="Aperçu du parcours"><polyline fill="none" stroke="#19444a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".35" points="${P.map((q,i)=>pt(i).join(",")).join(" ")}"/><polyline fill="none" stroke="#88c53a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${P.map((q,i)=>pt(i).join(",")).join(" ")}"/><circle cx="${pt(0)[0]}" cy="${pt(0)[1]}" r="6" fill="#12353b" stroke="#fff" stroke-width="2"/><circle cx="${pt(l)[0]}" cy="${pt(l)[1]}" r="5" fill="#e8c477" stroke="#12353b" stroke-width="2"/></svg>`}
+function renderSort(){if(!uid)return;const t=today();const list=sorties.filter(x=>(x.date||"")>=t).sort((a,b)=>(a.date+(a.heure||"")).localeCompare(b.date+(b.heure||"")));
+  $("#lSort").innerHTML=list.map(x=>{const who=Object.entries(sPart).filter(([u,d])=>(d.s||{})[x.id]).map(([u,d])=>({u,nom:d.nom||"Adhérent",n:d.s[x.id]}));const nb=who.reduce((a,w)=>a+(+w.n||1),0);
+    const mine=x.owner===uid,inIt=who.some(w=>w.u===uid),tu=/^https:\/\//.test(String(x.traceUrl||""))?x.traceUrl:"";
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p class="names" style="margin:0 0 4px">Proposée par ${esc(x.ownerNom||"un adhérent")}</p><p>${evMeta(x)}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}${mapLink(x)}
+    ${x.gpx?`${trkSvg(x.gpx.prev)}<p class="names" style="margin:0 0 6px">${esc(String(x.gpx.km).replace(".",","))} km${x.gpx.dplus?" · "+esc(x.gpx.dplus)+" m D+":""} · <button type="button" class="mini" data-gpxdl="${esc(x.id)}">Télécharger la trace GPX</button></p>`:""}
+    ${tu?`<p style="margin:0 0 8px"><a class="maplink" href="${esc(tu)}" target="_blank" rel="noopener">Voir la trace en ligne</a></p>`:""}
+    <p class="names" style="margin:6px 0">${nb?`${nb} participant${nb>1?"s":""} : ${esc(who.map(w=>w.nom+(w.n>1?" ("+w.n+")":"")).join(", "))}`:"Pas encore de participant."}</p>
+    <div class="row" style="margin-top:6px">${inIt?`<button type="button" data-sp="out" data-id="${esc(x.id)}">Je ne viens plus</button>`:`<label style="display:inline-flex;gap:6px;align-items:center">Nous serons<select data-spn="${esc(x.id)}" style="width:70px;margin:0">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join("")}</select></label><button type="button" class="main" data-sp="in" data-id="${esc(x.id)}">Je viens</button>`}
+    <a class="paylink" href="#covoiturage">Covoiturage</a>${icsBtn("s",x.id)}${mine||isBureau?`<button type="button" data-sedit="${esc(x.id)}">Modifier</button><button type="button" data-sdel="${esc(x.id)}">Supprimer</button>`:""}</div></div></div>`}).join("")||'<p class="msg">Aucune sortie prévue. Lancez-vous : proposez la première !</p>'}
+function openSortForm(x){const f=$("#fSortie");f.reset();gpxDraft=null;sortEdit=x?x.id:"";$("#gpxInfo").textContent=x&&x.gpx?`Trace actuelle : ${x.gpx.nom} (${x.gpx.km} km). Choisissez un fichier pour la remplacer.`:"";
+  if(x)for(const el of f.elements)if(el.name&&el.type!=="file")el.value=x[el.name]??"";f.elements.date.min=x?"":today();
+  f.querySelector("button[type=submit]").textContent=x?"Enregistrer les modifications":"Publier la sortie";f.hidden=false;$("#sortNew").hidden=true;$("#mSort").textContent="";f.scrollIntoView({behavior:"smooth",block:"start"})}
+function closeSortForm(){$("#fSortie").hidden=true;$("#sortNew").hidden=false;sortEdit="";gpxDraft=null}
+$("#sortNew").addEventListener("click",()=>openSortForm(null));$("#sortCancel").addEventListener("click",closeSortForm);
+$("#fSortie").elements.gpxFile.addEventListener("change",async e=>{const fl=e.target.files[0];gpxDraft=null;if(!fl)return;
+  try{if(fl.size>25e6)throw new Error("Fichier trop gros (25 Mo maximum)");gpxDraft=parseGpx(await(fl.text?fl.text():new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsText(fl)})),fl.name);
+    if(gpxDraft.gpx.length>900000)throw new Error("Trace trop détaillée");$("#gpxInfo").innerHTML=`Trace lue : <b>${esc(String(gpxDraft.km).replace(".",","))} km</b>${gpxDraft.dplus?", "+gpxDraft.dplus+" m D+":""}`+trkSvg(gpxDraft.prev)}
+  catch(err){gpxDraft=null;e.target.value="";$("#gpxInfo").textContent=err.message||"Fichier GPX illisible"}});
+$("#fSortie").addEventListener("submit",async e=>{e.preventDefault();if(!uid)return;const f=e.target.elements,m=$("#mSort");
+  const old=sortEdit?sorties.find(x=>x.id===sortEdit)||{}:{};const id=sortEdit||newId();
+  const d={...old,id,titre:f.titre.value.trim(),date:f.date.value,heure:f.heure.value,lieu:f.lieu.value.trim(),details:f.details.value.trim(),gps:f.gps.value.trim(),desc:f.desc.value.trim(),traceUrl:f.traceUrl.value.trim(),
+    owner:old.owner||uid,ownerNom:old.ownerNom||myName(),cree:old.cree||new Date().toISOString()};
+  if(gpxDraft)d.gpx={nom:gpxDraft.nom,km:gpxDraft.km,dplus:gpxDraft.dplus,prev:gpxDraft.prev};
+  m.textContent="Envoi…";
+  try{await db.collection("sorties").doc(id).set(d);if(gpxDraft)await db.collection("gpx").doc(id).set({nom:gpxDraft.nom,gpx:gpxDraft.gpx});
+    if(!old.id)await db.collection("sortiesPart").doc(uid).set({nom:myName(),s:{...((sPart[uid]||{}).s||{}),[id]:1}});
+    closeSortForm()}catch(err){console.error(err);m.textContent="Échec de l'envoi, réessayez."}});
+$("#lSort").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!uid)return;
+  if(b.dataset.sp){const id=b.dataset.id,cur={...((sPart[uid]||{}).s||{})};if(b.dataset.sp==="in"){const sel=$("#lSort").querySelector(`select[data-spn="${CSS.escape(id)}"]`);cur[id]=Number(sel&&sel.value)||1}else delete cur[id];
+    db.collection("sortiesPart").doc(uid).set({nom:myName(),s:cur}).catch(console.error);return}
+  if(b.dataset.sedit){openSortForm(sorties.find(x=>x.id===b.dataset.sedit));return}
+  if(b.dataset.sdel){if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer la suppression";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
+    const id=b.dataset.sdel,x=sorties.find(v=>v.id===id);try{if(x&&x.gpx)await db.collection("gpx").doc(id).delete();await db.collection("sorties").doc(id).delete()}catch(err){console.error(err)}return}
+  if(b.dataset.gpxdl){const id=b.dataset.gpxdl,x=sorties.find(v=>v.id===id),old=b.textContent;b.textContent="…";
+    try{const g=await db.collection("gpx").doc(id).get();if(!g.exists)throw 0;const blob=new Blob([g.data().gpx],{type:"application/gpx+xml"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);
+      a.download=(g.data().nom||(x&&x.titre)||"trace").replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".gpx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);b.textContent="Téléchargée ✓"}
+    catch(err){b.textContent="Indisponible"}setTimeout(()=>b.textContent=old,3000)}});
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -665,7 +742,7 @@ let cars={},pass={},prixKm=0.30,covOpen="",cfg={},covQ="";
 const qKey=ds=>{const[y,m]=String(ds).split("-");return y+"-T"+(Math.floor((+m-1)/3)+1)};
 const qLabel=k=>{const[y,t]=k.split("-T");return["janvier – mars","avril – juin","juillet – septembre","octobre – décembre"][+t-1]+" "+y};
 function allTrips(){const r=[];for(const[duid,d]of Object.entries(cars))for(const[evId,o]of Object.entries(d.offres||{})){
-  const ev=events.find(v=>v.id===evId)||{},date=o.date||ev.date||evId.split("@")[1]||"";if(!/^\d{4}-\d{2}/.test(date))continue;
+  const ev=covEv().find(v=>v.id===evId)||{},date=o.date||ev.date||evId.split("@")[1]||"";if(!/^\d{4}-\d{2}/.test(date))continue;
   const pax=[];for(const[puid,p]of Object.entries(pass)){const t=(p.trajets||{})[evId];if(t&&t.driver===duid)pax.push({puid,nom:p.nom||"?",places:Math.max(1,+t.places||1)})}
   const occ=1+pax.reduce((a,p)=>a+p.places,0),cout=(+o.km||0)*prixKm;r.push({duid,nom:d.nom||"?",evId,titre:o.titre||ev.titre||"",date,km:+o.km||0,pax,occ,cout,part:cout/occ})}
   return r}
@@ -686,7 +763,7 @@ function carList(evId){const r=[];
   return r}
 function renderCov(){if(!uid)return;
   $("#prixKmTxt").textContent=eur(prixKm);
-  const ev=upcoming(events),owe=[],due=[];
+  const ev=upcoming(covEv()),owe=[],due=[];
   const html=ev.map(x=>{const cl=carList(x.id),myT=((pass[uid]||{}).trajets||{})[x.id],iDrive=cl.some(c=>c.duid===uid);
     const carsH=cl.map(c=>{const mine=c.duid===uid,inIt=myT&&myT.driver===c.duid;
       return`<div class="fam"><div class="row" style="margin-top:0;justify-content:space-between"><h3>Voiture de ${esc(c.nom)}</h3><span class="tag ${c.libres?"ok":"no"}">${c.libres} place${c.libres>1?"s":""} libre${c.libres>1?"s":""}</span></div>
@@ -710,7 +787,7 @@ $("#lCov").addEventListener("click",e=>{const b=e.target.closest("button[data-ca
   if(a==="offer"||a==="edit"){covOpen=id;renderCov();return}
   if(a==="cancel"){covOpen="";renderCov();return}
   if(a==="save"){const f=b.closest("[data-form]"),g=n=>f.querySelector(`[data-f="${n}"]`).value.trim();
-    const ev_=events.find(v=>v.id===id)||{};const o={km:Number(g("km"))||0,places:Math.max(1,Number(g("places"))||1),depart:g("depart"),heure:g("heure"),date:ev_.date||"",titre:ev_.titre||""};covOpen="";
+    const ev_=covEv().find(v=>v.id===id)||{};const o={km:Number(g("km"))||0,places:Math.max(1,Number(g("places"))||1),depart:g("depart"),heure:g("heure"),date:ev_.date||"",titre:ev_.titre||""};covOpen="";
     writeMine("voitures",d=>{d.offres={...(d.offres||{}),[id]:o}});return}
   if(a==="unoffer"){writeMine("voitures",d=>{if(d.offres)delete d.offres[id];if(d.payes)delete d.payes[id]});return}
   if(a==="join"){const sel=$("#lCov").querySelector(`select[data-nb="${CSS.escape(id+":"+b.dataset.d)}"]`);
@@ -724,7 +801,7 @@ function renderCovB(){if(!isBureau)return;const f=$("#fPrix").elements.prixKm;if
     <h3 style="margin-top:16px">Remboursements à faire</h3><p class="names">${tr.map(t=>`${esc(L.names[t.from])} verse <b>${eur(t.m)}</b> à ${esc(L.names[t.to])}`).join("<br>")||"Rien à rembourser."}</p>
     <p class="names">${L.trips.length} trajet${L.trips.length>1?"s":""} sur la période · statut : ${done?'<span class="tag ok">réglé</span>':'<span class="tag warn">à régler</span>'}</p>`:'<p class="msg">Aucun trajet sur cette période.</p>';
   $("#covDone").textContent=done?"Rouvrir ce trimestre":"Marquer ce trimestre comme réglé";
-  $("#bCov").innerHTML=upcoming(events).map(x=>{const cl=carList(x.id);if(!cl.length)return"";
+  $("#bCov").innerHTML=upcoming(covEv()).map(x=>{const cl=carList(x.id);if(!cl.length)return"";
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3>${cl.map(c=>`<p class="names" style="margin:4px 0"><b>${esc(c.nom)}</b> · ${(+c.o.km||0)} km · ${c.occ} occupant${c.occ>1?"s":""} · ${eur(c.part)}/pers. · passagers : ${esc(c.pax.map(p=>p.nom+(p.places>1?" ×"+p.places:"")).join(", ")||"aucun")}</p>`).join("")}</div></div>`}).join("")||'<p class="msg">Aucune voiture proposée pour le moment.</p>'}
 $("#covQ").addEventListener("change",e=>{covQ=e.target.value;renderCovB()});
 $("#covDone").addEventListener("click",()=>{const r={...(cfg.regles||{})};r[covQ]=!r[covQ];
@@ -931,6 +1008,8 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("evenements").onSnapshot(s=>{rawEv={};for(const x of s.docs)rawEv[x.id]={...x.data(),id:x.id};events=Object.values(rawEv).map(occ);renderC();renderB()},console.error);
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
+  db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderCov();renderCovB()},console.error);
+  db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort()},console.error);
   db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
   db.collection("inscrits").onSnapshot(s=>{insc={};for(const x of s.docs)insc[x.id]=x.data();renderC();renderB()},console.error);
   db.collection("benevolat").onSnapshot(s=>{bens=s.docs.map(x=>({...x.data(),id:x.id}));renderC();renderB()},console.error);
