@@ -1177,7 +1177,7 @@ function renderSondB(){const el=$("#bSond");if(!el||!isBureau)return;
 $("#fSond").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,opts=[...new Set(f.elements.options.value.split("\n").map(x=>x.trim()).filter(Boolean))].slice(0,12);
   if(opts.length<2){$("#mSond").textContent="Indiquez au moins deux réponses, une par ligne.";return}
   const d={question:f.elements.question.value.trim(),options:opts,multi:f.elements.multi.checked,fin:f.elements.fin.value||"",note:f.elements.note.value.trim(),clos:false,le:new Date().toISOString()};
-  try{await db.collection("sondages").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(d);f.reset();$("#mSond").textContent="Sondage publié ✓ Les coureurs le voient dans leur onglet Sondages."}catch(err){console.error(err);$("#mSond").textContent="Échec, réessayez."}});
+  try{await db.collection("sondages").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(d);f.reset();$("#mSond").textContent="Sondage publié ✓ Les coureurs le voient dans leur onglet Sondages."}catch(err){console.error(err);$("#mSond").textContent=err&&err.code==="permission-denied"?"Refusé par Firebase : publiez d'abord les nouvelles règles (Firestore → Règles).":"Échec, réessayez."}});
 document.addEventListener("click",async e=>{const b=e.target.closest("button[data-svote],button[data-sedit],button[data-sclos],button[data-sdel]");if(!b)return;
   if(b.dataset.sedit){sondEdit[b.dataset.sedit]=1;renderSond();return}
   if(b.dataset.svote){const id=b.dataset.svote,box=b.closest("[data-sform]"),ch=[...box.querySelectorAll("input:checked")].map(i=>+i.value),m=box.querySelector("[data-smsg]");
@@ -1471,7 +1471,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB();renderCal();renderChal()},console.error);
-  db.collection("sondages").onSnapshot(s=>{sondages=s.docs.map(x=>({...x.data(),id:x.id}));renderSond()},console.error);
+  db.collection("sondages").onSnapshot(s=>{sondages=s.docs.map(x=>({...x.data(),id:x.id}));renderSond()},e=>{console.error(e);const m='<p class="notice" style="padding:12px 14px">Les sondages ne sont pas encore activés : le bureau doit publier les nouvelles règles Firebase.</p>';$("#lSond").innerHTML=m;$("#bSond").innerHTML=m});
   db.collection("sondVotes").onSnapshot(s=>{sVotes={};for(const x of s.docs)sVotes[x.id]=x.data();renderSond()},console.error);
   db.collection("biblio").onSnapshot(s=>{biblio=s.docs.map(x=>({...x.data(),id:x.id}));renderBib()},console.error);
   db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort();renderChal();if(isBureau)renderChalB()},console.error);
