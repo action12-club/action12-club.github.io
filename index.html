@@ -305,6 +305,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label>Type<select name="groupe" data-grpsel data-all="Tout le club"></select></label>
         <label class="check full"><input type="checkbox" name="hebdo"> Toutes les semaines : le lendemain, l'entraînement passe automatiquement à la semaine suivante et les réponses repartent à zéro</label>
         <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <label class="full">Note explicative (facultative)<textarea name="note" placeholder="Ex. Prévoir frontale, rendez-vous 10 minutes avant…"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter l'entraînement">Ajouter l'entraînement</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
       </form>
       <div id="bEntr" style="margin-top:20px"></div>
@@ -322,6 +323,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label>Date limite d'inscription<input name="limite" type="date"></label>
         <label class="full">Site internet de la course<input name="site" type="url" placeholder="https://…"></label>
         <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <label class="full">Note explicative (facultative)<textarea name="note" placeholder="Ex. Prévoir frontale, rendez-vous 10 minutes avant…"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter la course">Ajouter la course</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
       </form>
       <div id="bCourse" style="margin-top:20px"></div>
@@ -614,7 +616,7 @@ function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&a
     const rows=ps.map(p=>{const sv={v:(p.o.presences||{})[x.id],f:(p.o.formats||{})[x.id]},cur=P[p.k]||sv;
       if(sv.v)has=true;if(P[p.k]&&(cur.v!==sv.v||(cur.f||"")!==(sv.f||"")))dirty=true;
       return`${multi?`<div class="who">${esc(p.n)}</div>`:""}<div class="seg" data-ev="${esc(x.id)}" data-k="${esc(p.k)}">${!multi&&fmts(x).length?'<span class="msg" style="width:100%">Choisissez votre format :</span>':""}${opts(x).map(([k,l,f])=>`<button type="button" class="${k}" data-v="${k}"${f?` data-f="${esc(f)}"`:""} aria-pressed="${cur.v===k&&(!f||cur.f===f)}" ${k==="oui"&&C.closed&&sv.v!=="oui"?"disabled":""}>${esc(l)}</button>`).join("")}</div>`}).join("");
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${x.note?`<p class="notice" style="padding:10px 12px;margin:6px 0;white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
 function renderC(){
   renderCov();renderSort();renderPhotos();
   {const mine=[...new Set(people().flatMap(p=>secs(p.o)))],ss=mine.filter(g=>upcoming(events).some(x=>cat(x)==="entr"&&x.groupe===g));if(entrF&&!ss.includes(entrF))entrF="";
@@ -685,6 +687,7 @@ function openInvite(kind,id,raw){flatten();let x,tg,lien,L=[];const jour=d=>{con
     L.push(`📅 ${x.hebdo?"Chaque "+JOURS[pd(x.date).getDay()]+", à partir du "+jour(x.date):jour(x.date)}${x.heure?" à "+x.heure:""}`);if(x.lieu)L.push("📍 "+x.lieu);
     if(c&&fmts(x).length)L.push("🎽 Formats : "+fmts(x).join(", "));if(c&&x.limite)L.push("⏳ Inscription avant le "+jour(x.limite));if(c&&x.placesMax)L.push("👥 "+x.placesMax+" places");
     if(/^https:\/\//.test(String(x.site||"")))L.push("🔗 Site de la course : "+x.site);if(gpsUrl(x))L.push("🗺️ Itinéraire : "+gpsUrl(x));
+    if(x.note)L.push("","📝 "+x.note);
     L.push("",c?"Dites-nous si vous y allez (et sur quelle distance) dans l'appli du club :":"Merci d'indiquer si vous venez dans l'appli du club :",lien)}
   else{x=raw||bens.find(v=>v.id===id);if(!x)return;tg=parts.slice();lien=appUrl()+"#benevolat";
     L.push("Bonjour à tous,","",`🙌 Appel aux bénévoles : « ${x.titre} »`,`📅 ${jour(x.date)}`);if(x.lieu)L.push("📍 "+x.lieu);if(gpsUrl(x))L.push("🗺️ Itinéraire : "+gpsUrl(x));
@@ -1003,7 +1006,7 @@ function renderB(){
     <td>${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button></td></tr>`}).join(""):'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
   const sorted=l=>[...l].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[]},tg=parts.filter(a=>inGrp(x,a));for(const a of tg){const r=(a.presences||{})[x.id];if(g[r])g[r].push(fullName(a))}
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}
     <div class="row" style="margin-top:0"><span class="tag ok">${g.oui.length} présents</span><span class="tag no">${g.non.length} absents</span><span class="tag">${tg.length-g.oui.length-g.non.length} sans réponse</span>${x.date>=today()&&tg.length-g.oui.length-g.non.length>0?`<button type="button" class="mini" data-rel="e:${esc(x.id)}">Relancer</button>`:""}</div>
     ${fmtBlock(x)}<div class="row">${x.date>=today()?`<button type="button" data-inv="e:${esc(x.tid||x.id)}">Inviter par e-mail</button>`:""}<button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
   $("#bEntr").innerHTML=evB("entr");$("#bCourse").innerHTML=evB("course");renderPersoB();
