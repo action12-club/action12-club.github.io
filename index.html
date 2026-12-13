@@ -354,6 +354,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label class="check" style="align-self:end"><input type="checkbox" name="maxi"> Tous : le plus de bénévoles possible</label>
         <label class="full">Lieu / horaires<input name="lieu"></label>
         <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <label class="full">Note explicative (rôle, tenue, matériel, contact…)<textarea name="note" placeholder="Ex. Rendez-vous 7h30 au parking, prévoir gilet jaune. Contact : Paul au 06…"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter la journée">Ajouter la journée</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
       </form>
       <div id="bBen" style="margin-top:20px"></div>
@@ -627,7 +628,7 @@ function renderC(){
   $("#lBen").innerHTML=bn.length?bn.map(x=>{const P=pendBen[x.id]||{};let dirty=false,has=false;
     const rows=ps.map(p=>{const bv=p.o.benevolat||{},sv=!!bv[x.id],cur=p.k in P?P[p.k]:sv;if(x.id in bv)has=true;if(cur!==sv)dirty=true;
       return`<label class="check"><input type="checkbox" data-ben="${esc(x.id)}" data-k="${esc(p.k)}" ${cur?"checked":""}> ${multi?esc(p.n)+" est disponible":"Je suis disponible"}</label>`}).join("");
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${x.maxi?'<span class="tag tt">Besoin d\'un maximum de bénévoles</span> ':""}${x.lieu?esc(x.lieu):""}</p>${mapLink(x)}${icsBtn("b",x.id)}${rows}${okRow("b:"+x.id,dirty,has)}</div></div>`}).join(""):'<p class="msg">Aucune journée de bénévolat prévue.</p>';
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${x.maxi?'<span class="tag tt">Besoin d\'un maximum de bénévoles</span> ':""}${x.lieu?esc(x.lieu):""}</p>${x.note?`<p class="notice" style="padding:10px 12px;margin:6px 0;white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${icsBtn("b",x.id)}${rows}${okRow("b:"+x.id,dirty,has)}</div></div>`}).join(""):'<p class="msg">Aucune journée de bénévolat prévue.</p>';
 }
 function flashOk(id){flash=id;renderC();setTimeout(()=>{if(flash===id){flash="";renderC()}},2500)}
 function commit(fn){const m=JSON.parse(JSON.stringify(me));if(!Array.isArray(m.famille))m.famille=[];
@@ -688,6 +689,7 @@ function openInvite(kind,id,raw){flatten();let x,tg,lien,L=[];const jour=d=>{con
   else{x=raw||bens.find(v=>v.id===id);if(!x)return;tg=parts.slice();lien=appUrl()+"#benevolat";
     L.push("Bonjour à tous,","",`🙌 Appel aux bénévoles : « ${x.titre} »`,`📅 ${jour(x.date)}`);if(x.lieu)L.push("📍 "+x.lieu);if(gpsUrl(x))L.push("🗺️ Itinéraire : "+gpsUrl(x));
     L.push(x.maxi?"👥 On a besoin d'un maximum de bénévoles : tout le monde est le bienvenu !":`👥 ${Number(x.besoin)||1} bénévole${(Number(x.besoin)||1)>1?"s":""} recherché${(Number(x.besoin)||1)>1?"s":""}`);
+    if(x.note)L.push("","📝 "+x.note);
     L.push("","Rappel : votre licence est payée par le club, et c'est grâce aux bénévoles que tout ça est possible.","Inscrivez-vous dans l'appli du club :",lien)}
   L.push("","Sportivement,","Le bureau d'Action 12");
   relMails=[...new Set(tg.map(a=>String(a.email||"").trim().toLowerCase()).filter(okMail))];
@@ -1010,7 +1012,7 @@ function renderB(){
   {const ss=seasonStart(),t=today(),bs=bens.filter(b=>b.date>=ss);
    $("#tbBen").innerHTML=parts.map(a=>{const bv=a.benevolat||{},ds=bs.filter(b=>bv[b.id]);return{a,p:ds.filter(b=>b.date<t).length,f:ds.filter(b=>b.date>=t).length}}).sort((x,y)=>y.p-x.p||y.f-x.f).map(r=>`<tr><td>${esc(fullName(r.a))}</td><td class="n">${r.p}</td><td class="n">${r.f}</td></tr>`).join("")||'<tr><td colspan="3" class="msg">Aucun adhérent.</td></tr>'}
   $("#bBen").innerHTML=sorted(bens).map(x=>{const who=parts.filter(a=>(a.benevolat||{})[x.id]).map(fullName);const need=Number(x.besoin)||1;
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${esc(x.lieu||"")}</p>${mapLink(x)}
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${esc(x.lieu||"")}</p>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}
     ${x.maxi?`<span class="tag tt">Le plus possible</span> <b>${who.length}</b> bénévole${who.length>1?"s":""} inscrit${who.length>1?"s":""}`:`<div class="bar"><i style="width:${Math.min(100,Math.round(who.length/need*100))}%"></i></div><b>${who.length} / ${need}</b> bénévoles`}
     <p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p><div class="row" style="margin-top:6px">${x.date>=today()?`<button type="button" data-inv="b:${esc(x.id)}">Inviter par e-mail</button>`:""}${x.date>=today()&&(x.maxi||who.length<need)?`<button type="button" class="main" data-rel="b:${esc(x.id)}">Relancer pour trouver des bénévoles</button>`:""}<button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
 }
