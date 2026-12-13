@@ -153,6 +153,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#sorties" data-t="sortie">Sorties</a>
       <a role="tab" href="#covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#benevolat" data-t="ben">Bénévolat</a>
+      <a role="tab" href="#bibliotheque" data-t="bib">Bibliothèque</a>
       <a role="tab" href="#inscription" data-t="insc">Inscription</a>
     </div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
@@ -227,6 +228,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div id="lBen"></div>
     </section>
 
+    <section class="card" data-pane="bib" hidden>
+      <h2>Bibliothèque</h2>
+      <p class="lead">Les gazettes et documents du club, à lire ou à télécharger.</p>
+      <div id="lBib"></div>
+    </section>
+
     <div data-pane="insc" hidden>
     <section class="card">
       <h2>Ma fiche adhérent</h2>
@@ -292,6 +299,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#bureau-courses" data-t="course">Courses</a>
       <a role="tab" href="#bureau-covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#bureau-benevolat" data-t="ben">Bénévolat</a>
+      <a role="tab" href="#bureau-bibliotheque" data-t="bib">Bibliothèque</a>
       <a role="tab" href="#bureau-inscription" data-t="insc">Inscription</a>
       <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
       <a role="tab" href="#bureau-weekend" data-t="we">Week-end</a>
@@ -366,6 +374,21 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h2 style="margin-top:24px">Compteur de la saison</h2>
       <p class="lead">Journées où chaque adhérent s'est déclaré disponible depuis le 1er septembre.</p>
       <table class="stack"><thead><tr><th>Adhérent</th><th style="text-align:right">Journées passées</th><th style="text-align:right">À venir</th></tr></thead><tbody id="tbBen"></tbody></table>
+    </section>
+
+    <section class="card" data-pane="bib" hidden>
+      <h2>Bibliothèque</h2>
+      <p class="lead">Partagez les gazettes du club avec tous les adhérents : un fichier PDF (15 Mo maximum) ou un lien (Google Drive, Calameo…).</p>
+      <form id="fBib" class="grid">
+        <label class="full">Titre<input name="titre" required placeholder="Ex. La Gazette n°12 · Hiver 2026"></label>
+        <label>Date de parution<input name="date" type="date"></label>
+        <label>Catégorie<select name="cat"><option>Gazette</option><option>Compte rendu</option><option>Règlement</option><option>Autre</option></select></label>
+        <label class="full">Fichier PDF<input name="file" type="file" accept="application/pdf,.pdf"></label>
+        <label class="full">ou lien vers le document<input name="url" type="url" placeholder="https://…"></label>
+        <label class="full">Résumé (facultatif)<textarea name="desc" placeholder="Au sommaire : …"></textarea></label>
+        <div class="row full" style="margin-top:0"><button class="main" type="submit">Ajouter à la bibliothèque</button><button type="button" id="bibCancel" hidden>Annuler la modification</button><span class="msg" id="mBib"></span></div>
+      </form>
+      <div id="bBib" style="margin-top:20px"></div>
     </section>
 
     <section class="card" data-pane="we" hidden>
@@ -501,7 +524,7 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -854,6 +877,39 @@ document.addEventListener("click",async e=>{const b=e.target.closest(".phGo,.phC
   m.textContent="Votre messagerie s'ouvre : ajoutez les photos en pièce jointe avant d'envoyer."});
 $("#fClubMail").addEventListener("submit",e=>{e.preventDefault();const v=e.target.elements.email.value.trim().toLowerCase();if(v&&!okMail(v)){$("#mClubMail").textContent="Adresse invalide.";return}
   db.collection("config").doc("club").set({...cfg,prixKm,emailClub:v}).then(()=>$("#mClubMail").textContent="Adresse enregistrée ✓").catch(()=>$("#mClubMail").textContent="Échec, réessayez.")});
+/* ---------- Bibliothèque (gazettes) ---------- */
+let biblio=[],bibEdit="";const CH=700000;
+const kb=n=>n>1048576?(Math.round(n/104857.6)/10+" Mo").replace(".",","):Math.max(1,Math.round(n/1024))+" Ko";
+function bibCard(x,bur){const u=/^https:\/\//.test(String(x.url||""))?x.url:"";
+  return`<div class="ev">${dateBox(x.date||String(x.ajoute||"").slice(0,10))}<div><h3>${esc(x.titre)}</h3><p>${x.cat?`<span class="tag tt">${esc(x.cat)}</span> `:""}${x.nom?esc(x.nom)+" · "+kb(x.taille||0):""}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}
+  <div class="row" style="margin-top:6px">${x.chunks?`<button type="button" class="main" data-bibget="${esc(x.id)}">Lire / télécharger</button>`:""}${u?`<a class="paylink" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le document</a>`:""}<span class="msg" data-bibmsg="${esc(x.id)}"></span>
+  ${bur?`<button type="button" data-bibedit="${esc(x.id)}">Modifier</button><button type="button" data-bibdel="${esc(x.id)}">Supprimer</button>`:""}</div></div></div>`}
+function renderBib(){const l=biblio.slice().sort((a,b)=>String(b.date||b.ajoute).localeCompare(String(a.date||a.ajoute)));
+  $("#lBib").innerHTML=l.map(x=>bibCard(x,false)).join("")||'<p class="msg">Aucun document pour le moment.</p>';
+  if(isBureau)$("#bBib").innerHTML=l.map(x=>bibCard(x,true)).join("")||'<p class="msg">La bibliothèque est vide. Ajoutez la première gazette ci-dessus.</p>'}
+const readB64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=ko;r.readAsDataURL(f)});
+function bibReset(){const f=$("#fBib");f.reset();bibEdit="";$("#bibCancel").hidden=true;f.querySelector("button[type=submit]").textContent="Ajouter à la bibliothèque"}
+$("#bibCancel").addEventListener("click",()=>{bibReset();$("#mBib").textContent=""});
+$("#fBib").addEventListener("submit",async e=>{e.preventDefault();const f=e.target.elements,m=$("#mBib"),fl=f.file.files[0],url=f.url.value.trim();
+  const old=bibEdit?biblio.find(x=>x.id===bibEdit)||{}:{};if(!fl&&!url&&!old.chunks){m.textContent="Choisissez un fichier PDF ou indiquez un lien.";return}
+  if(fl&&fl.size>15*1048576){m.textContent="Fichier trop gros (15 Mo maximum). Réduisez-le ou mettez un lien.";return}
+  const id=bibEdit||newId();const d={...old,id,titre:f.titre.value.trim(),date:f.date.value,cat:f.cat.value,url,desc:f.desc.value.trim(),ajoute:old.ajoute||new Date().toISOString()};
+  try{if(fl){m.textContent="Envoi du fichier…";const b64=await readB64(fl),n=Math.ceil(b64.length/CH);
+      for(let i=0;i<n;i++){await db.collection("biblioData").doc(id+"_"+i).set({d:b64.slice(i*CH,(i+1)*CH)});m.textContent=`Envoi du fichier… ${Math.round((i+1)/n*100)} %`}
+      for(let i=n;i<(old.chunks||0);i++)await db.collection("biblioData").doc(id+"_"+i).delete();
+      Object.assign(d,{nom:fl.name,taille:fl.size,chunks:n,mime:fl.type||"application/pdf"})}
+    await db.collection("biblio").doc(id).set(d);bibReset();m.textContent=old.id?"Modifié ✓":"Ajouté à la bibliothèque ✓"}
+  catch(err){console.error(err);m.textContent="Échec de l'envoi, réessayez."}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-bibget],button[data-bibedit],button[data-bibdel]");if(!b)return;
+  if(b.dataset.bibedit){const x=biblio.find(v=>v.id===b.dataset.bibedit);if(!x)return;const f=$("#fBib");bibEdit=x.id;for(const k of["titre","date","cat","url","desc"])f.elements[k].value=x[k]||"";f.elements.file.value="";
+    $("#bibCancel").hidden=false;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";$("#mBib").textContent=x.chunks?"Laissez le fichier vide pour garder le PDF actuel.":"";f.scrollIntoView&&f.scrollIntoView({behavior:"smooth"});return}
+  if(b.dataset.bibdel){if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer la suppression";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
+    const x=biblio.find(v=>v.id===b.dataset.bibdel);try{for(let i=0;i<((x&&x.chunks)||0);i++)await db.collection("biblioData").doc(x.id+"_"+i).delete();await db.collection("biblio").doc(b.dataset.bibdel).delete()}catch(err){console.error(err)}return}
+  const x=biblio.find(v=>v.id===b.dataset.bibget);if(!x)return;const m=b.parentElement.querySelector("[data-bibmsg]");b.disabled=true;m.textContent="Chargement…";
+  try{let s="";for(let i=0;i<x.chunks;i++){const g=await db.collection("biblioData").doc(x.id+"_"+i).get();if(!g.exists)throw new Error("morceau manquant");s+=g.data().d;m.textContent=`Chargement… ${Math.round((i+1)/x.chunks*100)} %`}
+    const bin=atob(s),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u8],{type:x.mime||"application/pdf"}));
+    const nm=(x.nom||x.titre+".pdf");m.innerHTML=`<a class="paylink" href="${url}" target="_blank" rel="noopener">Ouvrir</a> <a class="paylink" href="${url}" download="${esc(nm)}">Télécharger</a>`}
+  catch(err){console.error(err);m.textContent="Document indisponible."}finally{b.disabled=false}});
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -1136,6 +1192,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB()},console.error);
+  db.collection("biblio").onSnapshot(s=>{biblio=s.docs.map(x=>({...x.data(),id:x.id}));renderBib()},console.error);
   db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort()},console.error);
   db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();{const f=$("#fClubMail");if(f&&document.activeElement!==f.elements.email)f.elements.email.value=cfg.emailClub||""}{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
   db.collection("inscrits").onSnapshot(s=>{insc={};for(const x of s.docs)insc[x.id]=x.data();renderC();renderB()},console.error);
