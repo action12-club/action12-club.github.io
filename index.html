@@ -408,7 +408,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <h2>Inscriptions · saison <span id="bSaison"></span></h2>
         <div class="row" style="margin-top:0"><input id="q" placeholder="Rechercher un nom…" style="width:220px;margin:0"><select id="qGrp" data-grpsel data-all="Toutes les sections" style="width:auto;margin:0"></select><button id="btnCsv">Télécharger le CSV</button><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mCsv"></span></div>
       </div>
-      <div class="fam" style="margin-bottom:14px"><h3>Accès à l'espace bureau</h3><p class="names" style="margin:4px 0 8px">Une adresse e-mail par ligne. La personne doit avoir créé son compte et confirmé son adresse.</p><textarea id="bureauMails" placeholder="prenom.nom@exemple.fr"></textarea><div class="row"><button type="button" class="main" id="bureauSave">Enregistrer</button><span class="msg" id="mBureau"></span></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Membres du bureau</h3><p class="names" style="margin:4px 0 8px">Ils voient l'espace bureau. Le plus simple : cliquez sur « Mettre au bureau » sur la ligne d'un adhérent dans le tableau ci-dessous. La personne doit avoir confirmé son adresse e-mail. L'administrateur principal garde toujours l'accès.</p>
+        <div id="bureauList"></div>
+        <form id="fBureauAdd" class="row"><input name="email" type="email" placeholder="Ajouter par e-mail : prenom.nom@exemple.fr" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Ajouter au bureau</button><span class="msg" id="mBureau"></span></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Changement de saison</h3><p class="names" style="margin:4px 0 0">En début de saison, passez à la suivante : les fiches et les familles sont gardées, les cotisations et les paiements repartent à zéro.</p>
         <div class="row"><button type="button" id="btnSaison"></button><span class="msg" id="mSaison"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Retirer des adhérents</h3><p class="names" style="margin:4px 0 0">Chaque ligne du tableau a un bouton « Retirer ». En début de saison, affichez les foyers qui n'ont pas encore payé pour retirer ceux qui ne reviennent pas. Pensez à faire une sauvegarde complète avant.</p><p class="names" id="rgpdOld" style="margin:6px 0 0"></p>
@@ -489,6 +491,7 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 $("#selFormule").innerHTML=FORMULES.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join("");
 
 let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events=[],bens=[],adhs=[],valids={};
+let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
 const TABS={weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
@@ -965,7 +968,7 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();renderStats();renderWE();
+  flatten();renderStats();renderWE();renderBureauList();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
@@ -978,7 +981,7 @@ function renderB(){
   $("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
     const cot=!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`);
     return`<tr><td><b>${esc(fullName(a))}</b>${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Né(e) le ${esc(fmt(a.naissance))}</div>`:""}</td><td>${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div></td><td>${certTag(a.certificat)}</td><td>${cot}</td>
-    <td>${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button></td></tr>`}).join(""):'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
+    <td>${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button></td></tr>`}).join(""):'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
   const sorted=l=>[...l].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[]},tg=parts.filter(a=>inGrp(x,a));for(const a of tg){const r=(a.presences||{})[x.id];if(g[r])g[r].push(fullName(a))}
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}
@@ -995,8 +998,15 @@ function renderB(){
     <p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p><div class="row" style="margin-top:6px">${x.date>=today()&&who.length<need?`<button type="button" class="main" data-rel="b:${esc(x.id)}">Relancer pour trouver des bénévoles</button>`:""}<button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
 }
 $("#q").addEventListener("input",renderB);
-$("#bureauSave").addEventListener("click",()=>{const l=[...new Set($("#bureauMails").value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
-  db.collection("config").doc("bureau").set({emails:l}).then(()=>$("#mBureau").textContent=l.length+" adresse(s) enregistrée(s) ✓").catch(()=>$("#mBureau").textContent="Échec, réessayez.")});
+function setBureau(l,msg){l=[...new Set(l.map(x=>String(x).trim().toLowerCase()).filter(okMail))];return db.collection("config").doc("bureau").set({emails:l}).then(()=>{$("#mBureau").textContent=msg||"Enregistré ✓"}).catch(()=>$("#mBureau").textContent="Échec, réessayez.")}
+function renderBureauList(){const byMail={};for(const a of adhs)if(a.email)byMail[String(a.email).toLowerCase()]=fullName(a);
+  $("#bureauList").innerHTML=bureauMails.length?`<ul style="margin:0;padding-left:18px">${bureauMails.map(m=>`<li style="margin:4px 0"><b>${esc(byMail[m]||"(pas encore de fiche)")}</b> · ${esc(m)} <button type="button" class="mini" data-bdel="${esc(m)}">Retirer du bureau</button></li>`).join("")}</ul>`:'<p class="names">Personne pour l\'instant, à part l\'administrateur principal.</p>'}
+$("#fBureauAdd").addEventListener("submit",e=>{e.preventDefault();const m=e.target.elements.email.value.trim().toLowerCase();if(!okMail(m)){$("#mBureau").textContent="Adresse e-mail invalide.";return}
+  setBureau([...bureauMails,m],m+" ajouté(e) au bureau ✓").then(()=>e.target.reset())});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-bdel],button[data-badd]");if(!b)return;
+  if(b.dataset.badd){setBureau([...bureauMails,b.dataset.badd],b.dataset.badd+" ajouté(e) au bureau ✓");return}
+  if(!b.dataset.armed){const o=b.textContent;b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{delete b.dataset.armed;b.textContent=o},4000);return}
+  setBureau(bureauMails.filter(x=>x!==b.dataset.bdel),b.dataset.bdel+" retiré(e) du bureau ✓")});
 $("#btnSaison").addEventListener("click",()=>{const b=$("#btnSaison"),n=nextS(curS());
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer : passer à "+sLbl(n);setTimeout(()=>{delete b.dataset.armed;renderB()},5000);return}
   delete b.dataset.armed;db.collection("config").doc("club").set({...cfg,prixKm,saison:n,saisonDebut:today()}).then(()=>$("#mSaison").textContent="Saison "+sLbl(n)+" démarrée ✓").catch(()=>$("#mSaison").textContent="Échec, réessayez.")});
@@ -1087,7 +1097,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("benevolat").onSnapshot(s=>{bens=s.docs.map(x=>({...x.data(),id:x.id}));renderC();renderB()},console.error);
   if(isBureau){
     db.collection("adherents").onSnapshot(s=>{adhs=s.docs.map(x=>({...x.data(),id:x.id}));renderB()},console.error);
-    db.collection("config").doc("bureau").onSnapshot(s=>{if(document.activeElement!==$("#bureauMails"))$("#bureauMails").value=((s.exists&&s.data().emails)||[]).join("\n")},console.error);
+    db.collection("config").doc("bureau").onSnapshot(s=>{bureauMails=((s.exists&&s.data().emails)||[]).map(x=>String(x).toLowerCase());renderB()},console.error);
     db.collection("validations").onSnapshot(s=>{valids={};for(const x of s.docs)valids[x.id]=x.data();renderB()},console.error);
   }
   renderC();renderB();
