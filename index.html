@@ -167,6 +167,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#challenge" data-t="chal">Challenge</a>
       <a role="tab" href="#bibliotheque" data-t="bib">Bibliothèque</a>
       <a role="tab" href="#inscription" data-t="insc">Inscription</a>
+      <a role="tab" href="#idees" data-t="idee">Boîte à idées</a>
     </div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
     <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> pour remplir votre fiche.</p>
@@ -264,6 +265,17 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div id="lBib"></div>
     </section>
 
+    <section class="card" data-pane="idee" hidden>
+      <h2>Boîte à idées</h2>
+      <p class="lead">Une idée, une remarque, une question ? Écrivez au bureau. Seuls les membres du bureau lisent les messages.</p>
+      <form id="fIdee" class="grid">
+        <label class="full">Sujet<select name="cat"><option>Idée</option><option>Question</option><option>Remarque</option><option>Problème avec l'appli</option></select></label>
+        <label class="full">Votre message<textarea name="texte" rows="6" required maxlength="3000" placeholder="Ex. Et si on organisait une sortie nocturne à la frontale ?"></textarea></label>
+        <label class="check full"><input type="checkbox" name="anonyme"> Envoyer sans mon nom (le bureau ne pourra pas vous répondre)</label>
+        <div class="row full"><button class="main" type="submit">Envoyer au bureau</button><span class="msg" id="mIdee"></span></div>
+      </form>
+    </section>
+
     <div data-pane="insc" hidden>
     <section class="card">
       <h2>Ma fiche adhérent</h2>
@@ -336,6 +348,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#bureau-weekend" data-t="we">Week-end</a>
       <a role="tab" href="#bureau-bilan" data-t="ag">Bilan AG</a>
       <a role="tab" href="#bureau-inviter" data-t="inv">Inviter</a>
+      <a role="tab" href="#bureau-idees" data-t="idee">Boîte à idées <span id="ideeNb" class="tag warn" hidden></span></a>
     </div>
 
     <section class="card" data-pane="entr">
@@ -481,6 +494,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="row"><button type="button" id="btnAssid">Télécharger l'assiduité (CSV)</button><span class="msg" id="mAssid"></span></div>
     </section>
 
+    <section class="card" data-pane="idee" hidden>
+      <h2>Boîte à idées</h2>
+      <p class="lead">Les messages envoyés par les coureurs depuis leur onglet Boîte à idées.</p>
+      <div class="row" style="margin-top:0"><label class="check"><input type="checkbox" id="ideeAll"> Afficher aussi les messages traités</label></div>
+      <div id="lIdee"></div>
+    </section>
+
     <section class="card" data-pane="insc" hidden>
       <div class="row" style="margin-top:0;justify-content:space-between">
         <h2>Inscriptions · saison <span id="bSaison"></span></h2>
@@ -575,7 +595,7 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -1097,6 +1117,22 @@ $("#agS").addEventListener("change",e=>{e.target.dataset.s=e.target.value;render
 $("#agPrint").addEventListener("click",()=>{document.body.classList.add("printAG");window.print();setTimeout(()=>document.body.classList.remove("printAG"),500)});
 $("#agCopy").addEventListener("click",()=>{const t=$("#agBody").dataset.txt||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$("#mAg").textContent="Texte copié ✓",()=>$("#mAg").textContent="Copie impossible.");else $("#mAg").textContent="Copie impossible."});
 
+/* ---------- Boîte à idées ---------- */
+var idees=[];
+$("#fIdee").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,t=f.elements.texte.value.trim();if(!t)return;const anon=f.elements.anonyme.checked,b=f.querySelector("button[type=submit]");
+  const d={texte:t.slice(0,3000),cat:f.elements.cat.value,le:new Date().toISOString(),lu:false,nom:anon?"":myName(),email:anon?"":($("#acctMail").textContent||"").trim(),uid:anon?"":uid};
+  b.disabled=true;try{await db.collection("idees").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(d);f.reset();$("#mIdee").textContent="Merci ! Votre message est bien arrivé au bureau ✓"}catch(err){console.error(err);$("#mIdee").textContent="Échec de l'envoi, réessayez."}b.disabled=false});
+function renderIdees(){const el=$("#lIdee");if(!el||!isBureau)return;const nb=idees.filter(x=>!x.lu).length,tg=$("#ideeNb");tg.hidden=!nb;tg.textContent=nb;
+  const l=idees.filter(x=>$("#ideeAll").checked||!x.lu).sort((a,b)=>String(b.le).localeCompare(String(a.le)));
+  el.innerHTML=l.length?l.map(x=>`<div class="fam" style="margin:0 0 10px"><div class="row" style="margin-top:0;justify-content:space-between"><b>${esc(x.cat||"Idée")}${x.lu?' <span class="tag ok">Traité</span>':' <span class="tag warn">Nouveau</span>'}</b><span class="names">${esc(fmt(String(x.le||"").slice(0,10)))}</span></div>
+    <p style="white-space:pre-line;margin:6px 0">${esc(x.texte)}</p><p class="names" style="margin:0">${x.nom?"De "+esc(x.nom):"Message anonyme"}</p>
+    <div class="row" style="margin-top:6px">${x.email&&okMail(String(x.email).toLowerCase())?`<a class="paylink" href="mailto:${esc(x.email)}?subject=${encodeURIComponent("Action 12 · Votre message ("+(x.cat||"Idée")+")")}">Répondre par e-mail</a>`:""}<button type="button" class="mini" data-idlu="${esc(x.id)}">${x.lu?"Remettre en nouveau":"Marquer comme traité"}</button><button type="button" class="mini" data-iddel="${esc(x.id)}">Supprimer</button></div></div>`).join(""):'<p class="msg">Aucun message à traiter.</p>'}
+$("#ideeAll").addEventListener("change",renderIdees);
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-idlu],button[data-iddel]");if(!b)return;
+  if(b.dataset.idlu){const x=idees.find(i=>i.id===b.dataset.idlu);if(x){const{id,...r}=x;db.collection("idees").doc(id).set({...r,lu:!x.lu}).catch(console.error)}return}
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
+  db.collection("idees").doc(b.dataset.iddel).delete().catch(console.error)});
+
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -1388,6 +1424,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   if(isBureau){
     db.collection("adherents").onSnapshot(s=>{adhs=s.docs.map(x=>({...x.data(),id:x.id}));renderB()},console.error);
     db.collection("config").doc("bureau").onSnapshot(s=>{bureauMails=((s.exists&&s.data().emails)||[]).map(x=>String(x).toLowerCase());renderB()},console.error);
+    db.collection("idees").onSnapshot(s=>{idees=s.docs.map(x=>({...x.data(),id:x.id}));renderIdees()},console.error);
     db.collection("validations").onSnapshot(s=>{valids={};for(const x of s.docs)valids[x.id]=x.data();renderB()},console.error);
   }
   renderC();renderB();
