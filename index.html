@@ -678,6 +678,22 @@ $("#fGrp").addEventListener("submit",e=>{e.preventDefault();const l=[...new Set(
   db.collection("config").doc("club").set({...cfg,prixKm,sections:l}).then(()=>$("#mGrp").textContent="Sections enregistrées ✓").catch(()=>$("#mGrp").textContent="Échec, réessayez.")});
 const appUrl=()=>location.origin+location.pathname;
 let relMails=[];
+function openInvite(kind,id,raw){flatten();let x,tg,lien,L=[];const jour=d=>{const t=pd(d);return t?t.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):""};
+  if(kind==="e"){x=raw||events.find(v=>v.id===id||v.tid===id)||rawEv[id];if(!x)return;const c=cat(x)==="course";tg=parts.filter(a=>inGrp(x,a));lien=appUrl()+"#"+(c?"courses":"entrainements");
+    L.push("Bonjour à tous,","",c?`🏁 Nouvelle course au programme : « ${x.titre} »`:`🏃 Nouvel entraînement${x.groupe?" "+x.groupe:""} : « ${x.titre} »`);
+    L.push(`📅 ${x.hebdo?"Chaque "+JOURS[pd(x.date).getDay()]+", à partir du "+jour(x.date):jour(x.date)}${x.heure?" à "+x.heure:""}`);if(x.lieu)L.push("📍 "+x.lieu);
+    if(c&&fmts(x).length)L.push("🎽 Formats : "+fmts(x).join(", "));if(c&&x.limite)L.push("⏳ Inscription avant le "+jour(x.limite));if(c&&x.placesMax)L.push("👥 "+x.placesMax+" places");
+    if(/^https:\/\//.test(String(x.site||"")))L.push("🔗 Site de la course : "+x.site);if(gpsUrl(x))L.push("🗺️ Itinéraire : "+gpsUrl(x));
+    L.push("",c?"Dites-nous si vous y allez (et sur quelle distance) dans l'appli du club :":"Merci d'indiquer si vous venez dans l'appli du club :",lien)}
+  else{x=raw||bens.find(v=>v.id===id);if(!x)return;tg=parts.slice();lien=appUrl()+"#benevolat";
+    L.push("Bonjour à tous,","",`🙌 Appel aux bénévoles : « ${x.titre} »`,`📅 ${jour(x.date)}`);if(x.lieu)L.push("📍 "+x.lieu);if(gpsUrl(x))L.push("🗺️ Itinéraire : "+gpsUrl(x));
+    L.push(x.maxi?"👥 On a besoin d'un maximum de bénévoles : tout le monde est le bienvenu !":`👥 ${Number(x.besoin)||1} bénévole${(Number(x.besoin)||1)>1?"s":""} recherché${(Number(x.besoin)||1)>1?"s":""}`);
+    L.push("","Rappel : votre licence est payée par le club, et c'est grâce aux bénévoles que tout ça est possible.","Inscrivez-vous dans l'appli du club :",lien)}
+  L.push("","Sportivement,","Le bureau d'Action 12");
+  relMails=[...new Set(tg.map(a=>String(a.email||"").trim().toLowerCase()).filter(okMail))];
+  $("#relTitle").textContent="Invitation · "+x.titre;
+  $("#relWho").textContent=`${tg.length} personne${tg.length>1?"s":""} concernée${tg.length>1?"s":""} (${relMails.length} adresse${relMails.length>1?"s":""} e-mail)${x.groupe?" · section "+x.groupe:""}.`;
+  $("#relMsg").value=L.join("\n");$("#mRel").textContent="";updRel();$("#relBox").hidden=false;$("#relBox").scrollIntoView&&$("#relBox").scrollIntoView({block:"nearest"})}
 function openRel(kind,id){flatten();let x,tg,titre,lien;
   if(kind==="e"){x=events.find(v=>v.id===id);if(!x)return;tg=parts.filter(a=>inGrp(x,a)&&!(a.presences||{})[x.id]);lien=appUrl()+"#"+(cat(x)==="course"?"courses":"entrainements");
     titre=`Bonjour ! Pensez à indiquer si vous venez ${cat(x)==="course"?"à la course":"à l'entraînement"} « ${x.titre} » du ${fmt(x.date)}${x.heure?" à "+x.heure:""} : `+lien}
@@ -687,7 +703,7 @@ function openRel(kind,id){flatten();let x,tg,titre,lien;
   $("#relTitle").textContent="Relancer · "+x.titre;
   $("#relWho").textContent=tg.length?`${tg.length} personne${tg.length>1?"s":""} (${relMails.length} adresse${relMails.length>1?"s":""} e-mail) : `+tg.map(fullName).join(", "):"Tout le monde a répondu.";
   $("#relMsg").value=titre;$("#mRel").textContent="";updRel();$("#relBox").hidden=false}
-function updRel(){const m=$("#relMsg").value,sub="Action 12 · "+$("#relTitle").textContent.replace(/^Relancer · /,"");
+function updRel(){const m=$("#relMsg").value,tt=$("#relTitle").textContent,sub="Action 12 · "+(tt.startsWith("Invitation · ")?"Invitation : "+tt.slice(13):tt.replace(/^Relancer · /,""));
   $("#relMail").href="mailto:?bcc="+encodeURIComponent(relMails.join(","))+"&subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(m);$("#relMail").hidden=!relMails.length;
   $("#relWa").href="https://wa.me/?text="+encodeURIComponent(m)}
 $("#relMsg").addEventListener("input",updRel);$("#relClose").addEventListener("click",()=>$("#relBox").hidden=true);
@@ -695,6 +711,7 @@ const cpy=(t,ok)=>{if(navigator.clipboard)navigator.clipboard.writeText(t).then(
 $("#relCopyMsg").addEventListener("click",()=>cpy($("#relMsg").value,"Message copié ✓"));
 $("#relCopyMails").addEventListener("click",()=>cpy(relMails.join(", "),relMails.length+" adresse(s) copiée(s) ✓"));
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-rel]");if(!b)return;const[k,...r]=b.dataset.rel.split(":");openRel(k,r.join(":"))});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-inv]");if(!b)return;const[k,...r]=b.dataset.inv.split(":");openInvite(k,r.join(":"))});
 $("#entrFilt").addEventListener("click",e=>{const b=e.target.closest("button[data-ef]");if(!b)return;entrF=b.dataset.ef;renderC()});
 /* ---------- Sorties proposées par les coureurs ---------- */
 let sorties=[],sPart={},gpxDraft=null,sortEdit="";
@@ -986,7 +1003,7 @@ function renderB(){
   const evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[]},tg=parts.filter(a=>inGrp(x,a));for(const a of tg){const r=(a.presences||{})[x.id];if(g[r])g[r].push(fullName(a))}
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}
     <div class="row" style="margin-top:0"><span class="tag ok">${g.oui.length} présents</span><span class="tag no">${g.non.length} absents</span><span class="tag">${tg.length-g.oui.length-g.non.length} sans réponse</span>${x.date>=today()&&tg.length-g.oui.length-g.non.length>0?`<button type="button" class="mini" data-rel="e:${esc(x.id)}">Relancer</button>`:""}</div>
-    ${fmtBlock(x)}<div class="row"><button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
+    ${fmtBlock(x)}<div class="row">${x.date>=today()?`<button type="button" data-inv="e:${esc(x.tid||x.id)}">Inviter par e-mail</button>`:""}<button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
   $("#bEntr").innerHTML=evB("entr");$("#bCourse").innerHTML=evB("course");renderPersoB();
   $("#bRes").innerHTML=sorted(events.filter(x=>cat(x)==="course"&&x.date<today())).map(x=>{const rs=parts.filter(a=>(a.resultats||{})[x.id]).map(a=>({a,r:a.resultats[x.id]})).sort((p,q)=>toSec(p.r.temps)-toSec(q.r.temps));if(!rs.length)return"";
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div class="scroll"><table><thead><tr><th>Adhérent</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.map(({a,r})=>`<tr><td>${esc(fullName(a))}</td><td>${esc((a.formats||{})[x.id]||"")}</td><td class="n">${esc(r.temps||"—")}</td><td class="n">${esc(r.place||"—")}</td></tr>`).join("")}</tbody></table></div><div class="row"><button type="button" data-rescsv="${esc(x.id)}">Télécharger les résultats (CSV)</button></div></div></div>`}).join("")||'<p class="msg">Aucun résultat saisi pour le moment.</p>';
@@ -995,7 +1012,7 @@ function renderB(){
   $("#bBen").innerHTML=sorted(bens).map(x=>{const who=parts.filter(a=>(a.benevolat||{})[x.id]).map(fullName);const need=Number(x.besoin)||1;
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${esc(x.lieu||"")}</p>${mapLink(x)}
     ${x.maxi?`<span class="tag tt">Le plus possible</span> <b>${who.length}</b> bénévole${who.length>1?"s":""} inscrit${who.length>1?"s":""}`:`<div class="bar"><i style="width:${Math.min(100,Math.round(who.length/need*100))}%"></i></div><b>${who.length} / ${need}</b> bénévoles`}
-    <p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p><div class="row" style="margin-top:6px">${x.date>=today()&&(x.maxi||who.length<need)?`<button type="button" class="main" data-rel="b:${esc(x.id)}">Relancer pour trouver des bénévoles</button>`:""}<button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
+    <p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p><div class="row" style="margin-top:6px">${x.date>=today()?`<button type="button" data-inv="b:${esc(x.id)}">Inviter par e-mail</button>`:""}${x.date>=today()&&(x.maxi||who.length<need)?`<button type="button" class="main" data-rel="b:${esc(x.id)}">Relancer pour trouver des bénévoles</button>`:""}<button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
 }
 $("#q").addEventListener("input",renderB);
 function setBureau(l,msg){l=[...new Set(l.map(x=>String(x).trim().toLowerCase()).filter(okMail))];return db.collection("config").doc("bureau").set({emails:l}).then(()=>{$("#mBureau").textContent=msg||"Enregistré ✓"}).catch(()=>$("#mBureau").textContent="Échec, réessayez.")}
@@ -1042,7 +1059,7 @@ function resetForm(f){f.reset();delete f.dataset.edit;const b=f.querySelector("b
 function addForm(f,col,extra){f.querySelector("[data-cancel]").addEventListener("click",()=>{resetForm(f);f.querySelector(".msg").textContent=""});
   f.addEventListener("submit",e=>{e.preventDefault();const d=formData(f);const ed=f.dataset.edit,id=ed||newId();const m=f.querySelector(".msg");
   const base=ed?(col==="evenements"?rawEv[ed]:bens.find(b=>b.id===ed))||{}:{};
-  db.collection(col).doc(id).set({...base,...d,...extra,id}).then(()=>{resetForm(f);m.textContent=ed?"Modifié ✓":"Ajouté ✓"}).catch(err=>{console.error(err);m.textContent="Échec, réessayez."})})}
+  const doc_={...base,...d,...extra,id};db.collection(col).doc(id).set(doc_).then(()=>{resetForm(f);m.textContent=ed?"Modifié ✓":"Ajouté ✓ L'invitation par e-mail est prête.";if(!ed)openInvite(col==="benevolat"?"b":"e",id,doc_)}).catch(err=>{console.error(err);m.textContent="Échec, réessayez."})})}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-edit]");if(!b)return;const[col,id]=b.dataset.edit.split("/");
   const d=col==="evenements"?rawEv[id]:bens.find(x=>x.id===id);if(!d)return;
   const f=col==="benevolat"?$("#fNewBen"):(cat(d)==="course"?$("#fNewCourse"):$("#fNewEntr"));
