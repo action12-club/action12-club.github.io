@@ -165,6 +165,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#calendrier" data-t="cal">Calendrier</a>
       <a role="tab" href="#challenge" data-t="chal">Challenge</a>
+      <a role="tab" href="#sondages" data-t="sond">Sondages <span id="sondNb" class="tag warn" hidden></span></a>
       <a role="tab" href="#bibliotheque" data-t="bib">Bibliothèque</a>
       <a role="tab" href="#inscription" data-t="insc">Inscription</a>
       <a role="tab" href="#idees" data-t="idee">Boîte à idées</a>
@@ -259,6 +260,27 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h3 style="margin-top:16px">Classement du club</h3><div id="chalTop"></div>
     </section>
 
+    <section class="card" data-pane="sond" hidden>
+      <h2>Sondages</h2>
+      <p class="lead">Le bureau vous demande votre avis. Un vote par compte : vous pouvez le modifier tant que le sondage est ouvert.</p>
+      <div id="lSond"></div>
+      <h3 style="margin-top:18px">Sondages terminés</h3><div id="lSondFin"></div>
+    </section>
+
+    <section class="card" data-pane="sond" hidden>
+      <h2>Sondages</h2>
+      <p class="lead">Posez une question aux adhérents. Ils votent dans leur onglet Sondages et voient les résultats en direct (sans les noms). Vous voyez qui a voté quoi.</p>
+      <form id="fSond" class="grid fam">
+        <label class="full">Question<input name="question" required maxlength="300" placeholder="Ex. Quelle date pour le repas du club ?"></label>
+        <label class="full">Réponses possibles (une par ligne)<textarea name="options" rows="4" required placeholder="Samedi 16 janvier&#10;Samedi 23 janvier&#10;Samedi 30 janvier"></textarea></label>
+        <label>Fin du sondage (facultatif)<input name="fin" type="date"></label>
+        <label class="check"><input type="checkbox" name="multi"> Plusieurs réponses possibles</label>
+        <label class="full">Note explicative (facultatif)<textarea name="note" rows="2"></textarea></label>
+        <div class="row full"><button class="main" type="submit">Publier le sondage</button><span class="msg" id="mSond"></span></div>
+      </form>
+      <div id="bSond" style="margin-top:14px"></div>
+    </section>
+
     <section class="card" data-pane="bib" hidden>
       <h2>Bibliothèque</h2>
       <p class="lead">Les gazettes et documents du club, à lire ou à télécharger.</p>
@@ -342,6 +364,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#bureau-covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#bureau-benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#bureau-bibliotheque" data-t="bib">Bibliothèque</a>
+      <a role="tab" href="#bureau-sondages" data-t="sond">Sondages</a>
       <a role="tab" href="#bureau-inscription" data-t="insc">Inscription</a>
       <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
       <a role="tab" href="#bureau-challenge" data-t="chal">Challenge</a>
@@ -595,7 +618,7 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -1133,6 +1156,38 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-idlu
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
   db.collection("idees").doc(b.dataset.iddel).delete().catch(console.error)});
 
+/* ---------- Sondages ---------- */
+var sondages=[],sVotes={},sondEdit={};
+const sondOpen=x=>!x.clos&&(!x.fin||x.fin>=today());
+const sondRes=x=>{const c=(x.options||[]).map(()=>0),v=Object.values(sVotes).filter(d=>d.sid===x.id);for(const d of v)for(const i of d.choix||[])if(c[i]!==undefined)c[i]++;return{c,n:v.length,v}};
+const sondBars=(x,R,names)=>{const m=Math.max(1,...R.c);return(x.options||[]).map((o,i)=>`<div class="hb"><span>${esc(o)}</span><div class="bar"><i style="width:${R.c[i]/m*100}%"></i></div><b>${R.c[i]}</b></div>${names?`<p class="names" style="margin:0 0 6px">${esc(R.v.filter(d=>(d.choix||[]).includes(i)).map(d=>{const a=adhs.find(h=>h.id===d.uid);return a?fullName(a):"?"}).sort().join(", "))}</p>`:""}`).join("")};
+function renderSond(){const el=$("#lSond");if(!el)return;const t=today(),srt=(a,b)=>String(b.le).localeCompare(String(a.le));
+  const open=sondages.filter(sondOpen).sort(srt),fin=sondages.filter(x=>!sondOpen(x)).sort(srt).slice(0,5);
+  const nb=open.filter(x=>!sVotes[x.id+"_"+uid]).length,tg=$("#sondNb");tg.hidden=!nb;tg.textContent=nb;
+  el.innerHTML=open.length?open.map(x=>{const mv=sVotes[x.id+"_"+uid],R=sondRes(x),ed=!mv||sondEdit[x.id];
+    return`<div class="fam" style="margin:0 0 12px"><h3 style="margin:0">${esc(x.question)}</h3>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}<p class="names">${x.multi?"Plusieurs réponses possibles":"Une seule réponse"}${x.fin?" · jusqu'au "+esc(fmt(x.fin)):""}</p>
+    ${ed?`<div data-sform="${esc(x.id)}">${(x.options||[]).map((o,i)=>`<label class="check" style="display:flex;margin:6px 0"><input type="${x.multi?"checkbox":"radio"}" name="sv_${esc(x.id)}" value="${i}" ${mv&&(mv.choix||[]).includes(i)?"checked":""}> ${esc(o)}</label>`).join("")}<div class="row"><button type="button" class="main" data-svote="${esc(x.id)}">Valider mon vote</button><span class="msg" data-smsg="${esc(x.id)}"></span></div></div>`
+      :`<p><span class="tag ok">Vous avez voté</span> <button type="button" class="mini" data-sedit="${esc(x.id)}">Modifier mon vote</button></p>${sondBars(x,R)}<p class="names">${R.n} vote${R.n>1?"s":""}</p>`}</div>`}).join(""):'<p class="msg">Aucun sondage en cours.</p>';
+  $("#lSondFin").innerHTML=fin.length?fin.map(x=>{const R=sondRes(x);return`<div class="fam" style="margin:0 0 12px"><h3 style="margin:0">${esc(x.question)}</h3>${sondBars(x,R)}<p class="names">${R.n} vote${R.n>1?"s":""}</p></div>`}).join(""):'<p class="msg">Aucun pour le moment.</p>';
+  renderSondB()}
+function renderSondB(){const el=$("#bSond");if(!el||!isBureau)return;
+  el.innerHTML=[...sondages].sort((a,b)=>String(b.le).localeCompare(String(a.le))).map(x=>{const R=sondRes(x),o=sondOpen(x);
+    return`<div class="ev"><div style="flex:1"><h3>${esc(x.question)} ${o?'<span class="tag ok">En cours</span>':'<span class="tag">Terminé</span>'}</h3><p class="names">Publié le ${esc(fmt(String(x.le||"").slice(0,10)))}${x.fin?" · fin le "+esc(fmt(x.fin)):""} · ${x.multi?"plusieurs réponses":"une réponse"} · <b>${R.n}</b> vote${R.n>1?"s":""} sur ${adhs.length} comptes</p>${sondBars(x,R,true)}
+    <div class="row">${o?`<a class="paylink" href="mailto:?bcc=${encodeURIComponent(adhs.map(a=>String(a.email||"").trim().toLowerCase()).filter(okMail).join(","))}&subject=${encodeURIComponent("Action 12 · Sondage : "+x.question)}&body=${encodeURIComponent("Bonjour à tous,\n\nLe bureau vous pose une question : « "+x.question+" »\n"+(x.fin?"Réponse jusqu'au "+fmt(x.fin)+".\n":"")+"\nVotez en un clic dans l'appli du club :\n"+appUrl()+"#sondages\n\nMerci !\nLe bureau d'Action 12")}">Inviter à voter par e-mail</a>`:""}<button type="button" data-sclos="${esc(x.id)}">${x.clos?"Rouvrir":"Clore le sondage"}</button><button type="button" data-sdel="${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucun sondage. Créez-en un ci-dessus.</p>'}
+$("#fSond").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,opts=[...new Set(f.elements.options.value.split("\n").map(x=>x.trim()).filter(Boolean))].slice(0,12);
+  if(opts.length<2){$("#mSond").textContent="Indiquez au moins deux réponses, une par ligne.";return}
+  const d={question:f.elements.question.value.trim(),options:opts,multi:f.elements.multi.checked,fin:f.elements.fin.value||"",note:f.elements.note.value.trim(),clos:false,le:new Date().toISOString()};
+  try{await db.collection("sondages").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(d);f.reset();$("#mSond").textContent="Sondage publié ✓ Les coureurs le voient dans leur onglet Sondages."}catch(err){console.error(err);$("#mSond").textContent="Échec, réessayez."}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-svote],button[data-sedit],button[data-sclos],button[data-sdel]");if(!b)return;
+  if(b.dataset.sedit){sondEdit[b.dataset.sedit]=1;renderSond();return}
+  if(b.dataset.svote){const id=b.dataset.svote,box=b.closest("[data-sform]"),ch=[...box.querySelectorAll("input:checked")].map(i=>+i.value),m=box.querySelector("[data-smsg]");
+    if(!ch.length){m.textContent="Choisissez une réponse.";return}b.disabled=true;
+    try{await db.collection("sondVotes").doc(id+"_"+uid).set({sid:id,uid,choix:ch,le:new Date().toISOString()});delete sondEdit[id];renderSond()}catch(err){console.error(err);b.disabled=false;m.textContent="Échec, réessayez."}return}
+  const x=sondages.find(s=>s.id===(b.dataset.sclos||b.dataset.sdel));if(!x)return;
+  if(b.dataset.sclos){const{id,...r}=x;db.collection("sondages").doc(id).set({...r,clos:!x.clos}).catch(console.error);return}
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
+  try{for(const k of Object.keys(sVotes))if(sVotes[k].sid===x.id)await db.collection("sondVotes").doc(k).delete();await db.collection("sondages").doc(x.id).delete()}catch(err){console.error(err)}});
+
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -1292,7 +1347,7 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();
+  flatten();renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
@@ -1416,6 +1471,8 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB();renderCal();renderChal()},console.error);
+  db.collection("sondages").onSnapshot(s=>{sondages=s.docs.map(x=>({...x.data(),id:x.id}));renderSond()},console.error);
+  db.collection("sondVotes").onSnapshot(s=>{sVotes={};for(const x of s.docs)sVotes[x.id]=x.data();renderSond()},console.error);
   db.collection("biblio").onSnapshot(s=>{biblio=s.docs.map(x=>({...x.data(),id:x.id}));renderBib()},console.error);
   db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort();renderChal();if(isBureau)renderChalB()},console.error);
   db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();{const f=$("#fClubMail");if(f&&document.activeElement!==f.elements.email)f.elements.email.value=cfg.emailClub||""}{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
