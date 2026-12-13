@@ -186,6 +186,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div class="row full"><button class="main" type="submit">Ajouter la course</button><span class="msg" id="mPerso"></span></div>
       </form>
       <div id="lPerso"></div>
+      <div class="fam phSend" data-phk="course" style="margin-top:20px" hidden><h3>📷 Envoyer mes photos au club</h3><p class="names" style="margin:4px 0 8px">Vos photos partent par e-mail à l'adresse du club : <b class="phMail"></b>. Merci de n'envoyer que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select class="phEv" style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir les photos<input type="file" class="phFiles" accept="image/*" multiple style="display:none"></label></div><div class="row"><button type="button" class="main phGo" disabled>Envoyer</button><button type="button" class="phCopy">Copier l'adresse du club</button><span class="msg phMsg"></span></div></div>
       <h2 style="margin-top:24px" hidden>Photos des courses</h2>
       <div class="fam" data-up hidden><h3>Ajouter des photos</h3><p class="names" style="margin:4px 0 8px">Ne publiez que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select data-upev style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upfile style="display:none"></label><span class="msg" data-upmsg></span></div></div><p class="names" data-noup hidden>L'ajout de photos n'est pas disponible avec votre compte, mais vous pouvez voir celles des autres.</p>
       <div id="lPhotos"></div>
@@ -209,6 +210,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div class="row full" style="margin-top:0"><button class="main" type="submit">Publier la sortie</button><button type="button" id="sortCancel">Annuler</button><span class="msg" id="mSort"></span></div>
       </form>
       <div id="lSort" style="margin-top:16px"></div>
+      <div class="fam phSend" data-phk="sortie" style="margin-top:20px" hidden><h3>📷 Envoyer mes photos au club</h3><p class="names" style="margin:4px 0 8px">Vos photos partent par e-mail à l'adresse du club : <b class="phMail"></b>. Merci de n'envoyer que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select class="phEv" style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir les photos<input type="file" class="phFiles" accept="image/*" multiple style="display:none"></label></div><div class="row"><button type="button" class="main phGo" disabled>Envoyer</button><button type="button" class="phCopy">Copier l'adresse du club</button><span class="msg phMsg"></span></div></div>
     </section>
 
     <section class="card" data-pane="cov" hidden>
@@ -412,6 +414,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <h2>Inscriptions · saison <span id="bSaison"></span></h2>
         <div class="row" style="margin-top:0"><input id="q" placeholder="Rechercher un nom…" style="width:220px;margin:0"><select id="qGrp" data-grpsel data-all="Toutes les sections" style="width:auto;margin:0"></select><button id="btnCsv">Télécharger le CSV</button><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mCsv"></span></div>
       </div>
+      <div class="fam" style="margin-bottom:14px"><h3>Adresse e-mail du club</h3><p class="names" style="margin:4px 0 0">Les coureurs y envoient leurs photos depuis les onglets Courses et Sorties.</p><form id="fClubMail" class="row"><input name="email" type="email" placeholder="contact@action12.fr" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mClubMail"></span></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Membres du bureau</h3><p class="names" style="margin:4px 0 8px">Ils voient l'espace bureau. Le plus simple : cliquez sur « Mettre au bureau » sur la ligne d'un adhérent dans le tableau ci-dessous. La personne doit avoir confirmé son adresse e-mail. L'administrateur principal garde toujours l'accès.</p>
         <div id="bureauList"></div>
         <form id="fBureauAdd" class="row"><input name="email" type="email" placeholder="Ajouter par e-mail : prenom.nom@exemple.fr" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Ajouter au bureau</button><span class="msg" id="mBureau"></span></form></div>
@@ -619,7 +622,7 @@ function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&a
       return`${multi?`<div class="who">${esc(p.n)}</div>`:""}<div class="seg" data-ev="${esc(x.id)}" data-k="${esc(p.k)}">${!multi&&fmts(x).length?'<span class="msg" style="width:100%">Choisissez votre format :</span>':""}${opts(x).map(([k,l,f])=>`<button type="button" class="${k}" data-v="${k}"${f?` data-f="${esc(f)}"`:""} aria-pressed="${cur.v===k&&(!f||cur.f===f)}" ${k==="oui"&&C.closed&&sv.v!=="oui"?"disabled":""}>${esc(l)}</button>`).join("")}</div>`}).join("");
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${x.note?`<p class="notice" style="padding:10px 12px;margin:6px 0;white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
 function renderC(){
-  renderCov();renderSort();renderPhotos();
+  renderCov();renderSort();renderPhSend();renderPhotos();
   {const mine=[...new Set(people().flatMap(p=>secs(p.o)))],ss=mine.filter(g=>upcoming(events).some(x=>cat(x)==="entr"&&x.groupe===g));if(entrF&&!ss.includes(entrF))entrF="";
    $("#entrFilt").hidden=ss.length<2;$("#entrFilt").innerHTML=ss.length<2?"":[["","Toutes mes sections"],...ss.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join("");
    $("#secHint").hidden=!!mine.length||!meLoaded}$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
@@ -833,6 +836,24 @@ $("#weNoms").addEventListener("change",()=>{weDirty=false;renderWE()});$("#weReg
 $("#weTxt").addEventListener("input",()=>weDirty=true);
 $("#weCopy").addEventListener("click",()=>{const t=$("#weTxt").value;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$("#mWe").textContent="Texte copié ✓ Collez-le dans une publication Facebook.",()=>{$("#weTxt").select();$("#mWe").textContent="Sélectionnez le texte et copiez-le."});else{$("#weTxt").select();$("#mWe").textContent="Sélectionnez le texte et copiez-le."}});
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-pl]");if(!b)return;const[id,k]=b.dataset.pl.split("|");plOpen[id]=plOpen[id]===k?"":k;renderB()});
+/* ---------- Photos envoyées au club ---------- */
+const phFiles={};
+function renderPhSend(){const mail=String(cfg.emailClub||"").trim(),t=today(),lim=pd(t);lim.setDate(lim.getDate()-45);const ls=iso(lim);
+  for(const box of document.querySelectorAll(".phSend")){box.hidden=!mail;if(!mail)continue;box.querySelector(".phMail").textContent=mail;
+    const k=box.dataset.phk,list=(k==="course"?Object.values(rawEv).filter(x=>cat(x)==="course"):sorties).filter(x=>x.date>=ls&&x.date<=t).sort((a,b)=>b.date.localeCompare(a.date));
+    const sel=box.querySelector(".phEv"),cur=sel.value;sel.innerHTML=list.map(x=>`<option value="${esc(x.id)}">${esc(fmt(x.date)+" · "+x.titre)}</option>`).join("")+`<option value="">Autre ${k==="course"?"course":"sortie"}</option>`;if([...sel.options].some(o=>o.value===cur))sel.value=cur}}
+document.addEventListener("change",e=>{const inp=e.target.closest(".phFiles");if(!inp)return;const box=inp.closest(".phSend"),k=box.dataset.phk;phFiles[k]=[...inp.files];
+  box.querySelector(".phGo").disabled=!phFiles[k].length;box.querySelector(".phMsg").textContent=phFiles[k].length?phFiles[k].length+" photo(s) prête(s)":""});
+document.addEventListener("click",async e=>{const b=e.target.closest(".phGo,.phCopy");if(!b)return;const box=b.closest(".phSend"),k=box.dataset.phk,mail=String(cfg.emailClub||"").trim(),m=box.querySelector(".phMsg");
+  if(b.classList.contains("phCopy")){if(navigator.clipboard)navigator.clipboard.writeText(mail).then(()=>m.textContent="Adresse copiée ✓",()=>m.textContent=mail);else m.textContent=mail;return}
+  const sel=box.querySelector(".phEv"),id=sel.value,list=k==="course"?Object.values(rawEv):sorties,x=list.find(v=>v.id===id);
+  const titre=x?(k==="course"?"":"Sortie ")+x.titre+" du "+fmt(x.date):(k==="course"?"une course":"une sortie");
+  const sub="Photos · "+titre,txt=`Bonjour, voici mes photos de ${titre}.\n${fullName(me)}${x?"":"\n(Précisez ici la course ou la sortie.)"}`;const files=phFiles[k]||[];
+  if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:sub,text:txt+"\n\nÀ envoyer à : "+mail});m.textContent="Choisissez votre messagerie, puis mettez l'adresse du club : "+mail;return}catch(err){if(err&&err.name==="AbortError"){m.textContent="Envoi annulé.";return}}}
+  location.href="mailto:"+encodeURIComponent(mail)+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(txt+"\n\n(Joignez vos photos à ce message.)");
+  m.textContent="Votre messagerie s'ouvre : ajoutez les photos en pièce jointe avant d'envoyer."});
+$("#fClubMail").addEventListener("submit",e=>{e.preventDefault();const v=e.target.elements.email.value.trim().toLowerCase();if(v&&!okMail(v)){$("#mClubMail").textContent="Adresse invalide.";return}
+  db.collection("config").doc("club").set({...cfg,prixKm,emailClub:v}).then(()=>$("#mClubMail").textContent="Adresse enregistrée ✓").catch(()=>$("#mClubMail").textContent="Échec, réessayez.")});
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -1114,9 +1135,9 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("evenements").onSnapshot(s=>{rawEv={};for(const x of s.docs)rawEv[x.id]={...x.data(),id:x.id};events=Object.values(rawEv).map(occ);renderC();renderB()},console.error);
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
-  db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderCov();renderCovB()},console.error);
+  db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB()},console.error);
   db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort()},console.error);
-  db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
+  db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();{const f=$("#fClubMail");if(f&&document.activeElement!==f.elements.email)f.elements.email.value=cfg.emailClub||""}{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
   db.collection("inscrits").onSnapshot(s=>{insc={};for(const x of s.docs)insc[x.id]=x.data();renderC();renderB()},console.error);
   db.collection("benevolat").onSnapshot(s=>{bens=s.docs.map(x=>({...x.data(),id:x.id}));renderC();renderB()},console.error);
   if(isBureau){
