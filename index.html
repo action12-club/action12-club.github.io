@@ -52,6 +52,16 @@ button[disabled]{opacity:.5;cursor:default}
 .poster{max-width:420px;margin:12px auto;background:#f4eddb;color:#12353b;border-radius:16px;padding:20px;text-align:center}
 .posterLogo{width:220px;max-width:70%;height:auto;border-radius:10px}.posterTitle{margin:10px 0 4px;color:#12353b}.posterSub{margin:4px 0;font-weight:600}
 .qrBox{background:#fff;border-radius:12px;padding:10px;margin:10px auto;max-width:300px}.qrBox svg{display:block;width:100%;height:auto}.posterUrl{font-size:.85em;word-break:break-all;margin:4px 0}
+.calG{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.calH{font-size:12px;text-align:center;opacity:.7;padding:2px 0}
+.calD{min-height:70px;background:#fff;border:1px solid #e3dcc8;border-radius:6px;padding:3px;font-size:12px;overflow:hidden}
+.calD>b{display:block;font-size:12px}.calX{background:transparent;border:0}.calT{outline:2px solid #88c53a}
+.calC{display:block;border-radius:4px;padding:1px 4px;margin-top:2px;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+.c-entr{background:#19444a;color:#fff}.c-course{background:#88c53a;color:#12353b}.c-sortie{background:#e8c477;color:#12353b}.c-ben{background:#b5523b;color:#fff}
+.calRow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #e3dcc8;color:inherit;text-decoration:none}
+.calDot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}.calLeg{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+@media(max-width:560px){.calC{font-size:0;height:6px;padding:0}.calD{min-height:46px}}
+@media print{body.printAG *{visibility:hidden}body.printAG #agPane,body.printAG #agPane *{visibility:visible}body.printAG #agPane{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0}body.printAG .noprint{display:none}body.printAG .kpi{break-inside:avoid}}
 @media print{body.printPoster *{visibility:hidden}body.printPoster #poster,body.printPoster #poster *{visibility:visible}body.printPoster #poster{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:none;width:100%;background:#fff}body.printPoster .qrBox{max-width:420px}}
 .check{display:flex;gap:10px;align-items:center;font-weight:600}
 .rgpd{background:rgba(136,197,58,.1);border:1px solid rgba(136,197,58,.45);border-radius:10px;padding:8px 12px;font-size:.92em}.rgpd summary{cursor:pointer;font-weight:700}.rgpd p{margin:6px 0}
@@ -148,16 +158,27 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <!-- ESPACE COUREUR -->
   <div id="vC" class="col" hidden>
     <div class="tabs" role="tablist">
+      <a role="tab" href="#calendrier" data-t="cal">Calendrier</a>
       <a role="tab" href="#entrainements" data-t="entr">Entraînements</a>
       <a role="tab" href="#courses" data-t="course">Courses</a>
       <a role="tab" href="#sorties" data-t="sortie">Sorties</a>
       <a role="tab" href="#covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#bibliotheque" data-t="bib">Bibliothèque</a>
+      <a role="tab" href="#challenge" data-t="chal">Challenge</a>
       <a role="tab" href="#inscription" data-t="insc">Inscription</a>
     </div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
     <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> pour remplir votre fiche.</p>
+
+    <section class="card" data-pane="cal" hidden>
+      <h2>Calendrier</h2>
+      <p class="lead">Le mois du club en un coup d'œil : vos entraînements, les courses, les sorties et le bénévolat. Touchez un événement pour répondre.</p>
+      <div class="row" style="margin-top:0"><button type="button" id="calPrev">‹ Mois précédent</button><b id="calLbl" style="padding:0 6px;text-transform:capitalize"></b><button type="button" id="calNext">Mois suivant ›</button><button type="button" class="mini" id="calNow">Aujourd'hui</button></div>
+      <p class="row" style="gap:14px;margin:10px 0"><span class="calLeg"><span class="calDot c-entr"></span>Entraînement</span><span class="calLeg"><span class="calDot c-course"></span>Course</span><span class="calLeg"><span class="calDot c-sortie"></span>Sortie</span><span class="calLeg"><span class="calDot c-ben"></span>Bénévolat</span></p>
+      <div class="calG" id="calGrid"></div>
+      <h3 style="margin-top:16px">Au programme ce mois-ci</h3><div id="calList"></div>
+    </section>
 
     <section class="card" data-pane="entr">
       <h2>Entraînements</h2>
@@ -228,6 +249,15 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div id="lBen"></div>
     </section>
 
+    <section class="card" data-pane="chal" hidden>
+      <h2>Challenge de la saison</h2>
+      <p class="lead">Chaque participation depuis le 1er septembre rapporte des points. Le bénévolat compte le plus : c'est grâce à lui que le club paie vos licences.</p>
+      <h3>Mes points</h3><div id="chalMe"></div>
+      <h3 style="margin-top:16px">Barème</h3><ul id="chalBar" style="margin:4px 0 0;padding-left:20px"></ul>
+      <p class="names">Les entraînements et les courses comptent quand vous avez répondu « présent » et que la date est passée.</p>
+      <h3 style="margin-top:16px">Classement du club</h3><div id="chalTop"></div>
+    </section>
+
     <section class="card" data-pane="bib" hidden>
       <h2>Bibliothèque</h2>
       <p class="lead">Les gazettes et documents du club, à lire ou à télécharger.</p>
@@ -250,7 +280,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label class="full">Certificat médical / PPS du<input name="certificat" type="date"></label>
         <label>Contact d'urgence (nom)<input name="urgNom"></label>
         <label>Contact d'urgence (tél.)<input name="urgTel" type="tel"></label>
-        <fieldset class="full secs"><legend>Mes sections (cochez celles que vous pratiquez)</legend><div id="secMe" class="secBox"></div></fieldset>
+        <fieldset class="full secs"><legend id="secLeg">Mes sections (cochez celles que vous pratiquez)</legend><div id="secMe" class="secBox"></div><p id="secState" class="names" hidden style="margin:8px 0 0"></p></fieldset>
         <label>Taille de maillot<select name="taille"><option value="">— choisir —</option><option value="4 ans">4 ans</option><option value="6 ans">6 ans</option><option value="8 ans">8 ans</option><option value="10 ans">10 ans</option><option value="12 ans">12 ans</option><option value="14 ans">14 ans</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></label>
         <details class="rgpd full"><summary>Vos données personnelles (RGPD) : à lire</summary>
           <p><b>Responsable :</b> l'association Action 12 (Laissac-Séverac).</p>
@@ -302,7 +332,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#bureau-bibliotheque" data-t="bib">Bibliothèque</a>
       <a role="tab" href="#bureau-inscription" data-t="insc">Inscription</a>
       <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
+      <a role="tab" href="#bureau-challenge" data-t="chal">Challenge</a>
       <a role="tab" href="#bureau-weekend" data-t="we">Week-end</a>
+      <a role="tab" href="#bureau-bilan" data-t="ag">Bilan AG</a>
       <a role="tab" href="#bureau-inviter" data-t="inv">Inviter</a>
     </div>
 
@@ -391,6 +423,23 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div id="bBib" style="margin-top:20px"></div>
     </section>
 
+    <section class="card" data-pane="chal" hidden>
+      <h2>Challenge de la saison</h2>
+      <p class="lead">Le classement calculé depuis le 1er septembre. Publiez-le pour que les coureurs le voient dans leur onglet Challenge (prénom et initiale du nom, 30 premiers).</p>
+      <p class="names" id="chalBareme"></p>
+      <div class="row"><button type="button" class="main" id="chalPub">Publier le classement aux coureurs</button><button type="button" id="chalHide">Retirer le classement publié</button><span class="msg" id="mChal"></span></div>
+      <p class="names" id="chalPubInfo"></p>
+      <div class="scroll"><table><thead><tr><th>Rang</th><th>Adhérent</th><th>Détail</th><th style="text-align:right">Points</th></tr></thead><tbody id="tbChal"></tbody></table></div>
+    </section>
+
+    <section class="card" data-pane="ag" hidden id="agPane">
+      <div class="noprint"><h2>Bilan de saison pour l'AG</h2>
+      <p class="lead">Un rapport prêt à imprimer ou à enregistrer en PDF, calculé à partir de l'appli.</p>
+      <div class="row" style="margin-top:0"><label style="display:inline-flex;gap:6px;align-items:center;margin:0">Saison<select id="agS" style="width:auto;margin:0"></select></label><button type="button" class="main" id="agPrint">Imprimer ou enregistrer en PDF</button><button type="button" id="agCopy">Copier le texte</button><span class="msg" id="mAg"></span></div></div>
+      <div id="agBody" style="margin-top:12px"></div>
+      <p class="names noprint">Les effectifs et les cotisations sont ceux d'aujourd'hui. Les présences comptent les réponses « présent ».</p>
+    </section>
+
     <section class="card" data-pane="we" hidden>
       <h2>Résumé du week-end</h2>
       <p class="lead">Tout ce que le club a fait du vendredi au dimanche : courses, résultats, sorties, entraînements et bénévolat. Un texte prêt pour Facebook est rédigé en dessous.</p>
@@ -445,8 +494,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div class="row"><button type="button" id="btnSaison"></button><span class="msg" id="mSaison"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Retirer des adhérents</h3><p class="names" style="margin:4px 0 0">Chaque ligne du tableau a un bouton « Retirer ». En début de saison, affichez les foyers qui n'ont pas encore payé pour retirer ceux qui ne reviennent pas. Pensez à faire une sauvegarde complète avant.</p><p class="names" id="rgpdOld" style="margin:6px 0 0"></p>
         <div class="row"><label class="check"><input type="checkbox" id="onlyOld"> Non réinscrits cette saison uniquement</label><label class="check"><input type="checkbox" id="onlyRgpd"> À supprimer (RGPD) uniquement</label><span class="msg" id="mDel"></span></div></div>
-      <div class="fam" style="margin-bottom:14px"><h3>Sections du club</h3><p class="names" style="margin:4px 0 0">Chaque coureur coche ses sections dans sa fiche (plusieurs possibles). Un entraînement rattaché à une section n'est visible que par ses membres, qui sont aussi les seuls relancés. « Tout le club » reste visible par tous.</p>
-        <form id="fGrp" class="row"><input name="groupes" placeholder="Ex. Biatrail, Sport santé, Piscine" style="flex:1;min-width:200px;margin:0"><button class="main" type="submit">Enregistrer les sections</button><span class="msg" id="mGrp"></span></form><div id="grpCount" class="names"></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Sections du club</h3><p class="names" style="margin:4px 0 0">Chaque coureur coche ses sections dans sa fiche (plusieurs possibles). Si vous cochez « attribuées par le bureau », ce choix devient une demande que vous validez ou corrigez sur la ligne de l'adhérent, dans le tableau ci-dessous. Un entraînement rattaché à une section n'est visible que par ses membres, qui sont aussi les seuls relancés. « Tout le club » reste visible par tous.</p>
+        <form id="fGrp" class="row"><input name="groupes" placeholder="Ex. Biatrail, Sport santé, Piscine" style="flex:1;min-width:200px;margin:0"><button class="main" type="submit">Enregistrer les sections</button><span class="msg" id="mGrp"></span></form><div id="grpCount" class="names"></div>
+        <div class="row"><label class="check"><input type="checkbox" id="secLock"> Les sections sont attribuées par le bureau</label></div>
+        <div class="row" id="secPendRow" hidden style="margin-top:4px"><span class="names" id="secPend"></span><button type="button" id="secAll">Valider toutes les demandes</button></div><span class="msg" id="mSec"></span></div>
       <div class="fam" style="margin-bottom:14px"><h3>Groupe WhatsApp</h3><p class="names" style="margin:4px 0 0">Les foyers pas encore ajoutés au groupe sont marqués « Nouveau ». <span id="waCount"></span></p>
         <div class="row"><label class="check"><input type="checkbox" id="onlyNew"> Nouveaux arrivants uniquement</label></div>
         <div class="row"><button type="button" id="waCopy">Copier les contacts des nouveaux</button><button type="button" id="waCsv">Contacts pour le téléphone (CSV)</button><button type="button" class="main" id="waDone">Marquer comme ajoutés au groupe</button><span class="msg" id="mWa"></span></div></div>
@@ -524,7 +575,7 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -548,7 +599,7 @@ const payeOk=a=>!!a.paye&&(a.cotSaison||"2026-2027")===curS();
 const recuOk=id=>{const v=valids[id];return!!(v&&v.recu&&(v.saison||"2026-2027")===curS())};
 let famDraft=[],famDirty=false;
 const famOf=a=>Array.isArray(a.famille)?a.famille:[];
-function fillForms(){fillGrpSel();if(!$("#secMe").contains(document.activeElement))$("#secMe").innerHTML=secChecks(secs(me),"data-sec");
+function fillForms(){fillGrpSel();if(!$("#secMe").contains(document.activeElement))$("#secMe").innerHTML=secChecks(secReq(me),"data-sec");
   for(const f of ["#fInfos","#fCot"]) for(const el of $(f).elements){
     if(!el.name)continue;
     if(el.type==="checkbox")el.checked=!!me[el.name];else el.value=me[el.name]??(el.name==="formule"?"unique":"");
@@ -562,7 +613,7 @@ function fillForms(){fillGrpSel();if(!$("#secMe").contains(document.activeElemen
 const TAILLES=["","4 ans","6 ans","8 ans","10 ans","12 ans","14 ans","XS","S","M","L","XL","XXL"];
 const FAMF=[["prenom","Prénom","text"],["nom","Nom","text"],["naissance","Date de naissance","date"],["typeLicence","Type de licence","lic"],["licence","N° de licence","text"],["certificat","Certificat / PPS du","date"],["taille","Taille de maillot","taille"],["groupe","Groupe","grp"]];
 function renderFam(){
-  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<fieldset class="full secs"><legend>Sections</legend><div class="secBox">${secChecks(secs(m),"data-secm")}</div></fieldset>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
+  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<fieldset class="full secs"><legend>Sections</legend><div class="secBox">${secChecks(secReq(m),"data-secm")}</div></fieldset>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
 }
 $("#famList").addEventListener("input",e=>{const el=e.target.closest("[data-n]");if(!el)return;const i=+el.closest(".fam").dataset.i;
   famDraft[i][el.dataset.n]=el.type==="checkbox"?el.checked:el.value.trim();famDirty=true;$("#mFam").textContent="Modifications non enregistrées"});
@@ -589,7 +640,10 @@ const dateBox=s=>{const d=pd(s);return d?`<div class="date">${d.getDate()}<small
 const cat=x=>x.cat||(x.type==="Course"?"course":"entr");
 const SECTIONS=["Biatrail","Sport santé","École de trail enfants","École de trail ados","École de trail adultes","Tir-laser","Piscine"];
 const groupes=()=>Array.isArray(cfg.sections)&&cfg.sections.length?cfg.sections:SECTIONS;
-const secs=o=>Array.isArray(o&&o.sections)?o.sections:(o&&o.groupe?[o.groupe]:[]);
+const secReq=o=>Array.isArray(o&&o.sections)?o.sections:(o&&o.groupe?[o.groupe]:[]);var myVal={};const sj=l=>[...(l||[])].sort().join("|");
+const secKey=o=>o&&o.mid?o.mid:"me",secHid=o=>o&&o.hid?o.hid:(o&&o.mid?uid:(o&&o.id)||uid);
+const secVal=o=>{const h=secHid(o),v=(h===uid&&myVal&&myVal.sections)?myVal:(valids[h]||(h===uid?myVal:null)),l=v&&v.sections&&v.sections[secKey(o)];return Array.isArray(l)?l:null};
+const secs=o=>cfg.secBureau?(secVal(o)||[]):secReq(o);
 const secChecks=(cur,attr)=>groupes().concat(cur.filter(v=>!groupes().includes(v))).map(g=>`<label><input type="checkbox" ${attr} value="${esc(g)}" ${cur.includes(g)?"checked":""}> ${esc(g)}</label>`).join("");
 const grpOpts=(v,all)=>[["",all||"— aucun —"],...groupes().map(g=>[g,g])].concat(v&&!groupes().includes(v)?[[v,v]]:[]).map(([k,l])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(l)}</option>`).join("");
 function fillGrpSel(){for(const sl of document.querySelectorAll("select[data-grpsel]")){const v=sl.value||(sl.name==="groupe"&&sl.form&&sl.form.id==="fInfos"?me.groupe||"":"");sl.innerHTML=grpOpts(v,sl.dataset.all);sl.value=v}}
@@ -648,7 +702,7 @@ function renderC(){
   renderCov();renderSort();renderPhSend();renderPhotos();
   {const mine=[...new Set(people().flatMap(p=>secs(p.o)))],ss=mine.filter(g=>upcoming(events).some(x=>cat(x)==="entr"&&x.groupe===g));if(entrF&&!ss.includes(entrF))entrF="";
    $("#entrFilt").hidden=ss.length<2;$("#entrFilt").innerHTML=ss.length<2?"":[["","Toutes mes sections"],...ss.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join("");
-   $("#secHint").hidden=!!mine.length||!meLoaded}$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
+   $("#secHint").hidden=!!mine.length||!meLoaded;secStateUpd()}renderChal();renderCal();$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
   {const ss=seasonStart(),t=today(),ps=people();const txt=ps.map(p=>{const bv=p.o.benevolat||{},ds=bens.filter(b=>bv[b.id]&&b.date>=ss);const a=ds.filter(b=>b.date<t).length,f=ds.length-a;
     return`${ps.length>1?esc(p.n)+" : ":""}<b>${a}</b> journée${a>1?"s":""} donnée${a>1?"s":""}${f?`, ${f} prévue${f>1?"s":""}`:""}`}).join("<br>");
    $("#benCount").innerHTML=meLoaded?`<div class="fam"><h3>Ma saison de bénévolat</h3><p style="margin:4px 0 0">${txt}</p></div>`:""}
@@ -910,6 +964,139 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button[dat
     const bin=atob(s),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u8],{type:x.mime||"application/pdf"}));
     const nm=(x.nom||x.titre+".pdf");m.innerHTML=`<a class="paylink" href="${url}" target="_blank" rel="noopener">Ouvrir</a> <a class="paylink" href="${url}" download="${esc(nm)}">Télécharger</a>`}
   catch(err){console.error(err);m.textContent="Document indisponible."}finally{b.disabled=false}});
+/* ---------- Sections validées par le bureau ---------- */
+function secStateUpd(){const st=$("#secState"),lg=$("#secLeg");if(!st||!lg)return;const lock=!!cfg.secBureau;
+  lg.textContent=lock?"Sections demandées (le bureau valide votre demande)":"Mes sections (cochez celles que vous pratiquez)";
+  if(lock){const v=secVal(me);st.hidden=false;st.innerHTML=v===null?"<b>En attente :</b> le bureau n'a pas encore validé vos sections. En attendant, vous voyez les entraînements de tout le club.":`<b>Sections validées par le bureau :</b> ${v.length?esc(v.join(", ")):"aucune"}.`+(secPending(me)?" Votre nouvelle demande sera vue par le bureau.":"")}else st.hidden=true;
+  const h=$("#secHint");if(h)h.innerHTML=lock?'Vous ne voyez que les entraînements de tout le club. Vos sections n\'ont pas encore été validées par le bureau : vérifiez votre demande dans l\'onglet <a href="#inscription">Inscription</a>.':'Vous ne voyez que les entraînements de tout le club. Cochez vos sections dans l\'onglet <a href="#inscription">Inscription</a> pour voir ceux de votre section.'}
+var secPending=a=>{const r=sj(secReq(a));if(!r)return false;const h=secHid(a),v=(h===uid&&myVal&&myVal.sections)?myVal:(valids[h]||{});return secVal(a)===null||(v.secDem||{})[secKey(a)]!==r};
+var secEdit={};
+function secCell(a){const k=a.key,req=secReq(a);
+  if(!cfg.secBureau)return req.length?`<div class="names">Sections : ${esc(req.join(", "))}</div>`:"";
+  const v=secVal(a);
+  if(secEdit[k])return`<div class="fam" style="margin:6px 0;padding:8px"><div class="secBox">${secChecks(v||req,"data-vs")}</div><div class="row" style="margin-top:6px"><button type="button" class="mini main" data-secsave="${esc(k)}">Enregistrer</button><button type="button" class="mini" data-seccancel="${esc(k)}">Annuler</button></div></div>`;
+  return`<div class="names">Sections : ${v===null?"<i>non validées</i>":(v.length?esc(v.join(", ")):"aucune")}</div>${secPending(a)?`<div class="names"><span class="tag warn">Demande</span> ${esc(req.join(", "))} <button type="button" class="mini" data-secok="${esc(k)}">Valider</button></div>`:""}<button type="button" class="mini" data-secedit="${esc(k)}">Modifier les sections</button>`}
+async function setSecs(items){const by={};for(const it of items)(by[it.hid]=by[it.hid]||[]).push(it);
+  for(const[hid,l]of Object.entries(by)){const v=valids[hid]||{},s={...(v.sections||{})},d={...(v.secDem||{})};for(const it of l){s[it.key]=it.list;d[it.key]=it.dem}await db.collection("validations").doc(hid).set({...v,sections:s,secDem:d})}}
+var secItem=(a,list)=>({hid:secHid(a),key:secKey(a),list,dem:sj(secReq(a))});
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-secok],button[data-secedit],button[data-secsave],button[data-seccancel]");if(!b)return;
+  const k=b.dataset.secok||b.dataset.secedit||b.dataset.secsave||b.dataset.seccancel,a=parts.find(p=>p.key===k);if(!a)return;
+  if(b.dataset.secedit){secEdit[k]=1;renderB();return}if(b.dataset.seccancel){delete secEdit[k];renderB();return}
+  const list=b.dataset.secok?secReq(a):[...b.closest("td").querySelectorAll("input[data-vs]:checked")].map(x=>x.value);
+  b.disabled=true;try{await setSecs([secItem(a,list)]);delete secEdit[k];$("#mSec").textContent="Sections de "+fullName(a)+" enregistrées ✓"}catch(err){console.error(err);b.disabled=false;$("#mSec").textContent="Échec, réessayez."}renderB()});
+$("#secLock").addEventListener("change",async e=>{const on=e.target.checked;
+  try{await db.collection("config").doc("club").set({...cfg,prixKm,secBureau:on});let msg=on?"Les sections sont maintenant attribuées par le bureau ✓":"Les coureurs choisissent à nouveau leurs sections ✓";
+    if(on){flatten();const l=parts.filter(a=>secVal(a)===null&&secReq(a).length);if(l.length){await setSecs(l.map(a=>secItem(a,secReq(a))));msg+=` Les choix actuels de ${l.length} adhérent${l.length>1?"s ont":" a"} été repris : corrigez-les ligne par ligne si besoin.`}}
+    $("#mSec").textContent=msg}catch(err){console.error(err);e.target.checked=!on;$("#mSec").textContent="Échec, réessayez."}});
+$("#secAll").addEventListener("click",async()=>{const l=parts.filter(secPending);if(!l.length)return;try{await setSecs(l.map(a=>secItem(a,secReq(a))));$("#mSec").textContent=l.length+" demande"+(l.length>1?"s validées":" validée")+" ✓"}catch(err){console.error(err);$("#mSec").textContent="Échec, réessayez."}});
+function renderSecB(){$("#secLock").checked=!!cfg.secBureau;const n=cfg.secBureau?parts.filter(secPending).length:0;$("#secPendRow").hidden=!cfg.secBureau;$("#secPend").textContent=n?n+" demande"+(n>1?"s":"")+" de section en attente (bouton « Valider » sur la ligne de l'adhérent).":"Aucune demande de section en attente.";$("#secAll").hidden=!n}
+
+/* ---------- Challenge de la saison ---------- */
+var BAREME=[["entr","Entraînement",1],["sortie","Sortie",1],["course","Course (du club ou hors club)",3],["ben","Journée de bénévolat",5]];
+function ptsOf(o,sp,a,b){a=a||seasonStart();b=b||today();const r={entr:0,sortie:0,course:0,ben:0};
+  for(const[id,v]of Object.entries(o.presences||{})){if(v!=="oui")continue;const[tid,d]=id.split("@"),x=rawEv[tid];if(!x)continue;const dt=d||x.date;if(!dt||dt<a||dt>b)continue;r[cat(x)==="course"?"course":"entr"]++}
+  for(const c of Object.values(o.perso||{}))if(c&&c.date>=a&&c.date<=b)r.course++;
+  for(const x of bens)if((o.benevolat||{})[x.id]&&x.date>=a&&x.date<=b)r.ben++;
+  if(sp)for(const id of Object.keys(sp.s||{})){const x=sorties.find(s=>s.id===id);if(x&&x.date>=a&&x.date<=b)r.sortie++}
+  r.pts=BAREME.reduce((t,[k,,p])=>t+r[k]*p,0);return r}
+var ptsDet=r=>BAREME.filter(([k])=>r[k]).map(([k,l])=>r[k]+" "+{entr:"entr.",sortie:"sortie"+(r[k]>1?"s":""),course:"course"+(r[k]>1?"s":""),ben:"bénévolat"}[k]).join(" · ")||"—";
+var initName=p=>{const pr=(p.prenom||"").trim(),no=(p.nom||"").trim();return(pr+(no?" "+no[0].toUpperCase()+".":"")).trim()||"?"};
+var baremeTxt=()=>BAREME.map(([,l,p])=>`${l} : ${p} pt${p>1?"s":""}`).join(" · ");
+function chalRows(a,b){flatten();return parts.map(p=>({a:p,...ptsOf(p,p.titulaire?sPart[p.id]:null,a,b)})).filter(r=>r.pts>0).sort((x,y)=>y.pts-x.pts||y.ben-x.ben||fullName(x.a).localeCompare(fullName(y.a)))}
+var rankOf=(l,i)=>{let j=i;while(j>0&&l[j-1].pts===l[i].pts)j--;return j+1};
+var medal=n=>n===1?"🥇":n===2?"🥈":n===3?"🥉":n;
+function renderChal(){const el=$("#chalMe");if(!el)return;
+  $("#chalBar").innerHTML=BAREME.map(([,l,p])=>`<li>${esc(l)} : <b>${p} point${p>1?"s":""}</b></li>`).join("");
+  const ps=people().map(p=>({p,r:ptsOf(p.o,p.k==="me"?sPart[uid]:null)}));
+  el.innerHTML=`<div class="kpis">${ps.map(({p,r})=>`<div class="kpi"><b>${r.pts} pt${r.pts>1?"s":""}</b><span>${esc(p.n)} · ${esc(ptsDet(r))}</span></div>`).join("")}</div>`;
+  const c=cfg.challenge;$("#chalTop").innerHTML=c&&c.saison===curS()&&(c.top||[]).length?`<p class="names">Classement publié par le bureau le ${esc(fmt(c.le))}.</p><div class="scroll"><table><thead><tr><th>Rang</th><th>Coureur</th><th style="text-align:right">Points</th></tr></thead><tbody>${c.top.map((t,i)=>`<tr><td>${medal(rankOf(c.top,i))}</td><td>${esc(t.n)}</td><td class="n">${t.pts}</td></tr>`).join("")}</tbody></table></div>`:'<p class="msg">Le bureau n\'a pas encore publié de classement cette saison.</p>'}
+function renderChalB(){const el=$("#tbChal");if(!el)return;const l=chalRows();
+  $("#chalBareme").textContent="Barème : "+baremeTxt()+". Les entraînements et les courses comptent quand le coureur a répondu « présent » et que la date est passée. Les sorties comptent pour le titulaire du compte.";
+  el.innerHTML=l.length?l.map((r,i)=>`<tr><td>${medal(rankOf(l,i))}</td><td>${esc(fullName(r.a))}</td><td class="names">${esc(ptsDet(r))}</td><td class="n"><b>${r.pts}</b></td></tr>`).join(""):'<tr><td colspan="4" class="msg">Aucun point pour le moment.</td></tr>';
+  const c=cfg.challenge;$("#chalPubInfo").textContent=c&&c.saison===curS()?`Classement publié le ${fmt(c.le)} (${(c.top||[]).length} coureurs). Republiez pour le mettre à jour.`:"Aucun classement publié pour le moment.";$("#chalHide").hidden=!c}
+$("#chalPub").addEventListener("click",()=>{const l=chalRows().slice(0,30);
+  db.collection("config").doc("club").set({...cfg,prixKm,challenge:{saison:curS(),le:today(),top:l.map(r=>({n:initName(r.a),pts:r.pts}))}}).then(()=>$("#mChal").textContent="Classement publié ✓ (prénom et initiale du nom)").catch(()=>$("#mChal").textContent="Échec, réessayez.")});
+$("#chalHide").addEventListener("click",()=>{const c={...cfg};delete c.challenge;db.collection("config").doc("club").set({...c,prixKm}).then(()=>$("#mChal").textContent="Classement retiré ✓").catch(()=>$("#mChal").textContent="Échec, réessayez.")});
+
+/* ---------- Calendrier ---------- */
+var calOff=0;
+var CALT={entr:"Entraînement",course:"Course",sortie:"Sortie",ben:"Bénévolat"};
+function calItems(a,b){const L=[],add=(date,type,titre,href,h)=>{if(date&&date>=a&&date<=b)L.push({date,type,titre:titre||CALT[type],href,h:h||""})},ps=people();
+  for(const x of Object.values(rawEv)){const c=cat(x)==="course"?"course":"entr";if(c==="entr"&&!ps.some(p=>inGrp(x,p.o)))continue;const href=c==="course"?"#courses":"#entrainements";
+    if(x.hebdo&&x.date){const d=pd(x.date),s=pd(a);if(d<s){const w=Math.floor((s-d)/864e5/7);d.setDate(d.getDate()+7*w)}while(iso(d)<=b){add(iso(d),c,x.titre,href,x.heure);d.setDate(d.getDate()+7)}}
+    else add(x.date,c,x.titre,href,x.heure)}
+  for(const x of sorties)add(x.date,"sortie",x.titre,"#sorties",x.heure);
+  for(const x of bens)add(x.date,"ben",x.titre,"#benevolat",x.heure);
+  return L.sort((p,q)=>p.date.localeCompare(q.date)||p.h.localeCompare(q.h))}
+function renderCal(){const el=$("#calGrid");if(!el)return;const now=pd(today()),m=new Date(now.getFullYear(),now.getMonth()+calOff,1),last=new Date(m.getFullYear(),m.getMonth()+1,0);
+  const a=iso(m),b=iso(last),items=calItems(a,b),by={};for(const it of items)(by[it.date]=by[it.date]||[]).push(it);
+  $("#calLbl").textContent=m.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  let h=["lun.","mar.","mer.","jeu.","ven.","sam.","dim."].map(d=>`<div class="calH">${d}</div>`).join("");
+  for(let i=0;i<(m.getDay()+6)%7;i++)h+='<div class="calD calX"></div>';
+  for(let d=1;d<=last.getDate();d++){const ds=iso(new Date(m.getFullYear(),m.getMonth(),d));
+    h+=`<div class="calD${ds===today()?" calT":""}"><b>${d}</b>${(by[ds]||[]).map(it=>`<a class="calC c-${it.type}" href="${it.href}" title="${esc(CALT[it.type]+" : "+it.titre)}">${esc(it.titre)}</a>`).join("")}</div>`}
+  el.innerHTML=h;
+  $("#calList").innerHTML=items.length?items.map(it=>`<a class="calRow" href="${it.href}"><span class="calDot c-${it.type}"></span><span><b>${esc(pd(it.date).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}))}${it.h?" · "+esc(it.h):""}</b> ${esc(it.titre)} <span class="names">${CALT[it.type]}</span></span></a>`).join(""):'<p class="msg">Rien de prévu ce mois-ci.</p>'}
+$("#calPrev").addEventListener("click",()=>{calOff--;renderCal()});$("#calNext").addEventListener("click",()=>{calOff++;renderCal()});$("#calNow").addEventListener("click",()=>{calOff=0;renderCal()});
+
+/* ---------- Bilan de saison (AG) ---------- */
+var sRange=s=>{const y=+String(s).slice(0,4);return{a:y+"-09-01",b:(y+1)+"-08-31"}};
+function agData(s){flatten();const{a,b:end}=sRange(s),b=end<today()?end:today(),inR=d=>d&&d>=a&&d<=b;
+  const D={s,a,b,end};
+  D.parts=parts.length;D.foyers=adhs.length;D.payes=adhs.filter(payeOk).length;D.recu=adhs.filter(h=>recuOk(h.id)).reduce((t,h)=>t+PRIX*(1+famOf(h).length),0);
+  D.sec=groupes().map(g=>[g,parts.filter(p=>secs(p).includes(g)).length]);D.sansSec=parts.filter(p=>!secs(p).length).length;
+  {const c={};for(const p of parts){const k=p.typeLicence||"Non renseigné";c[k]=(c[k]||0)+1}D.lic=Object.entries(c).sort((x,y)=>y[1]-x[1])}
+  {const ref=pd(a);D.jeunes=parts.filter(p=>{const n=pd(p.naissance);if(!n)return false;const ag=ref.getFullYear()-n.getFullYear()-((ref.getMonth()<n.getMonth()||(ref.getMonth()===n.getMonth()&&ref.getDate()<n.getDate()))?1:0);return ag<18}).length}
+  const ids=new Set();for(const p of parts)for(const k of Object.keys(p.presences||{}))ids.add(k);
+  const entr=[];for(const id of ids){const[tid,d]=id.split("@"),x=rawEv[tid];if(!x||cat(x)!=="entr")continue;const dt=d||x.date;if(inR(dt))entr.push({id,dt})}
+  for(const x of Object.values(rawEv))if(cat(x)==="entr"&&!x.hebdo&&inR(x.date)&&!entr.some(e=>e.id===x.id))entr.push({id:x.id,dt:x.date});
+  const cnt=id=>parts.filter(p=>(p.presences||{})[id]==="oui").length;
+  D.entr=entr.length;D.entrPres=entr.reduce((t,e)=>t+cnt(e.id),0);D.entrMoy=D.entr?Math.round(D.entrPres/D.entr*10)/10:0;
+  const crs=Object.values(rawEv).filter(x=>cat(x)==="course"&&inR(x.date)).sort((x,y)=>x.date.localeCompare(y.date));
+  D.courses=crs.length;D.coursePart=crs.reduce((t,x)=>t+cnt(x.id),0);
+  D.res=0;D.podiums=[];for(const x of crs)for(const p of parts){const r=(p.resultats||{})[x.id];if(!r)continue;D.res++;if(+r.place>=1&&+r.place<=3)D.podiums.push({n:fullName(p),t:x.titre,d:x.date,pl:+r.place})}
+  D.perso=0;for(const p of parts)for(const c of Object.values(p.perso||{}))if(c&&inR(c.date)){D.perso++;if(+c.place>=1&&+c.place<=3)D.podiums.push({n:fullName(p),t:c.titre,d:c.date,pl:+c.place})}
+  D.podiums.sort((x,y)=>x.d.localeCompare(y.d));
+  D.topCourses=crs.map(x=>({t:x.titre,d:x.date,n:cnt(x.id)})).sort((x,y)=>y.n-x.n).slice(0,5).filter(x=>x.n);
+  const so=sorties.filter(x=>inR(x.date));D.sorties=so.length;D.sortiePart=so.reduce((t,x)=>t+Object.values(sPart).reduce((u,d)=>u+((d.s||{})[x.id]?(+d.s[x.id]||1):0),0),0);
+  const bs=bens.filter(x=>inR(x.date));D.bens=bs.length;D.benPart=bs.reduce((t,x)=>t+parts.filter(p=>(p.benevolat||{})[x.id]).length,0);
+  D.benevoles=parts.map(p=>({n:fullName(p),k:bs.filter(x=>(p.benevolat||{})[x.id]).length})).filter(x=>x.k).sort((x,y)=>y.k-x.k);
+  D.km=allTrips().filter(x=>inR(x.date)).reduce((t,x)=>t+x.km,0);
+  D.chal=chalRows(a,b).slice(0,3).map(r=>({n:fullName(r.a),pts:r.pts}));
+  return D}
+var nf=n=>String(n).replace(".",","),pl=(n,a,b)=>nf(n)+" "+(n>1?b:a);
+function agText(D){const L=[];L.push(`Action 12 · Bilan de la saison ${sLbl(D.s)}`,`Données de l'appli du ${fmt(D.a)} au ${fmt(D.b)}.`,"");
+  L.push("EFFECTIFS (à ce jour)",`${pl(D.parts,"adhérent","adhérents")} dans ${pl(D.foyers,"foyer","foyers")}, dont ${D.jeunes} de moins de 18 ans.`,`Par section : ${D.sec.map(([g,n])=>g+" "+n).join(", ")}${D.sansSec?", sans section "+D.sansSec:""}.`,`Licences : ${D.lic.map(([k,n])=>k+" "+n).join(", ")}.`,`Cotisations (saison en cours) : ${pl(D.payes,"foyer a payé","foyers ont payé")}, ${D.recu} € confirmés par le bureau.`,"");
+  L.push("ENTRAÎNEMENTS",`${pl(D.entr,"entraînement","entraînements")}, ${pl(D.entrPres,"présence","présences")}, ${pl(D.entrMoy,"présent","présents")} en moyenne.`,"");
+  L.push("COURSES",`${pl(D.courses,"course","courses")} au programme du club, ${pl(D.coursePart,"participation","participations")}, ${pl(D.res,"résultat saisi","résultats saisis")}.`,`${pl(D.perso,"course hors club déclarée","courses hors club déclarées")} par les coureurs.`);
+  if(D.topCourses.length)L.push(`Courses les plus suivies : ${D.topCourses.map(c=>`${c.t} (${c.n})`).join(", ")}.`);
+  if(D.podiums.length){L.push(`Podiums (${D.podiums.length}) :`);for(const p of D.podiums)L.push(`- ${p.n}, ${p.pl===1?"1er":p.pl+"e"} à ${p.t} (${fmt(p.d)})`)}
+  L.push("","SORTIES ET COVOITURAGE",`${pl(D.sorties,"sortie proposée","sorties proposées")} par les coureurs, ${pl(D.sortiePart,"participation","participations")}.`,`${D.km} km partagés en covoiturage.`,"");
+  L.push("BÉNÉVOLAT",`${pl(D.bens,"journée","journées")}, ${pl(D.benPart,"participation","participations")}, ${pl(D.benevoles.length,"bénévole","bénévoles différents")}.`);
+  if(D.benevoles.length)L.push(`Les plus présents : ${D.benevoles.slice(0,5).map(x=>`${x.n} (${x.k})`).join(", ")}.`);
+  if(D.chal.length)L.push("","CHALLENGE DE LA SAISON",...D.chal.map((c,i)=>`${i+1}. ${c.n} : ${pl(c.pts,"point","points")}`));
+  return L.join("\n")}
+function renderAG(){const el=$("#agBody");if(!el||!isBureau)return;const sel=$("#agS");
+  if(!sel.dataset.s||![curS(),prevS(curS())].includes(sel.dataset.s))sel.dataset.s=curS();
+  sel.innerHTML=[curS(),prevS(curS())].map(s=>`<option value="${s}" ${s===sel.dataset.s?"selected":""}>${sLbl(s)}${s===curS()?" (en cours)":""}</option>`).join("");
+  const D=agData(sel.dataset.s),kp=l=>`<div class="kpis">${l.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("")}</div>`,tb=(h,rows)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  el.innerHTML=`<h2 class="agT">Action 12 · Bilan de la saison ${esc(sLbl(D.s))}</h2><p class="names">Données de l'appli du ${esc(fmt(D.a))} au ${esc(fmt(D.b))}${D.b<D.end?" (saison en cours)":""}.</p>
+  <h3>Effectifs <span class="names">(à ce jour)</span></h3>${kp([[D.parts,"adhérents"],[D.foyers,"foyers"],[D.jeunes,"moins de 18 ans"],[D.recu+" €","cotisations confirmées"]])}
+  ${tb(["Section","Adhérents"],D.sec.map(([g,n])=>`<tr><td>${esc(g)}</td><td class="n">${n}</td></tr>`).concat(D.sansSec?[`<tr><td><i>Sans section</i></td><td class="n">${D.sansSec}</td></tr>`]:[]))}
+  <p class="names">Licences : ${esc(D.lic.map(([k,n])=>k+" "+n).join(" · ")||"—")}. Cotisations de la saison en cours : ${D.payes} foyer${D.payes>1?"s":""} sur ${D.foyers}.</p>
+  <h3>Entraînements</h3>${kp([[D.entr,"entraînements"],[D.entrPres,"présences"],[nf(D.entrMoy),"présents en moyenne"]])}
+  <h3>Courses</h3>${kp([[D.courses,"courses du club"],[D.coursePart,"participations"],[D.perso,"courses hors club"],[D.podiums.length,"podiums"]])}
+  ${D.topCourses.length?`<p class="names">Les plus suivies : ${esc(D.topCourses.map(c=>`${c.t} (${c.n})`).join(" · "))}</p>`:""}
+  ${D.podiums.length?tb(["Date","Coureur","Course","Place"],D.podiums.map(p=>`<tr><td>${esc(fmt(p.d))}</td><td>${esc(p.n)}</td><td>${esc(p.t)}</td><td class="n">${medal(p.pl)}</td></tr>`)):""}
+  <h3>Sorties et covoiturage</h3>${kp([[D.sorties,"sorties proposées"],[D.sortiePart,"participations"],[D.km+" km","en covoiturage"]])}
+  <h3>Bénévolat</h3>${kp([[D.bens,"journées"],[D.benPart,"participations"],[D.benevoles.length,"bénévoles différents"]])}
+  ${D.benevoles.length?tb(["Bénévole","Journées"],D.benevoles.slice(0,10).map(x=>`<tr><td>${esc(x.n)}</td><td class="n">${x.k}</td></tr>`)):""}
+  ${D.chal.length?`<h3>Challenge de la saison</h3>${tb(["Rang","Coureur","Points"],D.chal.map((c,i)=>`<tr><td>${medal(i+1)}</td><td>${esc(c.n)}</td><td class="n">${c.pts}</td></tr>`))}`:""}`;
+  el.dataset.txt=agText(D)}
+$("#agS").addEventListener("change",e=>{e.target.dataset.s=e.target.value;renderAG()});
+$("#agPrint").addEventListener("click",()=>{document.body.classList.add("printAG");window.print();setTimeout(()=>document.body.classList.remove("printAG"),500)});
+$("#agCopy").addEventListener("click",()=>{const t=$("#agBody").dataset.txt||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$("#mAg").textContent="Texte copié ✓",()=>$("#mAg").textContent="Copie impossible.");else $("#mAg").textContent="Copie impossible."});
+
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -1069,7 +1256,7 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();renderStats();renderWE();renderBureauList();
+  flatten();renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
@@ -1081,7 +1268,7 @@ function renderB(){
   $("#kpis").innerHTML=[[parts.length,`participants (${adhs.length} foyers)`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${vAdh.length} confirmés)`],[`${nCert}/${parts.length}`,"certificats valides"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
   $("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
     const cot=!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`);
-    return`<tr><td><b>${esc(fullName(a))}</b>${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Né(e) le ${esc(fmt(a.naissance))}</div>`:""}</td><td>${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div></td><td>${certTag(a.certificat)}</td><td>${cot}</td>
+    return`<tr><td><b>${esc(fullName(a))}</b>${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Né(e) le ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}</td><td>${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div></td><td>${certTag(a.certificat)}</td><td>${cot}</td>
     <td>${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button></td></tr>`}).join(""):'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
   const sorted=l=>[...l].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[],sans:[]},tg=parts.filter(a=>inGrp(x,a));for(const a of tg){const r=(a.presences||{})[x.id];(g[r]||g.sans).push(fullName(a)+(r==="oui"&&(a.formats||{})[x.id]?" ("+a.formats[x.id]+")":""))}const op=plOpen[x.id];
@@ -1188,12 +1375,13 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
     if(s.metadata?.fromCache&&!s.exists&&!meLoaded)return;
     me=s.exists?{...s.data()}:{};meLoaded=true;fillForms();renderC();
   },e=>{console.error(e);meLoaded=true;fillForms();renderC()});
+  db.collection("validations").doc(uid).onSnapshot(s=>{myVal=s.exists?s.data():{};secStateUpd();renderC()},()=>{});
   db.collection("evenements").onSnapshot(s=>{rawEv={};for(const x of s.docs)rawEv[x.id]={...x.data(),id:x.id};events=Object.values(rawEv).map(occ);renderC();renderB()},console.error);
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
-  db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB()},console.error);
+  db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB();renderCal();renderChal()},console.error);
   db.collection("biblio").onSnapshot(s=>{biblio=s.docs.map(x=>({...x.data(),id:x.id}));renderBib()},console.error);
-  db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort()},console.error);
+  db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort();renderChal();if(isBureau)renderChalB()},console.error);
   db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();{const f=$("#fClubMail");if(f&&document.activeElement!==f.elements.email)f.elements.email.value=cfg.emailClub||""}{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
   db.collection("inscrits").onSnapshot(s=>{insc={};for(const x of s.docs)insc[x.id]=x.data();renderC();renderB()},console.error);
   db.collection("benevolat").onSnapshot(s=>{bens=s.docs.map(x=>({...x.data(),id:x.id}));renderC();renderB()},console.error);
