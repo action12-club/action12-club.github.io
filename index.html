@@ -68,6 +68,7 @@ button[disabled]{opacity:.5;cursor:default}
 .seg button[aria-pressed=true].non{background:var(--no);border-color:var(--no);color:#fff}
 .seg button[aria-pressed=true].pe{background:var(--warn);border-color:var(--warn);color:#fff}
 .trk{display:block;width:100%;max-width:420px;height:auto;background:light-dark(#eef3e6,#0e2a2f);border-radius:10px;margin:6px 0}
+.secBox{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}.secBox label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0}.secBox input{width:auto;margin:0}fieldset.secs{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0}fieldset.secs legend{font-weight:600;padding:0 4px}
 .tag.tt{background:#88c53a;color:#12353b;border-color:#88c53a}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.no{color:var(--no)}
@@ -159,6 +160,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <section class="card" data-pane="entr">
       <h2>Entraînements</h2>
       <p class="lead">Dites si vous venez aux prochains entraînements, puis cliquez sur « Valider ».</p>
+      <p class="notice" id="secHint" hidden style="padding:12px 14px;margin:0 0 12px">Vous ne voyez que les entraînements de tout le club. Cochez vos sections dans l'onglet <a href="#inscription">Inscription</a> pour voir ceux de votre section.</p>
       <div class="seg" id="entrFilt" style="margin-bottom:12px"></div>
       <div id="lEntr"></div>
     </section>
@@ -238,7 +240,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label class="full">Certificat médical / PPS du<input name="certificat" type="date"></label>
         <label>Contact d'urgence (nom)<input name="urgNom"></label>
         <label>Contact d'urgence (tél.)<input name="urgTel" type="tel"></label>
-        <label>Groupe<select name="groupe" data-grpsel></select></label>
+        <fieldset class="full secs"><legend>Mes sections (cochez celles que vous pratiquez)</legend><div id="secMe" class="secBox"></div></fieldset>
         <label>Taille de maillot<select name="taille"><option value="">— choisir —</option><option value="4 ans">4 ans</option><option value="6 ans">6 ans</option><option value="8 ans">8 ans</option><option value="10 ans">10 ans</option><option value="12 ans">12 ans</option><option value="14 ans">14 ans</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></label>
         <details class="rgpd full"><summary>Vos données personnelles (RGPD) : à lire</summary>
           <p><b>Responsable :</b> l'association Action 12 (Laissac-Séverac).</p>
@@ -297,12 +299,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h2>Entraînements</h2>
       <form id="fNewEntr" class="grid" data-cat="entr">
         <label class="full">Titre<input name="titre" required placeholder="Ex. Fractionné sur piste"></label>
-        <label>Type<select name="typeEntr"><option value="Sport santé">Sport santé</option><option value="Biatrail">Biatrail</option><option value="">Autre</option></select></label>
         <label>Date<input name="date" type="date" required></label>
         <label>Heure<input name="heure" type="time"></label>
         <label>Lieu<input name="lieu"></label>
         <label>Détails (allure, distance…)<input name="details"></label>
-        <label>Pour<select name="groupe" data-grpsel data-all="Tout le club"></select></label>
+        <label>Section<select name="groupe" data-grpsel data-all="Tout le club"></select></label>
         <label class="check full"><input type="checkbox" name="hebdo"> Toutes les semaines : le lendemain, l'entraînement passe automatiquement à la semaine suivante et les réponses repartent à zéro</label>
         <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter l'entraînement">Ajouter l'entraînement</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
@@ -318,7 +319,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label>Heure<input name="heure" type="time"></label>
         <label>Lieu<input name="lieu"></label>
         <label class="full">Formats proposés, séparés par des virgules<input name="formats" placeholder="Ex. 10 km, 21 km, 42 km"></label>
-        <label>Pour<select name="groupe" data-grpsel data-all="Tout le club"></select></label>
+        <label>Section<select name="groupe" data-grpsel data-all="Tout le club"></select></label>
         <label>Places maximum (vide = illimité)<input name="placesMax" type="number" min="1"></label>
         <label>Date limite d'inscription<input name="limite" type="date"></label>
         <label class="full">Site internet de la course<input name="site" type="url" placeholder="https://…"></label>
@@ -399,22 +400,22 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h3 style="margin-top:20px">Participants par course</h3><div id="stCourse"></div>
       <h3 style="margin-top:20px">Bénévoles par journée</h3><div id="stBen"></div>
       <h3 style="margin-top:20px">Assiduité par adhérent</h3><p class="names" style="margin:2px 0 8px">Entraînements et courses où la personne a répondu « présent », depuis le début de la saison.</p>
-      <div class="scroll"><table><thead><tr><th>Adhérent</th><th>Groupe</th><th style="text-align:right">Entraînements</th><th style="text-align:right">Courses</th><th style="text-align:right">Bénévolat</th></tr></thead><tbody id="tbAssid"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Adhérent</th><th>Sections</th><th style="text-align:right">Entraînements</th><th style="text-align:right">Courses</th><th style="text-align:right">Bénévolat</th></tr></thead><tbody id="tbAssid"></tbody></table></div>
       <div class="row"><button type="button" id="btnAssid">Télécharger l'assiduité (CSV)</button><span class="msg" id="mAssid"></span></div>
     </section>
 
     <section class="card" data-pane="insc" hidden>
       <div class="row" style="margin-top:0;justify-content:space-between">
         <h2>Inscriptions · saison <span id="bSaison"></span></h2>
-        <div class="row" style="margin-top:0"><input id="q" placeholder="Rechercher un nom…" style="width:220px;margin:0"><select id="qGrp" data-grpsel data-all="Tous les groupes" style="width:auto;margin:0"></select><button id="btnCsv">Télécharger le CSV</button><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mCsv"></span></div>
+        <div class="row" style="margin-top:0"><input id="q" placeholder="Rechercher un nom…" style="width:220px;margin:0"><select id="qGrp" data-grpsel data-all="Toutes les sections" style="width:auto;margin:0"></select><button id="btnCsv">Télécharger le CSV</button><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mCsv"></span></div>
       </div>
       <div class="fam" style="margin-bottom:14px"><h3>Accès à l'espace bureau</h3><p class="names" style="margin:4px 0 8px">Une adresse e-mail par ligne. La personne doit avoir créé son compte et confirmé son adresse.</p><textarea id="bureauMails" placeholder="prenom.nom@exemple.fr"></textarea><div class="row"><button type="button" class="main" id="bureauSave">Enregistrer</button><span class="msg" id="mBureau"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Changement de saison</h3><p class="names" style="margin:4px 0 0">En début de saison, passez à la suivante : les fiches et les familles sont gardées, les cotisations et les paiements repartent à zéro.</p>
         <div class="row"><button type="button" id="btnSaison"></button><span class="msg" id="mSaison"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Retirer des adhérents</h3><p class="names" style="margin:4px 0 0">Chaque ligne du tableau a un bouton « Retirer ». En début de saison, affichez les foyers qui n'ont pas encore payé pour retirer ceux qui ne reviennent pas. Pensez à faire une sauvegarde complète avant.</p><p class="names" id="rgpdOld" style="margin:6px 0 0"></p>
         <div class="row"><label class="check"><input type="checkbox" id="onlyOld"> Non réinscrits cette saison uniquement</label><label class="check"><input type="checkbox" id="onlyRgpd"> À supprimer (RGPD) uniquement</label><span class="msg" id="mDel"></span></div></div>
-      <div class="fam" style="margin-bottom:14px"><h3>Groupes</h3><p class="names" style="margin:4px 0 0">Chaque coureur choisit son groupe dans sa fiche. Un entraînement ou une course peut être réservé à un groupe : seuls ses membres le voient et sont relancés.</p>
-        <form id="fGrp" class="row"><input name="groupes" placeholder="Ex. Enfants, Trail, Route" style="flex:1;min-width:200px;margin:0"><button class="main" type="submit">Enregistrer les groupes</button><span class="msg" id="mGrp"></span></form><div id="grpCount" class="names"></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Sections du club</h3><p class="names" style="margin:4px 0 0">Chaque coureur coche ses sections dans sa fiche (plusieurs possibles). Un entraînement rattaché à une section n'est visible que par ses membres, qui sont aussi les seuls relancés. « Tout le club » reste visible par tous.</p>
+        <form id="fGrp" class="row"><input name="groupes" placeholder="Ex. Biatrail, Sport santé, Piscine" style="flex:1;min-width:200px;margin:0"><button class="main" type="submit">Enregistrer les sections</button><span class="msg" id="mGrp"></span></form><div id="grpCount" class="names"></div></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Tailles de maillot</h3><div id="tailles"></div><div class="row"><button type="button" id="btnTailles">Télécharger la liste des tailles (CSV)</button><span class="msg" id="mTailles"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Groupe WhatsApp</h3><p class="names" style="margin:4px 0 0">Les foyers pas encore ajoutés au groupe sont marqués « Nouveau ». <span id="waCount"></span></p>
         <div class="row"><label class="check"><input type="checkbox" id="onlyNew"> Nouveaux arrivants uniquement</label></div>
@@ -516,7 +517,7 @@ const payeOk=a=>!!a.paye&&(a.cotSaison||"2026-2027")===curS();
 const recuOk=id=>{const v=valids[id];return!!(v&&v.recu&&(v.saison||"2026-2027")===curS())};
 let famDraft=[],famDirty=false;
 const famOf=a=>Array.isArray(a.famille)?a.famille:[];
-function fillForms(){fillGrpSel();
+function fillForms(){fillGrpSel();if(!$("#secMe").contains(document.activeElement))$("#secMe").innerHTML=secChecks(secs(me),"data-sec");
   for(const f of ["#fInfos","#fCot"]) for(const el of $(f).elements){
     if(!el.name)continue;
     if(el.type==="checkbox")el.checked=!!me[el.name];else el.value=me[el.name]??(el.name==="formule"?"unique":"");
@@ -530,10 +531,11 @@ function fillForms(){fillGrpSel();
 const TAILLES=["","4 ans","6 ans","8 ans","10 ans","12 ans","14 ans","XS","S","M","L","XL","XXL"];
 const FAMF=[["prenom","Prénom","text"],["nom","Nom","text"],["naissance","Date de naissance","date"],["typeLicence","Type de licence","lic"],["licence","N° de licence","text"],["certificat","Certificat / PPS du","date"],["taille","Taille de maillot","taille"],["groupe","Groupe","grp"]];
 function renderFam(){
-  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<label>${l}<select data-n="${n}">${grpOpts(m[n]||"")}</select></label>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
+  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<fieldset class="full secs"><legend>Sections</legend><div class="secBox">${secChecks(secs(m),"data-secm")}</div></fieldset>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
 }
 $("#famList").addEventListener("input",e=>{const el=e.target.closest("[data-n]");if(!el)return;const i=+el.closest(".fam").dataset.i;
   famDraft[i][el.dataset.n]=el.type==="checkbox"?el.checked:el.value.trim();famDirty=true;$("#mFam").textContent="Modifications non enregistrées"});
+$("#famList").addEventListener("change",e=>{const c=e.target.closest("input[data-secm]");if(!c)return;const box=c.closest(".fam"),i=+box.dataset.i;famDraft[i].sections=[...box.querySelectorAll("input[data-secm]:checked")].map(x=>x.value);famDraft[i].groupe="";famDirty=true;$("#mFam").textContent="Modifications non enregistrées"});
 $("#famList").addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(!b)return;famDraft.splice(+b.dataset.rm,1);famDirty=true;renderFam();$("#mFam").textContent="Modifications non enregistrées"});
 $("#famAdd").addEventListener("click",()=>{famDraft.push({mid:newId()});famDirty=true;renderFam();const f=$("#famList").lastElementChild;f&&f.querySelector("input")?.focus()});
 $("#famSave").addEventListener("click",()=>{if(!meLoaded)return;
@@ -548,18 +550,21 @@ function save(patch,msgEl){
   }).catch(e=>{if(msgEl)msgEl.textContent="Échec de l'enregistrement, réessayez.";console.error(e)});
 }
 function formData(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:(el.type==="number"?Number(el.value):el.value.trim())}return o}
-$("#fInfos").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);if(d.rgpd&&!me.rgpdLe)d.rgpdLe=today();save(d,$("#mInfos"));fillForms();renderC()});
+$("#fInfos").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.sections=[...$("#secMe").querySelectorAll("input[data-sec]:checked")].map(c=>c.value);d.groupe="";if(d.rgpd&&!me.rgpdLe)d.rgpdLe=today();save(d,$("#mInfos"));fillForms();renderC()});
 $("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.mode="HelloAsso";d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
 
 const upcoming=list=>list.filter(x=>(x.date||"")>=today()).sort((a,b)=>(a.date+(a.heure||"")).localeCompare(b.date+(b.heure||"")));
 const dateBox=s=>{const d=pd(s);return d?`<div class="date">${d.getDate()}<small>${esc(d.toLocaleDateString("fr-FR",{month:"short"}))}</small><small>${d.getFullYear()}</small></div>`:'<div class="date">?</div>'};
 const cat=x=>x.cat||(x.type==="Course"?"course":"entr");
-const groupes=()=>Array.isArray(cfg.groupes)?cfg.groupes:["Enfants","Trail","Route"];
+const SECTIONS=["Biatrail","Sport santé","École de trail enfants","École de trail ados","École de trail adultes","Tir-laser","Piscine"];
+const groupes=()=>Array.isArray(cfg.sections)&&cfg.sections.length?cfg.sections:SECTIONS;
+const secs=o=>Array.isArray(o&&o.sections)?o.sections:(o&&o.groupe?[o.groupe]:[]);
+const secChecks=(cur,attr)=>groupes().concat(cur.filter(v=>!groupes().includes(v))).map(g=>`<label><input type="checkbox" ${attr} value="${esc(g)}" ${cur.includes(g)?"checked":""}> ${esc(g)}</label>`).join("");
 const grpOpts=(v,all)=>[["",all||"— aucun —"],...groupes().map(g=>[g,g])].concat(v&&!groupes().includes(v)?[[v,v]]:[]).map(([k,l])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(l)}</option>`).join("");
 function fillGrpSel(){for(const sl of document.querySelectorAll("select[data-grpsel]")){const v=sl.value||(sl.name==="groupe"&&sl.form&&sl.form.id==="fInfos"?me.groupe||"":"");sl.innerHTML=grpOpts(v,sl.dataset.all);sl.value=v}}
-const inGrp=(x,o)=>!x.groupe||o.groupe===x.groupe;
-const TYPES_ENTR=["Sport santé","Biatrail"];let entrF="";
-const grpTag=x=>(x.typeEntr?`<span class="tag tt">${esc(x.typeEntr)}</span> `:"")+(x.groupe?`<span class="tag">Groupe ${esc(x.groupe)}</span> `:"");
+const inGrp=(x,o)=>!x.groupe||secs(o).includes(x.groupe);
+let entrF="";
+const grpTag=x=>x.groupe?`<span class="tag tt">${esc(x.groupe)}</span> `:(x.typeEntr?`<span class="tag tt">${esc(x.typeEntr)}</span> `:"");
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 function occ(x){if(!x.hebdo||!x.date)return x;const d=pd(x.date),t=pd(today());
   if(d<t){const w=Math.ceil((t-d)/864e5/7);d.setDate(d.getDate()+7*w)}
@@ -601,7 +606,7 @@ function resList(){const lim=new Date();lim.setFullYear(lim.getFullYear()-1);con
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div data-resev="${esc(x.id)}">${ps.map(p=>{const r=(p.o.resultats||{})[x.id]||{};return`<div class="res" data-k="${esc(p.k)}"><div class="who">${esc(p.n)}${(p.o.formats||{})[x.id]?" · "+esc(p.o.formats[x.id]):""}</div><label>Temps<input data-r="temps" placeholder="1:45:30" value="${esc(r.temps||"")}"></label><label>Classement<input data-r="place" type="number" min="1" value="${esc(r.place||"")}"></label></div>`}).join("")}</div>
     <div class="row"><button type="button" class="main" data-ressave="${esc(x.id)}">Enregistrer</button><span class="msg${flash==="r:"+x.id?" saved":""}">${flash==="r:"+x.id?"Enregistré ✓":""}</span></div></div></div>`}).join("");
   return out||'<p class="msg">Vos courses passées apparaîtront ici pour saisir vos résultats.</p>'}
-function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&all.some(p=>inGrp(x,p.o))&&(c!=="entr"||!entrF||x.typeEntr===entrF)));let ps=all,multi=all.length>1;
+function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&all.some(p=>inGrp(x,p.o))&&(c!=="entr"||!entrF||x.groupe===entrF)));let ps=all,multi=all.length>1;
   const opts=x=>{const f=fmts(x);return f.length?[...f.map(v=>["oui",v,v]),["non","Absent"]]:[["oui",multi?"Présent":"Je viens"],["non","Absent"]]};
   return ev.length?ev.map(x=>{ps=all.filter(p=>inGrp(x,p.o));const P=pend[x.id]||{},C=capa(x);let dirty=false,has=false;
     const rows=ps.map(p=>{const sv={v:(p.o.presences||{})[x.id],f:(p.o.formats||{})[x.id]},cur=P[p.k]||sv;
@@ -610,7 +615,9 @@ function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&a
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
 function renderC(){
   renderCov();renderSort();renderPhotos();
-  {const has=events.some(x=>cat(x)==="entr"&&x.typeEntr);$("#entrFilt").hidden=!has;$("#entrFilt").innerHTML=has?[["","Tous"],...TYPES_ENTR.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join(""):""}$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
+  {const mine=[...new Set(people().flatMap(p=>secs(p.o)))],ss=mine.filter(g=>upcoming(events).some(x=>cat(x)==="entr"&&x.groupe===g));if(entrF&&!ss.includes(entrF))entrF="";
+   $("#entrFilt").hidden=ss.length<2;$("#entrFilt").innerHTML=ss.length<2?"":[["","Toutes mes sections"],...ss.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join("");
+   $("#secHint").hidden=!!mine.length||!meLoaded}$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
   {const ss=seasonStart(),t=today(),ps=people();const txt=ps.map(p=>{const bv=p.o.benevolat||{},ds=bens.filter(b=>bv[b.id]&&b.date>=ss);const a=ds.filter(b=>b.date<t).length,f=ds.length-a;
     return`${ps.length>1?esc(p.n)+" : ":""}<b>${a}</b> journée${a>1?"s":""} donnée${a>1?"s":""}${f?`, ${f} prévue${f>1?"s":""}`:""}`}).join("<br>");
    $("#benCount").innerHTML=meLoaded?`<div class="fam"><h3>Ma saison de bénévolat</h3><p style="margin:4px 0 0">${txt}</p></div>`:""}
@@ -664,10 +671,10 @@ document.addEventListener("click",e=>{if(!e.target.closest("#persoCsv"))return;c
 /* ---------- Assiduité, groupes, relances ---------- */
 let assidRows=[];
 $("#btnAssid").addEventListener("click",()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  getCsv("assiduite-"+today()+".csv",[["prenom","nom","groupe","entrainements","entrainements_possibles","courses","benevolat"].join(";"),...assidRows.map(r=>[q(r.a.prenom),q(r.a.nom),q(r.a.groupe),r.e,r.te,r.c,r.b].join(";"))].join("\n"),m=>$("#mAssid").textContent=m)});
+  getCsv("assiduite-"+today()+".csv",[["prenom","nom","sections","entrainements","entrainements_possibles","courses","benevolat"].join(";"),...assidRows.map(r=>[q(r.a.prenom),q(r.a.nom),q(secs(r.a).join(", ")),r.e,r.te,r.c,r.b].join(";"))].join("\n"),m=>$("#mAssid").textContent=m)});
 $("#qGrp").addEventListener("change",renderB);
 $("#fGrp").addEventListener("submit",e=>{e.preventDefault();const l=[...new Set(e.target.elements.groupes.value.split(",").map(x=>x.trim()).filter(Boolean))];
-  db.collection("config").doc("club").set({...cfg,prixKm,groupes:l}).then(()=>$("#mGrp").textContent="Groupes enregistrés ✓").catch(()=>$("#mGrp").textContent="Échec, réessayez.")});
+  db.collection("config").doc("club").set({...cfg,prixKm,sections:l}).then(()=>$("#mGrp").textContent="Sections enregistrées ✓").catch(()=>$("#mGrp").textContent="Échec, réessayez.")});
 const appUrl=()=>location.origin+location.pathname;
 let relMails=[];
 function openRel(kind,id){flatten();let x,tg,titre,lien;
@@ -779,7 +786,7 @@ function weText(D){const{sat,sun}=weRange(),noms=$("#weNoms").value!=="none",L=[
     for(const{p,c}of D.perso)L.push(`• ${noms?nomF(p)+" sur ":""}${c.titre}${c.distance?" ("+c.distance+")":""}${c.lieu?" à "+c.lieu:""}${c.temps?" en "+c.temps:""}${c.place?", "+rang(+c.place):""}`)}
   for(const{x,n}of D.so){L.push("");const tr=x.gpx?` ${String(x.gpx.km).replace(".",",")} km${x.gpx.dplus?" et "+x.gpx.dplus+" m de dénivelé":""}`:(x.details?" "+x.details:"");
     L.push(`🌄 Sortie « ${x.titre} »${x.lieu?" au départ de "+x.lieu:""}, ${jour(x.date)} : `+(n?pick([`${n} coureur${n>1?"s":""} ${n>1?"ont":"a"} répondu présent${n>1?"s":""}`,`${n} participant${n>1?"s":""} au rendez-vous`],4):"une belle balade")+(tr?`, au menu${tr}`:"")+(noms&&x.ownerNom?`. Merci à ${x.ownerNom.split(" ")[0]} pour l'organisation !`:"."))}
-  const E=D.entr.filter(e=>e.n);if(E.length){L.push("");L.push("💪 Entraînements : "+E.map(e=>`${e.x.titre}${e.x.typeEntr&&!e.x.titre.toLowerCase().includes(e.x.typeEntr.toLowerCase())?" ("+e.x.typeEntr+")":""}, ${e.n} présent${e.n>1?"s":""}`).join(" · "))}
+  const E=D.entr.filter(e=>e.n);if(E.length){L.push("");L.push("💪 Entraînements : "+E.map(e=>`${e.x.titre}${(t=>t&&!e.x.titre.toLowerCase().includes(t.toLowerCase())?" ("+t+")":"")(e.x.groupe||e.x.typeEntr)}, ${e.n} présent${e.n>1?"s":""}`).join(" · "))}
   const B=D.ben.filter(b=>b.n);if(B.length){L.push("");L.push("🙌 Merci aux bénévoles : "+B.map(b=>`${b.n} sur « ${b.x.titre} »`).join(", ")+". Sans vous, rien ne serait possible !")}
   const nx=upcoming(covEv()).filter(x=>x.date>iso(sun))[0];if(nx){L.push("");L.push(`📅 Prochain rendez-vous : ${nx.titre}, ${jour(nx.date)}${nx.heure?" à "+nx.heure:""}${nx.lieu?" ("+nx.lieu+")":""}.`)}
   L.push("");L.push(pick(["Bravo à toutes et à tous ! 👏","Fiers de vous ! 💚","Merci à tous et rendez-vous très vite ! 🙌"],5));
@@ -793,7 +800,7 @@ function renderWE(){if(!isBureau)return;const{a,b,sat,sun}=weRange(),D=weData();
   const blk=[];for(const{x,rs}of D.courses)blk.push(`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${rs.length?`<div class="scroll"><table><thead><tr><th>Coureur</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.sort((p,q)=>toSec(p.r&&p.r.temps)-toSec(q.r&&q.r.temps)).map(r=>`<tr><td>${esc(fullName(r.p))}</td><td>${esc(r.f)}</td><td class="n">${esc(r.r&&r.r.temps||"—")}</td><td class="n">${esc(r.r&&r.r.place||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<p class="names">Aucun coureur inscrit.</p>'}</div></div>`);
   if(D.perso.length)blk.push(`<h3 style="margin-top:12px">Courses hors club</h3><ul>${D.perso.map(({p,c})=>`<li>${esc(fullName(p))} · ${esc(c.titre)}${c.distance?" · "+esc(c.distance):""}${c.temps?" · "+esc(c.temps):""}${c.place?" · "+esc(rang(+c.place)):""}</li>`).join("")}</ul>`);
   for(const{x,n,who}of D.so)blk.push(`<div class="ev">${dateBox(x.date)}<div><h3>Sortie · ${esc(x.titre)}</h3><p>${evMeta(x)}</p>${x.gpx?trkSvg(x.gpx.prev):""}<p class="names">${n} participant${n>1?"s":""}${who.length?" : "+esc(who.map(d=>d.nom).join(", ")):""}</p></div></div>`);
-  if(D.entr.length)blk.push(`<h3 style="margin-top:12px">Entraînements</h3><ul>${D.entr.map(e=>`<li>${esc(fmt(e.date))} · ${esc(e.x.titre)}${e.x.typeEntr?" ("+esc(e.x.typeEntr)+")":""} · ${e.n} présent${e.n>1?"s":""}</li>`).join("")}</ul>`);
+  if(D.entr.length)blk.push(`<h3 style="margin-top:12px">Entraînements</h3><ul>${D.entr.map(e=>`<li>${esc(fmt(e.date))} · ${esc(e.x.titre)}${(e.x.groupe||e.x.typeEntr)?" ("+esc(e.x.groupe||e.x.typeEntr)+")":""} · ${e.n} présent${e.n>1?"s":""}</li>`).join("")}</ul>`);
   if(D.ben.length)blk.push(`<h3 style="margin-top:12px">Bénévolat</h3><ul>${D.ben.map(x=>`<li>${esc(x.x.titre)} · ${x.n} bénévole${x.n>1?"s":""}</li>`).join("")}</ul>`);
   $("#weBody").innerHTML=blk.join("")||'<p class="msg">Rien d\'enregistré ce week-end.</p>';
   const t=weText(D);if(!weDirty||t===weLast){if(document.activeElement!==$("#weTxt"))$("#weTxt").value=t;weDirty=false}weLast=t}
@@ -925,7 +932,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-csv]
   const cols=["prenom","nom","naissance","email","tel","typeLicence","licence","certificat","urgNom","urgTel"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const rows=presents(x,b.dataset.f);
-  const csv=[["course","date","format",...cols,"famille"].join(";"),...rows.map(a=>[q(x.titre),q(x.date),q((a.formats||{})[x.id]||""),...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):q(a[c])),q(a.foyer)].join(";"))].join("\n");
+  const csv=[["course","date","format",...cols,"famille"].join(";"),...rows.map(a=>[q(x.titre),q(x.date),q((a.formats||{})[x.id]||""),...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer)].join(";"))].join("\n");
   const old=b.textContent;
   const fn=("inscrits "+x.titre+" "+(b.dataset.f||"tous")+" "+x.date).replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".csv";
   getCsv(fn,csv,m=>{b.textContent=m;setTimeout(()=>b.textContent=old,3000)})});
@@ -955,7 +962,7 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
   $("#stCourse").innerHTML=bars(courses,c=>cnt(c.id),c=>lbl(c.date)+" · "+c.titre);
   {const pc=courses.filter(c=>c.date<=t);const rows=parts.map(a=>{const pr=a.presences||{},bv=a.benevolat||{},tE=entr.filter(e=>inGrp(rawEv[e.id.split("@")[0]]||{},a));
      return{a,e:tE.filter(e=>pr[e.id]==="oui").length,te:tE.length,c:pc.filter(c=>pr[c.id]==="oui").length,b:bs.filter(b=>b.date<t&&bv[b.id]).length}}).sort((x,y)=>y.e-x.e||y.c-x.c||y.b-x.b);
-   assidRows=rows;$("#tbAssid").innerHTML=rows.map(r=>`<tr><td>${esc(fullName(r.a))}</td><td>${esc(r.a.groupe||"")}</td><td class="n">${r.e} / ${r.te}${r.te?` <span class="names">(${Math.round(r.e/r.te*100)} %)</span>`:""}</td><td class="n">${r.c}</td><td class="n">${r.b}</td></tr>`).join("")||'<tr><td colspan="5" class="msg">Aucun adhérent.</td></tr>'}
+   assidRows=rows;$("#tbAssid").innerHTML=rows.map(r=>`<tr><td>${esc(fullName(r.a))}</td><td>${esc(secs(r.a).join(", "))}</td><td class="n">${r.e} / ${r.te}${r.te?` <span class="names">(${Math.round(r.e/r.te*100)} %)</span>`:""}</td><td class="n">${r.c}</td><td class="n">${r.b}</td></tr>`).join("")||'<tr><td colspan="5" class="msg">Aucun adhérent.</td></tr>'}
   $("#stBen").innerHTML=bs.length?bs.map(b=>{const n=nb(b),need=Number(b.besoin)||1;return`<div class="hb" title="${esc(b.titre)} : ${n} / ${need}"><span>${esc(lbl(b.date)+" · "+b.titre)}</span><div class="bar"><i style="width:${Math.min(100,n/need*100)}%"></i></div><b>${n}/${need}</b></div>`}).join(""):'<p class="names">Rien pour le moment.</p>'}
 function renderB(){
   if(!isBureau)return;
@@ -965,9 +972,9 @@ function renderB(){
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts){const t=a.taille||"Non renseignée";c[t]=(c[t]||0)+1}const order=[...TAILLES.slice(1),"Non renseignée"].filter(t=>c[t]);const mx=Math.max(1,...Object.values(c));
    $("#tailles").innerHTML=order.length?order.map(t=>`<div class="hb" title="${esc(t)} : ${c[t]}"><span>${esc(t)}</span><div class="bar"><i style="width:${c[t]/mx*100}%"></i></div><b>${c[t]}</b></div>`).join(""):'<p class="names">Aucune taille renseignée.</p>'}
-  {const c={};for(const a of parts)if(a.groupe)c[a.groupe]=(c[a.groupe]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans groupe : "+parts.filter(a=>!a.groupe).length}
+  {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
   const onlyNew=$("#onlyNew").checked;$("#waCount").textContent=newcomers().length+" nouveau"+(newcomers().length>1?"x":"")+" foyer"+(newcomers().length>1?"s":"")+" à ajouter.";
-  const list=parts.filter(a=>(fullName(a)+" "+a.foyer).toLowerCase().includes(q)&&(!$("#qGrp").value||a.groupe===$("#qGrp").value)&&(!onlyNew||!valids[a.titulaire?a.id:a.hid]?.whatsapp)&&(!$("#onlyRgpd").checked||tooOld(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))&&(!$("#onlyOld").checked||!payeOk(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))).sort((a,b)=>(a.foyer.split(" ").pop()+a.foyer).localeCompare(b.foyer.split(" ").pop()+b.foyer)||(b.titulaire-a.titulaire));
+  const list=parts.filter(a=>(fullName(a)+" "+a.foyer).toLowerCase().includes(q)&&(!$("#qGrp").value||secs(a).includes($("#qGrp").value))&&(!onlyNew||!valids[a.titulaire?a.id:a.hid]?.whatsapp)&&(!$("#onlyRgpd").checked||tooOld(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))&&(!$("#onlyOld").checked||!payeOk(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))).sort((a,b)=>(a.foyer.split(" ").pop()+a.foyer).localeCompare(b.foyer.split(" ").pop()+b.foyer)||(b.titulaire-a.titulaire));
   const nPaye=adhs.filter(payeOk).length,vAdh=adhs.filter(a=>recuOk(a.id));
   const total=vAdh.reduce((s,a)=>s+PRIX*(1+famOf(a).length),0);
   const nCert=parts.filter(a=>{const d=pd(a.certificat);if(!d)return false;d.setFullYear(d.getFullYear()+1);return d>=new Date()}).length;
@@ -1058,9 +1065,9 @@ function pubAnn(texte){db.collection("config").doc("club").set({...cfg,prixKm,an
 $("#annPub").addEventListener("click",()=>pubAnn($("#annTxt").value.trim()));
 $("#annDel").addEventListener("click",()=>{$("#annTxt").value="";pubAnn("")});
 $("#btnCsv").addEventListener("click",()=>{
-  flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","droitImage","rgpdLe","groupe","mode","datePaiement","paye"];
+  flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","droitImage","rgpdLe","sections","mode","datePaiement","paye"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non")].join(";"))].join("\n");
+  const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non")].join(";"))].join("\n");
   getCsv("adherents-action12-"+today()+".csv",csv,m=>$("#mCsv").textContent=m)});
 
 /* ---------- Démarrage ---------- */
