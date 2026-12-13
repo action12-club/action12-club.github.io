@@ -581,7 +581,7 @@ const qTel=v=>{const t=fmtTel(v);return t?'"=""'+t+'"""':'""'};
 const fmts=x=>String(x.formats||"").split(",").map(t=>t.trim()).filter(Boolean);
 const people=()=>[{k:"me",o:me,n:me.prenom||"Moi"},...famOf(me).map(m=>({k:m.mid,o:m,n:m.prenom||"Membre"}))];
 const pend={},pendBen={},errs={};let flash="";
-const okRow=(id,dirty,has)=>`<div class="row" style="margin-top:10px"><button type="button" class="main" data-ok="${esc(id)}" ${dirty?"":"disabled"}>Valider</button><span class="msg${flash===id?" saved":""}">${flash===id?"Validé ✓":(dirty?"Choix non enregistré":(has?"Réponse enregistrée":""))}</span></div>`;
+const okRow=(id,dirty,has)=>`<div class="row" style="margin-top:10px"><button type="button" class="main" data-ok="${esc(id)}" ${dirty?"":"disabled"}>Valider</button><span class="msg${flash===id?" saved":""}">${flash===id?"Validé ✓":(dirty?"Choix non enregistré":(has?"Réponse enregistrée. Vous pouvez la changer à tout moment : choisissez une autre réponse puis « Valider ».":""))}</span></div>`;
 const seasonStart=()=>{const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+"-09-01"};
 const nInsc=id=>Object.values(insc).reduce((a,d)=>a+(+((d.ev||{})[id])||0),0);
 function capa(x){const max=+x.placesMax||0,n=nInsc(x.id),late=!!x.limite&&today()>x.limite,full=max>0&&n>=max;return{max,n,late,full,closed:late||full}}
