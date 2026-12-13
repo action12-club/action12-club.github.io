@@ -415,7 +415,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div class="row"><label class="check"><input type="checkbox" id="onlyOld"> Non réinscrits cette saison uniquement</label><label class="check"><input type="checkbox" id="onlyRgpd"> À supprimer (RGPD) uniquement</label><span class="msg" id="mDel"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Sections du club</h3><p class="names" style="margin:4px 0 0">Chaque coureur coche ses sections dans sa fiche (plusieurs possibles). Un entraînement rattaché à une section n'est visible que par ses membres, qui sont aussi les seuls relancés. « Tout le club » reste visible par tous.</p>
         <form id="fGrp" class="row"><input name="groupes" placeholder="Ex. Biatrail, Sport santé, Piscine" style="flex:1;min-width:200px;margin:0"><button class="main" type="submit">Enregistrer les sections</button><span class="msg" id="mGrp"></span></form><div id="grpCount" class="names"></div></div></div>
-      <div class="fam" style="margin-bottom:14px"><h3>Tailles de maillot</h3><div id="tailles"></div><div class="row"><button type="button" id="btnTailles">Télécharger la liste des tailles (CSV)</button><span class="msg" id="mTailles"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Groupe WhatsApp</h3><p class="names" style="margin:4px 0 0">Les foyers pas encore ajoutés au groupe sont marqués « Nouveau ». <span id="waCount"></span></p>
         <div class="row"><label class="check"><input type="checkbox" id="onlyNew"> Nouveaux arrivants uniquement</label></div>
         <div class="row"><button type="button" id="waCopy">Copier les contacts des nouveaux</button><button type="button" id="waCsv">Contacts pour le téléphone (CSV)</button><button type="button" class="main" id="waDone">Marquer comme ajoutés au groupe</button><span class="msg" id="mWa"></span></div></div>
@@ -969,8 +968,6 @@ function renderB(){
   flatten();renderStats();renderWE();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
-  {const c={};for(const a of parts){const t=a.taille||"Non renseignée";c[t]=(c[t]||0)+1}const order=[...TAILLES.slice(1),"Non renseignée"].filter(t=>c[t]);const mx=Math.max(1,...Object.values(c));
-   $("#tailles").innerHTML=order.length?order.map(t=>`<div class="hb" title="${esc(t)} : ${c[t]}"><span>${esc(t)}</span><div class="bar"><i style="width:${c[t]/mx*100}%"></i></div><b>${c[t]}</b></div>`).join(""):'<p class="names">Aucune taille renseignée.</p>'}
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
   const onlyNew=$("#onlyNew").checked;$("#waCount").textContent=newcomers().length+" nouveau"+(newcomers().length>1?"x":"")+" foyer"+(newcomers().length>1?"s":"")+" à ajouter.";
   const list=parts.filter(a=>(fullName(a)+" "+a.foyer).toLowerCase().includes(q)&&(!$("#qGrp").value||secs(a).includes($("#qGrp").value))&&(!onlyNew||!valids[a.titulaire?a.id:a.hid]?.whatsapp)&&(!$("#onlyRgpd").checked||tooOld(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))&&(!$("#onlyOld").checked||!payeOk(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))).sort((a,b)=>(a.foyer.split(" ").pop()+a.foyer).localeCompare(b.foyer.split(" ").pop()+b.foyer)||(b.titulaire-a.titulaire));
@@ -1003,9 +1000,7 @@ $("#bureauSave").addEventListener("click",()=>{const l=[...new Set($("#bureauMai
 $("#btnSaison").addEventListener("click",()=>{const b=$("#btnSaison"),n=nextS(curS());
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer : passer à "+sLbl(n);setTimeout(()=>{delete b.dataset.armed;renderB()},5000);return}
   delete b.dataset.armed;db.collection("config").doc("club").set({...cfg,prixKm,saison:n,saisonDebut:today()}).then(()=>$("#mSaison").textContent="Saison "+sLbl(n)+" démarrée ✓").catch(()=>$("#mSaison").textContent="Échec, réessayez.")});
-$("#btnTailles").addEventListener("click",()=>{flatten();const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const rows=parts.slice().sort((a,b)=>TAILLES.indexOf(a.taille||"")-TAILLES.indexOf(b.taille||""));
-  getCsv("tailles-maillots-"+today()+".csv",[["prenom","nom","naissance","taille","famille"].join(";"),...rows.map(a=>[q(a.prenom),q(a.nom),q(a.naissance),q(a.taille||""),q(a.foyer)].join(";"))].join("\n"),m=>$("#mTailles").textContent=m)});$("#onlyNew").addEventListener("change",renderB);$("#onlyOld").addEventListener("change",renderB);$("#onlyRgpd").addEventListener("change",renderB);
+$("#onlyNew").addEventListener("change",renderB);$("#onlyOld").addEventListener("change",renderB);$("#onlyRgpd").addEventListener("change",renderB);
 document.addEventListener("click",async e=>{const b=e.target.closest("button[data-rm-adh]");if(!b)return;
   const[hid,mid]=b.dataset.rmAdh.split("|"),h=adhs.find(x=>x.id===hid);if(!h)return;
   const who=mid?fullName(famOf(h).find(m=>m.mid===mid)||{}):fullName(h)+(famOf(h).length?" et sa famille":"");
@@ -1064,7 +1059,7 @@ function pubAnn(texte){db.collection("config").doc("club").set({...cfg,prixKm,an
 $("#annPub").addEventListener("click",()=>pubAnn($("#annTxt").value.trim()));
 $("#annDel").addEventListener("click",()=>{$("#annTxt").value="";pubAnn("")});
 $("#btnCsv").addEventListener("click",()=>{
-  flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","droitImage","rgpdLe","sections","mode","datePaiement","paye"];
+  flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","taille","droitImage","rgpdLe","sections","mode","datePaiement","paye"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non")].join(";"))].join("\n");
   getCsv("adherents-action12-"+today()+".csv",csv,m=>$("#mCsv").textContent=m)});
