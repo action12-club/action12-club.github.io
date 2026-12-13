@@ -302,7 +302,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label>Date<input name="date" type="date" required></label>
         <label>Heure<input name="heure" type="time"></label>
         <label>Lieu<input name="lieu"></label>
-        <label>Détails (allure, distance…)<input name="details"></label>
         <label>Type<select name="groupe" data-grpsel data-all="Tout le club"></select></label>
         <label class="check full"><input type="checkbox" name="hebdo"> Toutes les semaines : le lendemain, l'entraînement passe automatiquement à la semaine suivante et les réponses repartent à zéro</label>
         <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
@@ -571,7 +570,7 @@ function occ(x){if(!x.hebdo||!x.date)return x;const d=pd(x.date),t=pd(today());
   if(d<t){const w=Math.ceil((t-d)/864e5/7);d.setDate(d.getDate()+7*w)}
   const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   return{...x,tid:x.id,id:x.id+"@"+ds,date:ds,debut:x.date}}
-const evMeta=x=>[x.hebdo?"Chaque "+JOURS[pd(x.date).getDay()]:"",x.heure,x.lieu,x.details].filter(Boolean).map(esc).join(" · ");
+const evMeta=x=>[x.hebdo?"Chaque "+JOURS[pd(x.date).getDay()]:"",x.heure,x.lieu,x.cat==="entr"?"":x.details].filter(Boolean).map(esc).join(" · ");
 const gpsUrl=x=>{const g=String(x.gps||"").trim();const m=g.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)$/);
   if(m)return"https://www.google.com/maps/dir/?api=1&destination="+m[1]+","+m[2];return /^https:\/\//.test(g)?g:""};
 const mapLink=x=>{const u=gpsUrl(x);const w=/^https:\/\//.test(String(x.site||"").trim())?String(x.site).trim():"";
