@@ -343,6 +343,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <!-- ESPACE BUREAU -->
   <div id="vB" hidden>
     <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur.</p><textarea id="annTxt" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
+    <section class="card" id="annivCard"><h3>🎂 Anniversaires de la semaine <span class="names" id="annivLbl"></span></h3><div id="annivList"></div><span class="msg" id="mAnniv"></span></section>
     <div class="kpis" id="kpis"></div>
     <div class="tabs" role="tablist">
       <a role="tab" href="#bureau-entrainements" data-t="entr">Entraînements</a>
@@ -1188,6 +1189,19 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button[dat
   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
   try{for(const k of Object.keys(sVotes))if(sVotes[k].sid===x.id)await db.collection("sondVotes").doc(k).delete();await db.collection("sondages").doc(x.id).delete()}catch(err){console.error(err)}});
 
+/* ---------- Anniversaires de la semaine ---------- */
+var annivMsg={};
+function renderAnniv(){const el=$("#annivList");if(!el||!isBureau)return;const t=pd(today()),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+  $("#annivLbl").textContent="(du "+days[0].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" au "+days[6].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+")";
+  const l=[];for(const p of parts){const n=pd(p.naissance);if(!n)continue;const d=days.find(x=>x.getMonth()===n.getMonth()&&x.getDate()===n.getDate());if(d)l.push({p,d,age:d.getFullYear()-n.getFullYear()})}
+  l.sort((a,b)=>a.d-b.d);annivMsg={};
+  el.innerHTML=l.length?l.map(({p,d,age},i)=>{const pr=(p.prenom||"").trim()||fullName(p),jour=iso(d)===today()?"aujourd'hui":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    const msg=`🎂 Joyeux anniversaire ${pr} ! Toute l'équipe d'Action 12 te souhaite une belle journée${age<18?" et plein de belles foulées":" et encore plein de kilomètres de bonheur"} 🏃‍♂️💚`;annivMsg[i]=msg;
+    let tel=String(p.tel||"").replace(/[^\d+]/g,"");if(tel.startsWith("0"))tel="33"+tel.slice(1);tel=tel.replace(/^\+/,"");
+    return`<div class="row" style="margin:6px 0;align-items:center;gap:8px"><span${iso(d)===today()?' class="tag ok"':""}><b>${esc(fullName(p))}</b> · ${esc(jour)} · ${age} an${age>1?"s":""}${!p.titulaire?` <span class="names">(famille de ${esc(p.foyer)})</span>`:""}</span>
+    <a class="paylink" target="_blank" rel="noopener" href="https://wa.me/${/^\d{9,15}$/.test(tel)?tel:""}?text=${encodeURIComponent(msg)}">WhatsApp</a><button type="button" class="mini" data-anncp="${i}">Copier le message</button></div>`}).join(""):'<p class="names" style="margin:4px 0 0">Pas d\'anniversaire cette semaine (seules les fiches avec une date de naissance comptent).</p>'}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-anncp]");if(!b)return;const t=annivMsg[b.dataset.anncp]||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$("#mAnniv").textContent="Message copié ✓",()=>$("#mAnniv").textContent=t);else $("#mAnniv").textContent=t});
+
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
@@ -1347,7 +1361,7 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();
+  flatten();renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
