@@ -62,6 +62,13 @@ button[disabled]{opacity:.5;cursor:default}
 .calDot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}.calLeg{display:inline-flex;gap:6px;align-items:center;font-size:13px}
 @media(max-width:560px){.calC{font-size:0;height:6px;padding:0}.calD{min-height:46px}}
 @media print{body.printAG *{visibility:hidden}body.printAG #agPane,body.printAG #agPane *{visibility:visible}body.printAG #agPane{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0}body.printAG .noprint{display:none}body.printAG .kpi{break-inside:avoid}}
+.grid label.anniv,label.anniv{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#fff6dc,#f4eddb);border:2px dashed #e8c477;cursor:pointer;margin:4px 0}
+.anniv input{position:absolute;opacity:0;width:1px;height:1px}
+.anniv small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+.annivSw{flex:none;width:46px;height:26px;border-radius:13px;background:#c9c2b0;position:relative;transition:background .2s}
+.annivSw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.anniv input:checked+.annivSw{background:#88c53a}.anniv input:checked+.annivSw::after{left:23px}
+.anniv input:focus-visible+.annivSw{outline:2px solid #12353b;outline-offset:2px}
 @media print{body.printPoster *{visibility:hidden}body.printPoster #poster,body.printPoster #poster *{visibility:visible}body.printPoster #poster{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:none;width:100%;background:#fff}body.printPoster .qrBox{max-width:420px}}
 .check{display:flex;gap:10px;align-items:center;font-weight:600}
 .rgpd{background:rgba(136,197,58,.1);border:1px solid rgba(136,197,58,.45);border-radius:10px;padding:8px 12px;font-size:.92em}.rgpd summary{cursor:pointer;font-weight:700}.rgpd p{margin:6px 0}
@@ -313,6 +320,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         </details>
         <label class="check full"><input type="checkbox" name="rgpd" required> J'ai pris connaissance de l'information sur mes données personnelles ci-dessus</label>
         <label class="check full"><input type="checkbox" name="droitImage"> J'accepte que le club publie des photos où j'apparais</label>
+        <label class="anniv full"><input type="checkbox" name="anniv" checked><span class="annivSw" aria-hidden="true"></span><span><b>🎂 Fêter mon anniversaire avec le club</b><small>Le bureau voit la date et peut vous souhaiter un joyeux anniversaire 🎉. Décochez pour rester discret.</small></span></label>
         <div class="row full"><button class="main" type="submit">Enregistrer ma fiche</button><span class="msg" id="mInfos"></span></div>
       </form>
     </section>
@@ -646,7 +654,7 @@ const famOf=a=>Array.isArray(a.famille)?a.famille:[];
 function fillForms(){fillGrpSel();if(!$("#secMe").contains(document.activeElement))$("#secMe").innerHTML=secChecks(secReq(me),"data-sec");
   for(const f of ["#fInfos","#fCot"]) for(const el of $(f).elements){
     if(!el.name)continue;
-    if(el.type==="checkbox")el.checked=!!me[el.name];else el.value=me[el.name]??(el.name==="formule"?"unique":"");
+    if(el.type==="checkbox")el.checked=el.name==="anniv"?me.anniv!==false:!!me[el.name];else el.value=me[el.name]??(el.name==="formule"?"unique":"");
   }
   {const n=((me.prenom||"")+" "+(me.nom||"")).trim();$("#bibNum").textContent=n?" · "+n:"";}
   if(!famDirty){famDraft=JSON.parse(JSON.stringify(famOf(me)));renderFam()}
@@ -657,7 +665,7 @@ function fillForms(){fillGrpSel();if(!$("#secMe").contains(document.activeElemen
 const TAILLES=["","4 ans","6 ans","8 ans","10 ans","12 ans","14 ans","XS","S","M","L","XL","XXL"];
 const FAMF=[["prenom","Prénom","text"],["nom","Nom","text"],["naissance","Date de naissance","date"],["typeLicence","Type de licence","lic"],["licence","N° de licence","text"],["certificat","Certificat / PPS du","date"],["taille","Taille de maillot","taille"],["groupe","Groupe","grp"]];
 function renderFam(){
-  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<fieldset class="full secs"><legend>Sections</legend><div class="secBox">${secChecks(secReq(m),"data-secm")}</div></fieldset>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
+  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<fieldset class="full secs"><legend>Sections</legend><div class="secBox">${secChecks(secReq(m),"data-secm")}</div></fieldset>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label><label class="anniv full"><input type="checkbox" data-n="anniv" ${m.anniv!==false?"checked":""}><span class="annivSw" aria-hidden="true"></span><span><b>🎂 Fêter son anniversaire avec le club</b><small>Décochez pour que le bureau ne voie pas son anniversaire.</small></span></label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
 }
 $("#famList").addEventListener("input",e=>{const el=e.target.closest("[data-n]");if(!el)return;const i=+el.closest(".fam").dataset.i;
   famDraft[i][el.dataset.n]=el.type==="checkbox"?el.checked:el.value.trim();famDirty=true;$("#mFam").textContent="Modifications non enregistrées"});
@@ -1193,13 +1201,13 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button[dat
 var annivMsg={};
 function renderAnniv(){const el=$("#annivList");if(!el||!isBureau)return;const t=pd(today()),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
   $("#annivLbl").textContent="(du "+days[0].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" au "+days[6].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+")";
-  const l=[];for(const p of parts){const n=pd(p.naissance);if(!n)continue;const d=days.find(x=>x.getMonth()===n.getMonth()&&x.getDate()===n.getDate());if(d)l.push({p,d,age:d.getFullYear()-n.getFullYear()})}
+  const l=[];for(const p of parts){if(p.anniv===false)continue;const n=pd(p.naissance);if(!n)continue;const d=days.find(x=>x.getMonth()===n.getMonth()&&x.getDate()===n.getDate());if(d)l.push({p,d,age:d.getFullYear()-n.getFullYear()})}
   l.sort((a,b)=>a.d-b.d);annivMsg={};
   el.innerHTML=l.length?l.map(({p,d,age},i)=>{const pr=(p.prenom||"").trim()||fullName(p),jour=iso(d)===today()?"aujourd'hui":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     const msg=`🎂 Joyeux anniversaire ${pr} ! Toute l'équipe d'Action 12 te souhaite une belle journée${age<18?" et plein de belles foulées":" et encore plein de kilomètres de bonheur"} 🏃‍♂️💚`;annivMsg[i]=msg;
     let tel=String(p.tel||"").replace(/[^\d+]/g,"");if(tel.startsWith("0"))tel="33"+tel.slice(1);tel=tel.replace(/^\+/,"");
     return`<div class="row" style="margin:6px 0;align-items:center;gap:8px"><span${iso(d)===today()?' class="tag ok"':""}><b>${esc(fullName(p))}</b> · ${esc(jour)} · ${age} an${age>1?"s":""}${!p.titulaire?` <span class="names">(famille de ${esc(p.foyer)})</span>`:""}</span>
-    <a class="paylink" target="_blank" rel="noopener" href="https://wa.me/${/^\d{9,15}$/.test(tel)?tel:""}?text=${encodeURIComponent(msg)}">WhatsApp</a><button type="button" class="mini" data-anncp="${i}">Copier le message</button></div>`}).join(""):'<p class="names" style="margin:4px 0 0">Pas d\'anniversaire cette semaine (seules les fiches avec une date de naissance comptent).</p>'}
+    <a class="paylink" target="_blank" rel="noopener" href="https://wa.me/${/^\d{9,15}$/.test(tel)?tel:""}?text=${encodeURIComponent(msg)}">WhatsApp</a><button type="button" class="mini" data-anncp="${i}">Copier le message</button></div>`}).join(""):'<p class="names" style="margin:4px 0 0">Pas d\'anniversaire cette semaine (seules les fiches avec une date de naissance et « Fêter mon anniversaire » activé comptent).</p>'}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-anncp]");if(!b)return;const t=annivMsg[b.dataset.anncp]||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$("#mAnniv").textContent="Message copié ✓",()=>$("#mAnniv").textContent=t);else $("#mAnniv").textContent=t});
 
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
