@@ -267,20 +267,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h3 style="margin-top:18px">Sondages terminés</h3><div id="lSondFin"></div>
     </section>
 
-    <section class="card" data-pane="sond" hidden>
-      <h2>Sondages</h2>
-      <p class="lead">Posez une question aux adhérents. Ils votent dans leur onglet Sondages et voient les résultats en direct (sans les noms). Vous voyez qui a voté quoi.</p>
-      <form id="fSond" class="grid fam">
-        <label class="full">Question<input name="question" required maxlength="300" placeholder="Ex. Quelle date pour le repas du club ?"></label>
-        <label class="full">Réponses possibles (une par ligne)<textarea name="options" rows="4" required placeholder="Samedi 16 janvier&#10;Samedi 23 janvier&#10;Samedi 30 janvier"></textarea></label>
-        <label>Fin du sondage (facultatif)<input name="fin" type="date"></label>
-        <label class="check"><input type="checkbox" name="multi"> Plusieurs réponses possibles</label>
-        <label class="full">Note explicative (facultatif)<textarea name="note" rows="2"></textarea></label>
-        <div class="row full"><button class="main" type="submit">Publier le sondage</button><span class="msg" id="mSond"></span></div>
-      </form>
-      <div id="bSond" style="margin-top:14px"></div>
-    </section>
-
     <section class="card" data-pane="bib" hidden>
       <h2>Bibliothèque</h2>
       <p class="lead">Les gazettes et documents du club, à lire ou à télécharger.</p>
@@ -442,6 +428,20 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h2 style="margin-top:24px">Compteur de la saison</h2>
       <p class="lead">Journées où chaque adhérent s'est déclaré disponible depuis le 1er septembre.</p>
       <table class="stack"><thead><tr><th>Adhérent</th><th style="text-align:right">Journées passées</th><th style="text-align:right">À venir</th></tr></thead><tbody id="tbBen"></tbody></table>
+    </section>
+
+    <section class="card" data-pane="sond" hidden>
+      <h2>Sondages</h2>
+      <p class="lead">Posez une question aux adhérents. Ils votent dans leur onglet Sondages et voient les résultats en direct (sans les noms). Vous voyez qui a voté quoi.</p>
+      <form id="fSond" class="grid fam">
+        <label class="full">Question<input name="question" required maxlength="300" placeholder="Ex. Quelle date pour le repas du club ?"></label>
+        <label class="full">Réponses possibles (une par ligne)<textarea name="options" rows="4" required placeholder="Samedi 16 janvier&#10;Samedi 23 janvier&#10;Samedi 30 janvier"></textarea></label>
+        <label>Fin du sondage (facultatif)<input name="fin" type="date"></label>
+        <label class="check"><input type="checkbox" name="multi"> Plusieurs réponses possibles</label>
+        <label class="full">Note explicative (facultatif)<textarea name="note" rows="2"></textarea></label>
+        <div class="row full"><button class="main" type="submit">Publier le sondage</button><span class="msg" id="mSond"></span></div>
+      </form>
+      <div id="bSond" style="margin-top:14px"></div>
     </section>
 
     <section class="card" data-pane="bib" hidden>
@@ -1124,7 +1124,7 @@ function renderAG(){const el=$("#agBody");if(!el||!isBureau)return;const sel=$("
   sel.innerHTML=[curS(),prevS(curS())].map(s=>`<option value="${s}" ${s===sel.dataset.s?"selected":""}>${sLbl(s)}${s===curS()?" (en cours)":""}</option>`).join("");
   const D=agData(sel.dataset.s),kp=l=>`<div class="kpis">${l.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("")}</div>`,tb=(h,rows)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
   el.innerHTML=`<h2 class="agT">Action 12 · Bilan de la saison ${esc(sLbl(D.s))}</h2><p class="names">Données de l'appli du ${esc(fmt(D.a))} au ${esc(fmt(D.b))}${D.b<D.end?" (saison en cours)":""}.</p>
-  <h3>Effectifs <span class="names">(à ce jour)</span></h3>${kp([[D.parts,"adhérents"],[D.foyers,"foyers"],[D.jeunes,"moins de 18 ans"],[D.recu+" €","cotisations confirmées"]])}
+  <h3>Effectifs <span class="names">(à ce jour)</span></h3>${kp([[D.parts,D.parts>1?"adhérents":"adhérent"],[D.foyers,D.foyers>1?"foyers":"foyer"],[D.jeunes,"moins de 18 ans"],[D.recu+" €","cotisations confirmées"]])}
   ${tb(["Section","Adhérents"],D.sec.map(([g,n])=>`<tr><td>${esc(g)}</td><td class="n">${n}</td></tr>`).concat(D.sansSec?[`<tr><td><i>Sans section</i></td><td class="n">${D.sansSec}</td></tr>`]:[]))}
   <p class="names">Licences : ${esc(D.lic.map(([k,n])=>k+" "+n).join(" · ")||"—")}. Cotisations de la saison en cours : ${D.payes} foyer${D.payes>1?"s":""} sur ${D.foyers}.</p>
   <h3>Entraînements</h3>${kp([[D.entr,"entraînements"],[D.entrPres,"présences"],[nf(D.entrMoy),"présents en moyenne"]])}
