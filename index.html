@@ -122,6 +122,49 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:600px){.grid,.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.ev{grid-template-columns:64px minmax(0,1fr)}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.saved{animation:pop .5s}@keyframes pop{from{transform:scale(.9);opacity:0}}}
+/* ---- Mobile : bandeau compact, barre du bas, accueil, gros boutons ---- */
+#bnav,#plusSheet{display:none}
+.seg button{min-height:46px;padding:10px 18px;font-size:16px;font-weight:600}
+.home h2{margin-bottom:2px}
+.hItem{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.hItem:first-child{border-top:0}
+.hItem .date{flex:none}
+.hItem div{flex:1;min-width:0}
+.hItem b{display:block}
+.hItem .go{flex:none;font-weight:700;color:var(--teal,#19444a);white-space:nowrap}
+.hBlock{margin-top:14px}
+.hBlock h3{display:flex;align-items:center;gap:8px}
+.hEmpty{color:var(--mute);margin:6px 0}
+#plusSheet{position:fixed;inset:0;z-index:50;background:rgba(18,53,59,.55);align-items:flex-end}
+#plusSheet:not([hidden]){display:flex}
+#plusSheet .sheet{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+#plusSheet .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#plusSheet a,#plusSheet button.pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;text-align:center;position:relative}
+#plusSheet .ic{font-size:24px;line-height:1}
+#plusSheet a[aria-current=true]{background:var(--lime);border-color:var(--lime);color:#12353b}
+#plusSheet .tag{position:absolute;top:6px;right:6px}
+@media(max-width:760px){
+  .hero{padding:10px 14px 0}
+  .hero-in{flex-wrap:nowrap;gap:10px}
+  .hero h1{font-size:24px;line-height:1.1}
+  .hero p{margin:2px 0 0;font-size:14px}
+  .hero .heroLead,#acctMail{display:none}
+  .hero .logo{width:88px;flex:none}
+  nav{margin-top:8px;gap:4px;align-items:flex-end}
+  nav a{padding:8px 12px;min-height:38px;font-size:14px}
+  nav .mini{font-size:13px;padding:6px 10px}
+  body.hasBnav #vC>.tabs,body.hasBnav #navC,body.hasBnav #acct{display:none!important}
+  body.hasBnav main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  body.hasBnav #bnav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;grid-template-columns:repeat(5,minmax(0,1fr));background:#12353b;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+  #bnav a,#bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;color:#f4eddb;text-decoration:none;font-size:11.5px;font-weight:600;background:none;border:0;border-radius:12px;padding:4px 2px;position:relative;font-family:inherit}
+  #bnav .ic{font-size:22px;line-height:1}
+  #bnav [aria-current=true]{background:rgba(136,197,58,.22);color:var(--lime)}
+  #bnav .dot{position:absolute;top:4px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:#e8c477;color:#12353b;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
+  #vB>.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:0 4px 4px}
+  #vB>.tabs::-webkit-scrollbar{display:none}
+  #vB>.tabs a{flex:none;min-height:42px;padding:8px 14px}
+  .seg button{flex:1 1 auto;min-height:52px;font-size:17px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -131,17 +174,44 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div>
       <h1>Espace adhérents</h1>
       <p style="margin:2px 0 0;font-weight:600;opacity:.85">Saison <span id="saisonTxt">2026–2027</span><span id="bibNum"></span></p>
-      <p>Entraînements, courses, bénévolat et inscription : tout le club au même endroit.</p>
+      <p class="heroLead">Entraînements, courses, bénévolat et inscription : tout le club au même endroit.</p>
     </div>
     <img class="logo" src="logo.jpg" alt="Logo Action 12 Aveyron" width="520" height="270">
   </div>
   <nav>
-    <a href="#entrainements" id="navC">Espace coureur</a>
+    <a href="#accueil" id="navC">Espace coureur</a>
     <a href="#bureau-entrainements" id="navB" hidden>Espace bureau</a>
     <button type="button" id="btnInstall" class="mini" hidden style="margin-left:auto;background:#88c53a;color:#12353b;border-color:transparent">Installer l'appli</button>
     <span id="acct" hidden style="margin-left:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="acctMail" style="font-size:14px;opacity:.85"></span><button type="button" data-logout class="mini" style="background:rgba(0,0,0,.25);color:#f4eddb;border-color:transparent">Se déconnecter</button></span>
   </nav>
 </header>
+
+<nav id="bnav" aria-label="Navigation principale">
+  <a href="#accueil" data-bt="home"><span class="ic" aria-hidden="true">🏠</span>Accueil<span class="dot" id="bnHome" hidden></span></a>
+  <a href="#entrainements" data-bt="entr"><span class="ic" aria-hidden="true">🏃</span>Entraîn.</a>
+  <a href="#benevolat" data-bt="ben"><span class="ic" aria-hidden="true">🤝</span>Bénévolat</a>
+  <a href="#courses" data-bt="course"><span class="ic" aria-hidden="true">🏅</span>Courses</a>
+  <button type="button" id="bnPlus" aria-haspopup="dialog" aria-expanded="false"><span class="ic" aria-hidden="true">☰</span>Plus<span class="dot" id="bnPlusNb" hidden></span></button>
+</nav>
+<div id="plusSheet" hidden role="dialog" aria-modal="true" aria-label="Plus d'onglets">
+  <div class="sheet">
+    <div class="row" style="margin:0 0 10px;justify-content:space-between"><b>Toutes les rubriques</b><button type="button" class="mini" id="plusClose">Fermer</button></div>
+    <div class="grid3" id="plusGrid">
+      <a href="#sorties" data-bt="sortie"><span class="ic" aria-hidden="true">🗺️</span>Sorties</a>
+      <a href="#covoiturage" data-bt="cov"><span class="ic" aria-hidden="true">🚗</span>Covoiturage</a>
+      <a href="#calendrier" data-bt="cal"><span class="ic" aria-hidden="true">📅</span>Calendrier</a>
+      <a href="#challenge" data-bt="chal"><span class="ic" aria-hidden="true">🏆</span>Challenge</a>
+      <a href="#sondages" data-bt="sond"><span class="ic" aria-hidden="true">📊</span>Sondages<span class="tag warn" id="plSondNb" hidden></span></a>
+      <a href="#bibliotheque" data-bt="bib"><span class="ic" aria-hidden="true">📚</span>Bibliothèque</a>
+      <a href="#inscription" data-bt="insc"><span class="ic" aria-hidden="true">📝</span>Inscription</a>
+      <a href="#idees" data-bt="idee"><span class="ic" aria-hidden="true">💡</span>Boîte à idées</a>
+      <a href="#bureau-entrainements" id="plBureau" hidden><span class="ic" aria-hidden="true">🗂️</span>Espace bureau</a>
+      <button type="button" class="pl" id="plInstall"><span class="ic" aria-hidden="true">📲</span>Installer l'appli</button>
+      <button type="button" class="pl" data-logout><span class="ic" aria-hidden="true">🚪</span>Se déconnecter</button>
+    </div>
+    <p class="names" id="plMail" style="margin:10px 0 0;text-align:center"></p>
+  </div>
+</div>
 
 <main>
   <section id="auth" class="card col" hidden>
@@ -167,6 +237,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <!-- ESPACE COUREUR -->
   <div id="vC" class="col" hidden>
     <div class="tabs" role="tablist">
+      <a role="tab" href="#accueil" data-t="home">Accueil</a>
       <a role="tab" href="#entrainements" data-t="entr">Entraînements</a>
       <a role="tab" href="#benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#courses" data-t="course">Courses</a>
@@ -182,6 +253,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
     <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> pour remplir votre fiche.</p>
 
+    <section class="card home" data-pane="home" hidden>
+      <h2 id="homeHi">Aujourd'hui</h2>
+      <p class="names" id="homeDate" style="margin:0;text-transform:capitalize"></p>
+      <div id="homeBody"></div>
+    </section>
+
     <section class="card" data-pane="cal" hidden>
       <h2>Calendrier</h2>
       <p class="lead">Le mois du club en un coup d'œil : vos entraînements, les courses, les sorties et le bénévolat. Touchez un événement pour répondre.</p>
@@ -193,7 +270,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
     <section class="card" data-pane="entr">
       <h2>Entraînements</h2>
-      <p class="lead">Dites si vous venez aux prochains entraînements, puis cliquez sur « Valider ».</p>
+      <p class="lead">Dites si vous venez aux prochains entraînements : votre réponse est enregistrée dès que vous touchez un bouton.</p>
       <p class="notice" id="secHint" hidden style="padding:12px 14px;margin:0 0 12px">Vous ne voyez que les entraînements de tout le club. Cochez vos sections dans l'onglet <a href="#inscription">Inscription</a> pour voir ceux de votre section.</p>
       <div class="seg" id="entrFilt" style="margin-bottom:12px"></div>
       <div id="lEntr"></div>
@@ -636,17 +713,22 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={accueil:"home",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
-  const t=TABS[b?h.slice(7):h]||"entr";
+  let t=TABS[b?h.slice(7):h]||(b?"entr":"home");if(b&&t==="home")t="entr";
   $("#vC").hidden=v!=="C"||!db;$("#vB").hidden=v!=="B"||!db;
   $("#navC").setAttribute("aria-current",v==="C"?"page":"false");
   $("#navB").setAttribute("aria-current",v==="B"?"page":"false");
   const root=b?$("#vB"):$("#vC");
   for(const a of root.querySelectorAll(".tabs a"))a.setAttribute("aria-selected",a.dataset.t===t);
   for(const s of root.querySelectorAll("[data-pane]"))s.hidden=s.dataset.pane!==t;
+  document.body.classList.toggle("hasBnav",v==="C"&&!!db);
+  for(const a of document.querySelectorAll("#bnav [data-bt],#plusGrid [data-bt]"))a.setAttribute("aria-current",v==="C"&&a.dataset.bt===t);
+  {const pb=$("#bnPlus");if(pb)pb.setAttribute("aria-current",v==="C"&&!["home","entr","ben","course"].includes(t))}
+  if(typeof plusClose==="function")plusClose();
+  if(b){const a=root.querySelector(".tabs a[aria-selected=true]"),tb=a&&a.parentElement;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-(tb.clientWidth-a.offsetWidth)/2}
 }
 addEventListener("hashchange",show);
 
@@ -726,7 +808,8 @@ const qTel=v=>{const t=fmtTel(v);return t?'"=""'+t+'"""':'""'};
 const fmts=x=>String(x.formats||"").split(",").map(t=>t.trim()).filter(Boolean);
 const people=()=>[{k:"me",o:me,n:me.prenom||"Moi"},...famOf(me).map(m=>({k:m.mid,o:m,n:m.prenom||"Membre"}))];
 const pend={},pendBen={},errs={},plOpen={};let flash="";
-const okRow=(id,dirty,has)=>`<div class="row" style="margin-top:10px"><button type="button" class="main" data-ok="${esc(id)}" ${dirty?"":"disabled"}>Valider</button><span class="msg${flash===id?" saved":""}">${flash===id?"Validé ✓":(dirty?"Choix non enregistré":(has?"Réponse enregistrée. Vous pouvez la changer à tout moment : choisissez une autre réponse puis « Valider ».":""))}</span></div>`;
+const okRow=(id,dirty,has)=>`<div class="row" style="margin-top:8px"><button type="button" class="main" data-ok="${esc(id)}" ${dirty?"":"disabled"} hidden>Valider</button><span class="msg${flash===id?" saved":""}">${flash===id?"Enregistré ✓":(dirty?"Enregistrement…":(has?"Réponse enregistrée. Touchez une autre réponse pour la changer.":""))}</span></div>`;
+function autoOk(box,id){const b=box.querySelector(`button[data-ok="${CSS.escape(id)}"]`);if(b){b.disabled=false;b.click()}}
 const seasonStart=()=>{const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+"-09-01"};
 const nInsc=id=>Object.values(insc).reduce((a,d)=>a+(+((d.ev||{})[id])||0),0);
 function capa(x){const max=+x.placesMax||0,n=nInsc(x.id),late=!!x.limite&&today()>x.limite,full=max>0&&n>=max;return{max,n,late,full,closed:late||full}}
@@ -760,7 +843,7 @@ function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&a
       return`${multi?`<div class="who">${esc(p.n)}</div>`:""}<div class="seg" data-ev="${esc(x.id)}" data-k="${esc(p.k)}">${!multi&&fmts(x).length?'<span class="msg" style="width:100%">Choisissez votre format :</span>':""}${opts(x).map(([k,l,f])=>`<button type="button" class="${k}" data-v="${k}"${f?` data-f="${esc(f)}"`:""} aria-pressed="${cur.v===k&&(!f||cur.f===f)}" ${k==="oui"&&C.closed&&sv.v!=="oui"?"disabled":""}>${esc(l)}</button>`).join("")}</div>`}).join("");
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${x.note?`<p class="notice" style="padding:10px 12px;margin:6px 0;white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
 function renderC(){
-  renderCov();renderSort();renderPhSend();renderPhotos();
+  renderCov();renderSort();renderPhSend();renderPhotos();try{renderHome()}catch(e){console.error(e)}
   {const mine=[...new Set(people().flatMap(p=>secs(p.o)))],ss=mine.filter(g=>upcoming(events).some(x=>cat(x)==="entr"&&x.groupe===g));if(entrF&&!ss.includes(entrF))entrF="";
    $("#entrFilt").hidden=ss.length<2;$("#entrFilt").innerHTML=ss.length<2?"":[["","Toutes mes sections"],...ss.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join("");
    $("#secHint").hidden=!!mine.length||!meLoaded;secStateUpd()}renderChal();renderCal();$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
@@ -782,7 +865,7 @@ function commit(fn){const m=JSON.parse(JSON.stringify(me));if(!Array.isArray(m.f
   fn(k=>k==="me"?m:m.famille.find(x=>x.mid===k));save(m)}
 for(const el of [$("#lEntr"),$("#lCourse")])el.addEventListener("click",e=>{if(!meLoaded)return;
   const b=e.target.closest("button[data-v]");
-  if(b){const s=b.parentElement,id=s.dataset.ev;(pend[id]=pend[id]||{})[s.dataset.k]={v:b.dataset.v,f:b.dataset.f};if(flash===id)flash="";renderC();return}
+  if(b){const s=b.parentElement,id=s.dataset.ev;(pend[id]=pend[id]||{})[s.dataset.k]={v:b.dataset.v,f:b.dataset.f};if(flash===id)flash="";renderC();autoOk(el,id);if(errs[id]){delete pend[id];renderC()}return}
   const ok=e.target.closest("button[data-ok]");if(!ok)return;const id=ok.dataset.ok,P=pend[id];if(!P)return;
   const x=events.find(v=>v.id===id)||{},C=capa(x),gp=k=>(people().find(p=>p.k===k)||{o:{}}).o;
   const before=people().filter(p=>(p.o.presences||{})[id]==="oui").length;
@@ -1202,7 +1285,7 @@ const sondRes=x=>{const c=(x.options||[]).map(()=>0),v=Object.values(sVotes).fil
 const sondBars=(x,R,names)=>{const m=Math.max(1,...R.c);return(x.options||[]).map((o,i)=>`<div class="hb"><span>${esc(o)}</span><div class="bar"><i style="width:${R.c[i]/m*100}%"></i></div><b>${R.c[i]}</b></div>${names?`<p class="names" style="margin:0 0 6px">${esc(R.v.filter(d=>(d.choix||[]).includes(i)).map(d=>{const a=adhs.find(h=>h.id===d.uid);return a?fullName(a):"?"}).sort().join(", "))}</p>`:""}`).join("")};
 function renderSond(){const el=$("#lSond");if(!el)return;const t=today(),srt=(a,b)=>String(b.le).localeCompare(String(a.le));
   const open=sondages.filter(sondOpen).sort(srt),fin=sondages.filter(x=>!sondOpen(x)).sort(srt).slice(0,5);
-  const nb=open.filter(x=>!sVotes[x.id+"_"+uid]).length,tg=$("#sondNb");tg.hidden=!nb;tg.textContent=nb;
+  const nb=open.filter(x=>!sVotes[x.id+"_"+uid]).length,tg=$("#sondNb");tg.hidden=!nb;tg.textContent=nb;try{renderHome()}catch(e){}
   el.innerHTML=open.length?open.map(x=>{const mv=sVotes[x.id+"_"+uid],R=sondRes(x),ed=!mv||sondEdit[x.id];
     return`<div class="fam" style="margin:0 0 12px"><h3 style="margin:0">${esc(x.question)}</h3>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}<p class="names">${x.multi?"Plusieurs réponses possibles":"Une seule réponse"}${x.fin?" · jusqu'au "+esc(fmt(x.fin)):""}</p>
     ${ed?`<div data-sform="${esc(x.id)}">${(x.options||[]).map((o,i)=>`<label class="check" style="display:flex;margin:6px 0"><input type="${x.multi?"checkbox":"radio"}" name="sv_${esc(x.id)}" value="${i}" ${mv&&(mv.choix||[]).includes(i)?"checked":""}> ${esc(o)}</label>`).join("")}<div class="row"><button type="button" class="main" data-svote="${esc(x.id)}">Valider mon vote</button><span class="msg" data-smsg="${esc(x.id)}"></span></div></div>`
@@ -1282,9 +1365,48 @@ function readPostes(){return[...$("#posteRows").querySelectorAll(".posteRow")].m
 $("#posteAdd").addEventListener("click",()=>{$("#posteRows").insertAdjacentHTML("beforeend",posteRow({}));const l=$("#posteRows").querySelectorAll('[data-pf="tache"]');l[l.length-1].focus()});
 $("#posteRows").addEventListener("click",e=>{const b=e.target.closest("button[data-prm]");if(b)b.closest(".posteRow").remove()});
 
-$("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();return}
+/* ---------- Accueil « Aujourd'hui » + barre du bas ---------- */
+function plusClose(){const s=$("#plusSheet");if(s&&!s.hidden){s.hidden=true;$("#bnPlus").setAttribute("aria-expanded","false")}}
+$("#bnPlus").addEventListener("click",()=>{const s=$("#plusSheet");s.hidden=!s.hidden;$("#bnPlus").setAttribute("aria-expanded",String(!s.hidden));
+  $("#plBureau").hidden=!isBureau;$("#plMail").textContent=$("#acctMail").textContent;
+  const ib=$("#btnInstall");$("#plInstall").hidden=!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone)||ib.style.display==="none"&&ib.hidden});
+$("#plusClose").addEventListener("click",plusClose);
+$("#plusSheet").addEventListener("click",e=>{if(e.target.id==="plusSheet"||e.target.closest("a"))plusClose()});
+$("#plInstall").addEventListener("click",()=>{plusClose();$("#btnInstall").click()});
+addEventListener("keydown",e=>{if(e.key==="Escape")plusClose()});
+var HOME_TAB={entr:"#entrainements",course:"#courses",ben:"#benevolat",sortie:"#sorties",sond:"#sondages"};
+function hItem(date,title,sub,href,go){return`<a class="hItem" href="${href}">${dateBox(date)}<div><b>${esc(title)}</b>${sub?`<span class="names">${sub}</span>`:""}</div><span class="go">${go||"›"}</span></a>`}
+function renderHome(){const box=$("#homeBody");if(!box)return;
+  const d=new Date();$("#homeDate").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  $("#homeHi").textContent=me.prenom?`Bonjour ${me.prenom} 👋`:"Bonjour 👋";
+  if(!meLoaded){box.innerHTML='<p class="hEmpty">Chargement…</p>';return}
+  const ps=people(),t=today(),lim=new Date();lim.setDate(lim.getDate()+21);const L=lim.getFullYear()+"-"+String(lim.getMonth()+1).padStart(2,"0")+"-"+String(lim.getDate()).padStart(2,"0");
+  const hr=x=>[x.heure,x.lieu].filter(Boolean).map(esc).join(" · ");
+  const todo=[],next=[];
+  for(const x of upcoming(events)){const who=ps.filter(p=>inGrp(x,p.o));if(!who.length)continue;const c=cat(x)==="course"?"course":"entr";
+    const ans=who.map(p=>(p.o.presences||{})[x.id]);
+    if(ans.some(a=>a==="oui"))next.push({x,c,sub:(c==="course"?"Course":"Entraînement")+(hr(x)?" · "+hr(x):"")+(ps.length>1?" · "+esc(who.filter(p=>(p.o.presences||{})[x.id]==="oui").map(p=>p.n).join(", ")):"")});
+    else if(ans.some(a=>!a)&&x.date<=L&&!capa(x).closed)todo.push({x,c,sub:(c==="course"?"Course":"Entraînement")+(hr(x)?" · "+hr(x):"")})}
+  for(const x of upcoming(bens)){const v=ps.map(p=>(p.o.benevolat||{})[x.id]);
+    if(v.some(Boolean))next.push({x,c:"ben",sub:"Bénévolat"+(x.lieu?" · "+esc(x.lieu):"")});
+    else if(ps.every(p=>!(x.id in (p.o.benevolat||{}))))todo.push({x,c:"ben",sub:"Bénévolat · le club a besoin de vous"})}
+  const sp=((sPart||{})[uid]||{}).s||{};
+  for(const x of (sorties||[]))if((x.date||"")>=t&&(sp[x.id]||x.owner===uid))next.push({x,c:"sortie",sub:"Sortie"+(hr(x)?" · "+hr(x):"")});
+  next.sort((a,b)=>(a.x.date+(a.x.heure||"")).localeCompare(b.x.date+(b.x.heure||"")));
+  const sd=(typeof sondages!=="undefined"?sondages:[]).filter(x=>sondOpen(x)&&!sVotes[x.id+"_"+uid]);
+  let h="";
+  if(!(me.prenom&&me.nom))h+=`<a class="hItem" href="#inscription"><div class="date">📝</div><div><b>Remplissez votre fiche</b><span class="names">Première étape pour participer à la vie du club.</span></div><span class="go">›</span></a>`;
+  else if(!payeOk(me))h+=`<a class="hItem" href="#inscription"><div class="date">💳</div><div><b>Cotisation ${esc(sLbl(curS()))}</b><span class="names">${PRIX} € par personne, à régler sur HelloAsso.</span></div><span class="go">›</span></a>`;
+  const nTodo=todo.length+sd.length;
+  h+=`<div class="hBlock"><h3>À répondre ${nTodo?`<span class="tag warn">${nTodo}</span>`:""}</h3>${nTodo?todo.slice(0,8).map(o=>hItem(o.x.date,o.x.titre,o.sub,HOME_TAB[o.c],"Répondre ›")).join("")+sd.map(x=>`<a class="hItem" href="#sondages"><div class="date">📊</div><div><b>${esc(x.question)}</b><span class="names">Sondage${x.fin?" · jusqu'au "+esc(fmt(x.fin)):""}</span></div><span class="go">Voter ›</span></a>`).join("")+(todo.length>8?`<p class="names">… et ${todo.length-8} autre(s).</p>`:""):'<p class="hEmpty">Rien à répondre pour les 3 prochaines semaines. 👍</p>'}</div>`;
+  h+=`<div class="hBlock"><h3>Mes prochains rendez-vous</h3>${next.length?next.slice(0,6).map(o=>hItem(o.x.date,o.x.titre,o.sub,HOME_TAB[o.c])).join(""):'<p class="hEmpty">Aucun rendez-vous prévu. Répondez aux entraînements pour les voir ici.</p>'}</div>`;
+  try{const r=ptsOf(me,uid,uid);h+=`<div class="hBlock"><h3>Mon challenge</h3><a class="hItem" href="#challenge"><div class="date">🏆</div><div><b>${r.pts} point${r.pts>1?"s":""} cette saison</b><span class="names">${esc(ptsDet(r))}</span></div><span class="go">›</span></a></div>`}catch(e){}
+  box.innerHTML=h;
+  const bd=$("#bnHome");bd.hidden=!nTodo;bd.textContent=nTodo;
+  const sn=$("#plSondNb"),pn=$("#bnPlusNb");sn.hidden=pn.hidden=!sd.length;sn.textContent=pn.textContent=sd.length}
+$("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id);return}
   const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
-  (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
+  (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id)});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
   const id=ok.dataset.ok.slice(2),P=pendBen[id];if(!P)return;
   const x=bens.find(b=>b.id===id)||{},po=Array.isArray(x.postes)?x.postes:[];
