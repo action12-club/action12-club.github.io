@@ -165,6 +165,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   #vB>.tabs a{flex:none;min-height:42px;padding:8px 14px}
   .seg button{flex:1 1 auto;min-height:52px;font-size:17px}
 }
+.agDay{margin:14px 0 4px;font:800 18px/1.1 "Barlow Condensed",Barlow,sans-serif;text-transform:capitalize;color:var(--mute)}
+.agDay.today{color:var(--ink)}
+.agRow{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0;border-radius:12px;background:var(--bg);color:inherit;text-decoration:none}
+.agRow .calDot{width:12px;height:12px}
+.agRow .t{flex:1;min-width:0}.agRow .t b{display:block;line-height:1.2}.agRow .t span{font-size:14px;color:var(--mute)}
+.agRow .tag{flex:none}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;background:var(--lime);color:#12353b;font-weight:600;text-decoration:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -198,6 +205,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="row" style="margin:0 0 10px;justify-content:space-between"><b>Toutes les rubriques</b><button type="button" class="mini" id="plusClose">Fermer</button></div>
     <div class="grid3" id="plusGrid">
       <a href="#covoiturage" data-bt="cov"><span class="ic" aria-hidden="true">🚗</span>Covoiturage</a>
+      <a href="#agenda" data-bt="agenda"><span class="ic" aria-hidden="true">🗓️</span>Agenda</a>
       <a href="#calendrier" data-bt="cal"><span class="ic" aria-hidden="true">📅</span>Calendrier</a>
       <a href="#challenge" data-bt="chal"><span class="ic" aria-hidden="true">🏆</span>Challenge</a>
       <a href="#sondages" data-bt="sond"><span class="ic" aria-hidden="true">📊</span>Sondages<span class="tag warn" id="plSondNb" hidden></span></a>
@@ -242,6 +250,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <a role="tab" href="#sorties" data-t="sortie">Sorties</a>
       <a role="tab" href="#covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#calendrier" data-t="cal">Calendrier</a>
+      <a role="tab" href="#agenda" data-t="agenda">Agenda</a>
       <a role="tab" href="#challenge" data-t="chal">Challenge</a>
       <a role="tab" href="#sondages" data-t="sond">Sondages <span id="sondNb" class="tag warn" hidden></span></a>
       <a role="tab" href="#bibliotheque" data-t="bib">Bibliothèque</a>
@@ -250,6 +259,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
     <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> pour remplir votre fiche.</p>
+
+    <section class="card" data-pane="agenda" hidden>
+      <h2>Agenda du club</h2>
+      <p class="names" style="margin:0 0 6px">Les 6 prochaines semaines. Touchez un rendez-vous pour répondre.</p>
+      <div id="agList"></div>
+      <p class="row" style="margin-top:14px"><a class="btn" href="agenda/" id="agInst">📲 Mettre l'agenda sur mon écran d'accueil</a></p>
+    </section>
 
     <section class="card" data-pane="cal" hidden>
       <h2>Calendrier</h2>
@@ -705,7 +721,7 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={agenda:"agenda",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
@@ -838,7 +854,7 @@ function renderC(){
   renderCov();renderSort();renderPhSend();renderPhotos();try{renderHome()}catch(e){console.error(e)}
   {const mine=[...new Set(people().flatMap(p=>secs(p.o)))],ss=mine.filter(g=>upcoming(events).some(x=>cat(x)==="entr"&&x.groupe===g));if(entrF&&!ss.includes(entrF))entrF="";
    $("#entrFilt").hidden=ss.length<2;$("#entrFilt").innerHTML=ss.length<2?"":[["","Toutes mes sections"],...ss.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join("");
-   $("#secHint").hidden=!!mine.length||!meLoaded;secStateUpd()}renderChal();renderCal();$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
+   $("#secHint").hidden=!!mine.length||!meLoaded;secStateUpd()}renderChal();renderCal();try{renderAgenda()}catch(e){console.error(e)}$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
   {const ss=seasonStart(),t=today(),ps=people();const txt=ps.map(p=>{const bv=p.o.benevolat||{},ds=bens.filter(b=>bv[b.id]&&b.date>=ss);const a=ds.filter(b=>b.date<t).length,f=ds.length-a;
     return`${ps.length>1?esc(p.n)+" : ":""}<b>${a}</b> journée${a>1?"s":""} donnée${a>1?"s":""}${f?`, ${f} prévue${f>1?"s":""}`:""}`}).join("<br>");
    $("#benCount").innerHTML=meLoaded?`<div class="fam"><h3>Ma saison de bénévolat</h3><p style="margin:4px 0 0">${txt}</p></div>`:""}
@@ -1178,12 +1194,12 @@ $("#chalHide").addEventListener("click",()=>{const c={...cfg};delete c.challenge
 /* ---------- Calendrier ---------- */
 var calOff=0;
 var CALT={entr:"Entraînement",course:"Course",sortie:"Sortie",ben:"Bénévolat"};
-function calItems(a,b){const L=[],add=(date,type,titre,href,h)=>{if(date&&date>=a&&date<=b)L.push({date,type,titre:titre||CALT[type],href,h:h||""})},ps=people();
+function calItems(a,b){const L=[],add=(date,type,titre,href,h,id)=>{if(date&&date>=a&&date<=b)L.push({date,type,titre:titre||CALT[type],href,h:h||"",id})},ps=people();
   for(const x of Object.values(rawEv)){const c=cat(x)==="course"?"course":"entr";if(c==="entr"&&!ps.some(p=>inGrp(x,p.o)))continue;const href=c==="course"?"#courses":"#entrainements";
-    if(x.hebdo&&x.date){const d=pd(x.date),s=pd(a);if(d<s){const w=Math.floor((s-d)/864e5/7);d.setDate(d.getDate()+7*w)}while(iso(d)<=b){add(iso(d),c,x.titre,href,x.heure);d.setDate(d.getDate()+7)}}
-    else add(x.date,c,x.titre,href,x.heure)}
-  for(const x of sorties)add(x.date,"sortie",x.titre,"#sorties",x.heure);
-  for(const x of bens)add(x.date,"ben",x.titre,"#benevolat",x.heure);
+    if(x.hebdo&&x.date){const d=pd(x.date),s=pd(a);if(d<s){const w=Math.floor((s-d)/864e5/7);d.setDate(d.getDate()+7*w)}while(iso(d)<=b){add(iso(d),c,x.titre,href,x.heure,x.id+"@"+iso(d));d.setDate(d.getDate()+7)}}
+    else add(x.date,c,x.titre,href,x.heure,x.id)}
+  for(const x of sorties)add(x.date,"sortie",x.titre,"#sorties",x.heure,x.id);
+  for(const x of bens)add(x.date,"ben",x.titre,"#benevolat",x.heure,x.id);
   return L.sort((p,q)=>p.date.localeCompare(q.date)||p.h.localeCompare(q.h))}
 function renderCal(){const el=$("#calGrid");if(!el)return;const now=pd(today()),m=new Date(now.getFullYear(),now.getMonth()+calOff,1),last=new Date(m.getFullYear(),m.getMonth()+1,0);
   const a=iso(m),b=iso(last),items=calItems(a,b),by={};for(const it of items)(by[it.date]=by[it.date]||[]).push(it);
@@ -1368,6 +1384,19 @@ $("#plInstall").addEventListener("click",()=>{plusClose();$("#btnInstall").click
 addEventListener("keydown",e=>{if(e.key==="Escape")plusClose()});
 function renderHome(){if(!meLoaded)return;const sd=(typeof sondages!=="undefined"?sondages:[]).filter(x=>sondOpen(x)&&!sVotes[x.id+"_"+uid]);
   const sn=$("#plSondNb"),pn=$("#bnPlusNb");sn.hidden=pn.hidden=!sd.length;sn.textContent=pn.textContent=sd.length}
+/* ---------- Agenda compact (icône « Agenda A12 ») ---------- */
+function agStatus(it){const ps=people();
+  if(it.type==="entr"||it.type==="course"){const v=ps.map(p=>(p.o.presences||{})[it.id]);if(v.includes("oui"))return'<span class="tag ok">✓ J\'y vais</span>';if(v.length&&v.every(x=>x==="non"))return'<span class="tag">Absent</span>';return'<span class="tag warn">À répondre</span>'}
+  if(it.type==="ben"){const v=ps.map(p=>(p.o.benevolat||{})[it.id]);if(v.some(Boolean))return'<span class="tag ok">✓ Bénévole</span>';return'<span class="tag warn">On a besoin de vous</span>'}
+  if(it.type==="sortie"){const sp=((sPart||{})[uid]||{}).s||{},x=sorties.find(z=>z.id===it.id);if(sp[it.id]||(x&&x.owner===uid))return'<span class="tag ok">✓ Inscrit</span>'}
+  return""}
+function renderAgenda(){const el=$("#agList");if(!el||!meLoaded)return;const t=today(),e=new Date(pd(t));e.setDate(e.getDate()+42);
+  const tm=new Date(pd(t));tm.setDate(tm.getDate()+1);const dem=iso(tm);
+  const items=calItems(t,iso(e)).slice(0,60);let last="",h="";
+  for(const it of items){if(it.date!==last){last=it.date;h+=`<div class="agDay${it.date===t?" today":""}">${it.date===t?"Aujourd'hui":it.date===dem?"Demain":esc(pd(it.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</div>`}
+    h+=`<a class="agRow" href="${it.href}"><span class="calDot c-${it.type}"></span><span class="t"><b>${esc(it.titre)}</b><span>${esc(CALT[it.type]||"")}${it.h?" · "+esc(it.h):""}</span></span>${agStatus(it)}</a>`}
+  el.innerHTML=h||'<p class="msg">Aucun rendez-vous dans les 6 prochaines semaines.</p>';
+  $("#agInst").parentElement.hidden=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)&&/src=agenda/.test(location.search)}
 $("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id);return}
   const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id)});
@@ -1655,7 +1684,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("evenements").onSnapshot(s=>{rawEv={};for(const x of s.docs)rawEv[x.id]={...x.data(),id:x.id};events=Object.values(rawEv).map(occ);renderC();renderB()},console.error);
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
-  db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB();renderCal();renderChal()},console.error);
+  db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB();renderCal();renderChal();try{renderAgenda()}catch(e){}},console.error);
   db.collection("pointage").onSnapshot(s=>{pointage={};for(const x of s.docs)pointage[x.id]=x.data();renderChal();if(isBureau)renderChalB()},console.error);
   db.collection("sondages").onSnapshot(s=>{sondages=s.docs.map(x=>({...x.data(),id:x.id}));renderSond()},e=>{console.error(e);const m='<p class="notice" style="padding:12px 14px">Les sondages ne sont pas encore activés : le bureau doit publier les nouvelles règles Firebase.</p>';$("#lSond").innerHTML=m;$("#bSond").innerHTML=m});
   db.collection("sondVotes").onSnapshot(s=>{sVotes={};for(const x of s.docs)sVotes[x.id]=x.data();renderSond()},console.error);

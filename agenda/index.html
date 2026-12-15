@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda A12</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12353b">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda A12">
+<script>
+// Ouvert depuis l'icône de l'écran d'accueil : on va directement à l'agenda de l'appli.
+if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)location.replace("../?src=agenda#agenda");
+</script>
+<style>
+body{margin:0;background:#19444a;color:#12353b;font:16px/1.5 system-ui,sans-serif;padding:20px}
+.card{max-width:520px;margin:0 auto;background:#f4eddb;border-radius:16px;padding:22px}
+h1{margin:0 0 6px;font-size:26px}
+img{width:72px;height:72px;border-radius:16px;float:right;margin:0 0 8px 12px}
+ol{padding-left:20px}li{margin:6px 0}
+a.btn,button{display:inline-block;margin:8px 8px 0 0;padding:12px 18px;border-radius:10px;border:0;background:#88c53a;color:#12353b;font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+a.alt{background:#e9dec2}
+.h{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="icon-180.png" alt="">
+  <h1>Agenda du club</h1>
+  <p>Mettez cette page sur l'écran d'accueil de votre téléphone : une icône « Agenda A12 » ouvrira directement les prochains rendez-vous du club.</p>
+  <button type="button" id="inst" class="h">Ajouter à l'écran d'accueil</button>
+  <div id="ios" class="h"><b>Sur iPhone (Safari)</b><ol><li>Touchez le bouton Partager (le carré avec une flèche).</li><li>Choisissez « Sur l'écran d'accueil ».</li><li>Touchez « Ajouter ».</li></ol></div>
+  <div id="and" class="h"><b>Sur Android</b><ol><li>Ouvrez le menu ⋮ du navigateur.</li><li>Choisissez « Ajouter à l'écran d'accueil » ou « Installer ».</li><li>Confirmez.</li></ol></div>
+  <a class="btn alt" href="../#agenda">Voir l'agenda maintenant</a>
+</div>
+<script>
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+document.getElementById(ios?"ios":"and").classList.remove("h");
+let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;document.getElementById("inst").classList.remove("h")});
+document.getElementById("inst").addEventListener("click",()=>{if(dp){dp.prompt();dp=null}});
+</script>
+</body>
+</html>
