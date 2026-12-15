@@ -1253,7 +1253,7 @@ function renderPt(){const sel=$("#ptSel");if(!sel||!isBureau)return;const L=ptSe
 $("#ptSel").addEventListener("change",e=>{ptCur=e.target.value;$("#mPt").textContent="";renderPt()});
 $("#ptAll").addEventListener("click",()=>{for(const c of $("#ptList").querySelectorAll("input[data-pt]"))c.checked=true});
 $("#ptSave").addEventListener("click",()=>{if(!ptCur)return;const S=ptSessions().find(s=>s.id===ptCur),p={};for(const c of $("#ptList").querySelectorAll("input[data-pt]:checked"))p[c.dataset.pt]=true;
-  db.collection("pointage").doc(ptCur).set({p,le:new Date().toISOString(),titre:S?S.x.titre:"",date:S?S.dt:""}).then(()=>$("#mPt").textContent=Object.keys(p).length+" présent(s) enregistré(s) ✓").catch(()=>$("#mPt").textContent="Échec, réessayez.")});
+  db.collection("pointage").doc(ptCur).set({p,le:new Date().toISOString(),titre:S?S.x.titre:"",date:S?S.dt:""}).then(()=>$("#mPt").textContent=Object.keys(p).length+" présent(s) enregistré(s) ✓").catch(e=>$("#mPt").textContent=e&&e.code==="permission-denied"?"Refusé par Firebase : les nouvelles règles (pointage) ne sont pas encore publiées.":"Échec, réessayez.")});
 $("#ptClear").addEventListener("click",()=>{if(!ptCur)return;db.collection("pointage").doc(ptCur).delete().then(()=>$("#mPt").textContent="Pointage effacé : les réponses « Je viens » comptent à nouveau.").catch(()=>$("#mPt").textContent="Échec, réessayez.")});
 
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
