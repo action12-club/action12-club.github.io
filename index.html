@@ -69,6 +69,7 @@ button[disabled]{opacity:.5;cursor:default}
 .annivSw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
 .anniv input:checked+.annivSw{background:#88c53a}.anniv input:checked+.annivSw::after{left:23px}
 .anniv input:focus-visible+.annivSw{outline:2px solid #12353b;outline-offset:2px}
+.postes{display:grid;gap:6px;margin:8px 0}.poste{background:#f4eddb;border-radius:8px;padding:6px 10px}
 @media print{body.printPoster *{visibility:hidden}body.printPoster #poster,body.printPoster #poster *{visibility:visible}body.printPoster #poster{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:none;width:100%;background:#fff}body.printPoster .qrBox{max-width:420px}}
 .check{display:flex;gap:10px;align-items:center;font-weight:600}
 .rgpd{background:rgba(136,197,58,.1);border:1px solid rgba(136,197,58,.45);border-radius:10px;padding:8px 12px;font-size:.92em}.rgpd summary{cursor:pointer;font-weight:700}.rgpd p{margin:6px 0}
@@ -432,6 +433,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label class="check" style="align-self:end"><input type="checkbox" name="maxi"> Tous : le plus de bénévoles possible</label>
         <label class="full">Lieu / horaires<input name="lieu"></label>
         <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
+        <div class="full fam" style="margin:0"><b>Postes</b> <span class="names">(facultatif) : la tâche, les horaires et le nombre de personnes. Les bénévoles choisiront leur poste.</span><div id="posteRows"></div><button type="button" id="posteAdd" style="margin-top:8px">+ Ajouter un poste</button></div>
         <label class="full">Note explicative (rôle, tenue, matériel, contact…)<textarea name="note" placeholder="Ex. Rendez-vous 7h30 au parking, prévoir gilet jaune. Contact : Paul au 06…"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter la journée">Ajouter la journée</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
       </form>
@@ -768,7 +770,10 @@ function renderC(){
   $("#hint").hidden=!meLoaded||!!(me.prenom&&me.nom);
   const bn=upcoming(bens),ps=people(),multi=ps.length>1;
   $("#lBen").innerHTML=bn.length?bn.map(x=>{const P=pendBen[x.id]||{};let dirty=false,has=false;
-    const rows=ps.map(p=>{const bv=p.o.benevolat||{},sv=!!bv[x.id],cur=p.k in P?P[p.k]:sv;if(x.id in bv)has=true;if(cur!==sv)dirty=true;
+    const po=Array.isArray(x.postes)?x.postes:[],oth=posteCounts(x.id,true),mine={};for(const p of ps){const bv=p.o.benevolat||{},cur=p.k in P?P[p.k]:bv[x.id];if(typeof cur==="string")mine[cur]=(mine[cur]||0)+1}
+    const rows=po.length?`<div class="postes">${po.map(q=>{const n=(oth[q.pid]||0)+(mine[q.pid]||0),b=Number(q.besoin)||1;return`<div class="poste"><b>${esc(q.tache||"Poste")}</b> <span class="names">${q.debut?esc(q.debut):""}${q.fin?"–"+esc(q.fin):""}</span> <span class="tag ${n>=b?"ok":"warn"}">${n} / ${b}</span></div>`}).join("")}</div>`+ps.map(p=>{const bv=p.o.benevolat||{},sv=bv[x.id]||false,cur=p.k in P?P[p.k]:sv;if(x.id in bv)has=true;if(cur!==sv)dirty=true;
+      return`<label style="display:block;margin:8px 0">${multi?esc(p.n):"Mon poste"}<select data-benp="${esc(x.id)}" data-k="${esc(p.k)}"><option value="" ${!cur?"selected":""}>— Pas disponible —</option>${po.map(q=>{const n=(oth[q.pid]||0)+(mine[q.pid]||0),full=n>=(Number(q.besoin)||1)&&cur!==q.pid;return`<option value="${esc(q.pid)}" ${cur===q.pid?"selected":""} ${full?"disabled":""}>${esc(q.tache||"Poste")}${q.debut?" · "+esc(q.debut)+(q.fin?"–"+esc(q.fin):""):""}${full?" (complet)":""}</option>`}).join("")}<option value="*" ${cur===true?"selected":""}>N'importe quel poste</option></select></label>`}).join("")
+    :ps.map(p=>{const bv=p.o.benevolat||{},sv=!!bv[x.id],cur=p.k in P?!!P[p.k]:sv;if(x.id in bv)has=true;if(cur!==sv)dirty=true;
       return`<label class="check"><input type="checkbox" data-ben="${esc(x.id)}" data-k="${esc(p.k)}" ${cur?"checked":""}> ${multi?esc(p.n)+" est disponible":"Je suis disponible"}</label>`}).join("");
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${x.maxi?'<span class="tag tt">Besoin d\'un maximum de bénévoles</span> ':""}${x.lieu?esc(x.lieu):""}</p>${x.note?`<p class="notice" style="padding:10px 12px;margin:6px 0;white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${icsBtn("b",x.id)}${rows}${okRow("b:"+x.id,dirty,has)}</div></div>`}).join(""):'<p class="msg">Aucune journée de bénévolat prévue.</p>';
 }
@@ -783,7 +788,7 @@ for(const el of [$("#lEntr"),$("#lCourse")])el.addEventListener("click",e=>{if(!
   const before=people().filter(p=>(p.o.presences||{})[id]==="oui").length;
   const after=people().filter(p=>(P[p.k]?P[p.k].v:(p.o.presences||{})[id])==="oui").length;
   if(after>before&&(C.late||(C.max&&C.n-before+after>C.max))){errs[id]=C.late?"Les inscriptions sont closes.":`Il ne reste que ${Math.max(0,C.max-C.n)} place(s).`;renderC();return}
-  delete errs[id];db.collection("inscrits").doc(uid).set({ev:{...((insc[uid]||{}).ev||{}),[id]:after}}).catch(console.error);
+  delete errs[id];db.collection("inscrits").doc(uid).set({...(insc[uid]||{}),ev:{...((insc[uid]||{}).ev||{}),[id]:after}}).catch(console.error);
   commit(get=>{for(const k in P){const o=get(k);if(!o)continue;o.presences={...(o.presences||{}),[id]:P[k].v};o.formats={...(o.formats||{})};if(P[k].f)o.formats[id]=P[k].f;else delete o.formats[id]}});
   delete pend[id];flashOk(id)});
 $("#lRes").addEventListener("click",e=>{const b=e.target.closest("button[data-ressave]");if(!b||!meLoaded)return;const id=b.dataset.ressave;
@@ -1256,10 +1261,23 @@ $("#ptSave").addEventListener("click",()=>{if(!ptCur)return;const S=ptSessions()
   db.collection("pointage").doc(ptCur).set({p,le:new Date().toISOString(),titre:S?S.x.titre:"",date:S?S.dt:""}).then(()=>$("#mPt").textContent=Object.keys(p).length+" présent(s) enregistré(s) ✓").catch(e=>$("#mPt").textContent=e&&e.code==="permission-denied"?"Refusé par Firebase : les nouvelles règles (pointage) ne sont pas encore publiées.":"Échec, réessayez.")});
 $("#ptClear").addEventListener("click",()=>{if(!ptCur)return;db.collection("pointage").doc(ptCur).delete().then(()=>$("#mPt").textContent="Pointage effacé : les réponses « Je viens » comptent à nouveau.").catch(()=>$("#mPt").textContent="Échec, réessayez.")});
 
-$("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
+/* ---------- Postes de bénévolat ---------- */
+function posteCounts(id,excludeMe){const c={};for(const[k,d]of Object.entries(insc)){if(excludeMe&&k===uid)continue;const m=((d||{}).ben||{})[id]||{};for(const[pid,n]of Object.entries(m))c[pid]=(c[pid]||0)+(+n||0)}return c}
+const posteRow=q=>`<div class="row posteRow" data-pid="${esc(q.pid||("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)))}" style="gap:6px;align-items:end;margin-top:8px"><label style="flex:2;min-width:140px;margin:0">Tâche<input data-pf="tache" value="${esc(q.tache||"")}" placeholder="Ex. Ravito km 5"></label><label style="flex:1;min-width:90px;margin:0">Début<input type="time" data-pf="debut" value="${esc(q.debut||"")}"></label><label style="flex:1;min-width:90px;margin:0">Fin<input type="time" data-pf="fin" value="${esc(q.fin||"")}"></label><label style="width:80px;margin:0">Nombre<input type="number" min="1" data-pf="besoin" value="${esc(q.besoin||1)}"></label><button type="button" class="mini" data-prm title="Retirer ce poste">✕</button></div>`;
+function fillPostes(l){$("#posteRows").innerHTML=l.map(posteRow).join("")}
+function readPostes(){return[...$("#posteRows").querySelectorAll(".posteRow")].map(r=>({pid:r.dataset.pid,tache:r.querySelector('[data-pf="tache"]').value.trim(),debut:r.querySelector('[data-pf="debut"]').value,fin:r.querySelector('[data-pf="fin"]').value,besoin:Math.max(1,Number(r.querySelector('[data-pf="besoin"]').value)||1)})).filter(q=>q.tache)}
+$("#posteAdd").addEventListener("click",()=>{$("#posteRows").insertAdjacentHTML("beforeend",posteRow({}));const l=$("#posteRows").querySelectorAll('[data-pf="tache"]');l[l.length-1].focus()});
+$("#posteRows").addEventListener("click",e=>{const b=e.target.closest("button[data-prm]");if(b)b.closest(".posteRow").remove()});
+
+$("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();return}
+  const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
 $("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
   const id=ok.dataset.ok.slice(2),P=pendBen[id];if(!P)return;
+  const x=bens.find(b=>b.id===id)||{},po=Array.isArray(x.postes)?x.postes:[];
+  if(po.length){const mine={};for(const p of people()){const v=p.k in P?P[p.k]:(p.o.benevolat||{})[id];if(typeof v==="string")mine[v]=(mine[v]||0)+1}
+    const oth=posteCounts(id,true);for(const q of po)if((mine[q.pid]||0)>((((insc[uid]||{}).ben||{})[id]||{})[q.pid]||0)&&(oth[q.pid]||0)+(mine[q.pid]||0)>(Number(q.besoin)||1)){const m=$("#lBen").querySelector(`[data-ok="b:${CSS.escape(id)}"]`);if(m&&m.nextElementSibling)m.nextElementSibling.textContent="Ce poste vient d'être complété, choisissez-en un autre.";return}
+    db.collection("inscrits").doc(uid).set({...(insc[uid]||{}),ben:{...((insc[uid]||{}).ben||{}),[id]:mine}}).catch(console.error)}
   commit(get=>{for(const k in P){const o=get(k);if(o)o.benevolat={...(o.benevolat||{}),[id]:P[k]}}});
   delete pendBen[id];flashOk("b:"+id)});
 
@@ -1442,7 +1460,7 @@ function renderB(){
   $("#bBen").innerHTML=sorted(bens).map(x=>{const who=parts.filter(a=>(a.benevolat||{})[x.id]).map(fullName);const need=Number(x.besoin)||1;
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}${x.duree==="demi"?' <span class="tag">Demi-journée</span>':x.duree==="orga"?' <span class="tag">Organisation</span>':""}</h3><p>${esc(x.lieu||"")}</p>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}
     ${x.maxi?`<span class="tag tt">Le plus possible</span> <b>${who.length}</b> bénévole${who.length>1?"s":""} inscrit${who.length>1?"s":""}`:`<div class="bar"><i style="width:${Math.min(100,Math.round(who.length/need*100))}%"></i></div><b>${who.length} / ${need}</b> bénévoles`}
-    <p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p><div class="row" style="margin-top:6px">${x.date>=today()?`<button type="button" data-inv="b:${esc(x.id)}">Inviter par e-mail</button>`:""}${x.date>=today()&&(x.maxi||who.length<need)?`<button type="button" class="main" data-rel="b:${esc(x.id)}">Relancer pour trouver des bénévoles</button>`:""}<button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
+    ${Array.isArray(x.postes)&&x.postes.length?`<div class="postes">${x.postes.map(q=>{const w=parts.filter(a=>(a.benevolat||{})[x.id]===q.pid).map(fullName),b=Number(q.besoin)||1;return`<div class="poste"><b>${esc(q.tache||"Poste")}</b> <span class="names">${q.debut?esc(q.debut):""}${q.fin?"–"+esc(q.fin):""}</span> <span class="tag ${w.length>=b?"ok":"warn"}">${w.length} / ${b}</span><div class="names">${w.length?esc(w.join(", ")):"Personne"}</div></div>`}).join("")}${(()=>{const w=parts.filter(a=>(a.benevolat||{})[x.id]===true).map(fullName);return w.length?`<div class="poste"><b>Sans poste précis</b><div class="names">${esc(w.join(", "))}</div></div>`:""})()}</div>`:`<p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p>`}<div class="row" style="margin-top:6px">${x.date>=today()?`<button type="button" data-inv="b:${esc(x.id)}">Inviter par e-mail</button>`:""}${x.date>=today()&&(x.maxi||who.length<need)?`<button type="button" class="main" data-rel="b:${esc(x.id)}">Relancer pour trouver des bénévoles</button>`:""}<button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
 }
 $("#q").addEventListener("input",renderB);
 function setBureau(l,msg){l=[...new Set(l.map(x=>String(x).trim().toLowerCase()).filter(okMail))];return db.collection("config").doc("bureau").set({emails:l}).then(()=>{$("#mBureau").textContent=msg||"Enregistré ✓"}).catch(()=>$("#mBureau").textContent="Échec, réessayez.")}
@@ -1485,16 +1503,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-del]
   if(b.dataset.armed){const[c,id]=b.dataset.del.split("/");db.collection(c).doc(id).delete().catch(console.error)}
   else{const o=b.textContent;b.dataset.armed="1";b.textContent="Confirmer la suppression";setTimeout(()=>{delete b.dataset.armed;b.textContent=o},4000)}});
 for(const d of document.querySelectorAll('#vB input[type=date]'))d.min=today();
-function resetForm(f){f.reset();delete f.dataset.edit;const b=f.querySelector("button[type=submit]");b.textContent=b.dataset.lbl;f.querySelector("[data-cancel]").hidden=true;for(const d of f.querySelectorAll("input[type=date]"))d.min=today()}
+function resetForm(f){f.reset();if(f.id==="fNewBen")$("#posteRows").innerHTML="";delete f.dataset.edit;const b=f.querySelector("button[type=submit]");b.textContent=b.dataset.lbl;f.querySelector("[data-cancel]").hidden=true;for(const d of f.querySelectorAll("input[type=date]"))d.min=today()}
 function addForm(f,col,extra){f.querySelector("[data-cancel]").addEventListener("click",()=>{resetForm(f);f.querySelector(".msg").textContent=""});
-  f.addEventListener("submit",e=>{e.preventDefault();const d=formData(f);const ed=f.dataset.edit,id=ed||newId();const m=f.querySelector(".msg");
+  f.addEventListener("submit",e=>{e.preventDefault();const d=formData(f);if(col==="benevolat"){d.postes=readPostes();if(d.postes.length&&!d.maxi)d.besoin=d.postes.reduce((t,q)=>t+q.besoin,0)}const ed=f.dataset.edit,id=ed||newId();const m=f.querySelector(".msg");
   const base=ed?(col==="evenements"?rawEv[ed]:bens.find(b=>b.id===ed))||{}:{};
   const doc_={...base,...d,...extra,id};db.collection(col).doc(id).set(doc_).then(()=>{resetForm(f);m.textContent=ed?"Modifié ✓":"Ajouté ✓ L'invitation par e-mail est prête.";if(!ed)openInvite(col==="benevolat"?"b":"e",id,doc_)}).catch(err=>{console.error(err);m.textContent="Échec, réessayez."})})}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-edit]");if(!b)return;const[col,id]=b.dataset.edit.split("/");
   const d=col==="evenements"?rawEv[id]:bens.find(x=>x.id===id);if(!d)return;
   const f=col==="benevolat"?$("#fNewBen"):(cat(d)==="course"?$("#fNewCourse"):$("#fNewEntr"));
   for(const el of f.elements){if(!el.name)continue;if(el.type==="checkbox")el.checked=!!d[el.name];else el.value=d[el.name]??"";if(el.tagName==="SELECT"&&el.selectedIndex<0)el.selectedIndex=0;if(el.type==="date")el.min=""}
-  f.dataset.edit=id;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";f.querySelector("[data-cancel]").hidden=false;f.querySelector(".msg").textContent="Modification en cours";
+  if(col==="benevolat")fillPostes(d.postes||[]);f.dataset.edit=id;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";f.querySelector("[data-cancel]").hidden=false;f.querySelector(".msg").textContent="Modification en cours";
   f.scrollIntoView({behavior:"smooth",block:"start"})});
 addForm($("#fNewEntr"),"evenements",{cat:"entr",type:"Entraînement"});addForm($("#fNewCourse"),"evenements",{cat:"course",type:"Course"});addForm($("#fNewBen"),"benevolat",{});
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-rescsv]");if(!b)return;const x=events.find(v=>v.id===b.dataset.rescsv);if(!x)return;flatten();
