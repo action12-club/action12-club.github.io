@@ -20,10 +20,10 @@
    PICTURE: le logo Action 12 dans un bandeau sarcelle avec un trait citron en diagonale.
    COLOUR and TYPE: sarcelle #12353b, vert #88c53a, crème #f4eddb, sable #e8c477 ; Barlow Condensed + Barlow.
    LAYOUT: une colonne calme pour les coureurs ; tableaux larges et compteurs pour le bureau. */
-:root{color-scheme:light dark;--bg:light-dark(#f5f1e6,#0e2a2f);--card:light-dark(#fff,#16393f);--ink:light-dark(#12353b,#f4eddb);--mute:light-dark(#4f6466,#9fb7b8);--line:light-dark(#dcd6c6,#2b5157);--teal:#12353b;--teal2:#19444a;--lime:#88c53a;--sand:#e8c477;--track:var(--teal);--bib:var(--lime);--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#a35a00,#ffb44d);--no:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#e9dec2,#0e2a2f);--card:light-dark(#f4eddb,#16393f);--page:light-dark(#19444a,#0e2a2f);--ink:light-dark(#12353b,#f4eddb);--mute:light-dark(#4f6466,#9fb7b8);--line:light-dark(#dcd6c6,#2b5157);--teal:#12353b;--teal2:#19444a;--lime:#88c53a;--sand:#e8c477;--track:var(--teal);--bib:var(--lime);--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#a35a00,#ffb44d);--no:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:30px;margin-bottom:6px}h3{font-size:22px}
 .hero{background:linear-gradient(135deg,transparent 0 78%,rgba(136,197,58,.9) 78% 79.2%,transparent 79.2%),linear-gradient(160deg,#12353b,#19444a);color:#f4eddb;padding:24px max(5vw,16px) 0}
@@ -179,7 +179,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <img class="logo" src="logo.jpg" alt="Logo Action 12 Aveyron" width="520" height="270">
   </div>
   <nav>
-    <a href="#accueil" id="navC">Espace coureur</a>
+    <a href="#entrainements" id="navC">Espace coureur</a>
     <a href="#bureau-entrainements" id="navB" hidden>Espace bureau</a>
     <button type="button" id="btnInstall" class="mini" hidden style="margin-left:auto;background:#88c53a;color:#12353b;border-color:transparent">Installer l'appli</button>
     <span id="acct" hidden style="margin-left:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="acctMail" style="font-size:14px;opacity:.85"></span><button type="button" data-logout class="mini" style="background:rgba(0,0,0,.25);color:#f4eddb;border-color:transparent">Se déconnecter</button></span>
@@ -187,17 +187,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </header>
 
 <nav id="bnav" aria-label="Navigation principale">
-  <a href="#accueil" data-bt="home"><span class="ic" aria-hidden="true">🏠</span>Accueil<span class="dot" id="bnHome" hidden></span></a>
   <a href="#entrainements" data-bt="entr"><span class="ic" aria-hidden="true">🏃</span>Entraîn.</a>
   <a href="#benevolat" data-bt="ben"><span class="ic" aria-hidden="true">🤝</span>Bénévolat</a>
   <a href="#courses" data-bt="course"><span class="ic" aria-hidden="true">🏅</span>Courses</a>
+  <a href="#sorties" data-bt="sortie"><span class="ic" aria-hidden="true">🗺️</span>Sorties</a>
   <button type="button" id="bnPlus" aria-haspopup="dialog" aria-expanded="false"><span class="ic" aria-hidden="true">☰</span>Plus<span class="dot" id="bnPlusNb" hidden></span></button>
 </nav>
 <div id="plusSheet" hidden role="dialog" aria-modal="true" aria-label="Plus d'onglets">
   <div class="sheet">
     <div class="row" style="margin:0 0 10px;justify-content:space-between"><b>Toutes les rubriques</b><button type="button" class="mini" id="plusClose">Fermer</button></div>
     <div class="grid3" id="plusGrid">
-      <a href="#sorties" data-bt="sortie"><span class="ic" aria-hidden="true">🗺️</span>Sorties</a>
       <a href="#covoiturage" data-bt="cov"><span class="ic" aria-hidden="true">🚗</span>Covoiturage</a>
       <a href="#calendrier" data-bt="cal"><span class="ic" aria-hidden="true">📅</span>Calendrier</a>
       <a href="#challenge" data-bt="chal"><span class="ic" aria-hidden="true">🏆</span>Challenge</a>
@@ -237,7 +236,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <!-- ESPACE COUREUR -->
   <div id="vC" class="col" hidden>
     <div class="tabs" role="tablist">
-      <a role="tab" href="#accueil" data-t="home">Accueil</a>
       <a role="tab" href="#entrainements" data-t="entr">Entraînements</a>
       <a role="tab" href="#benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#courses" data-t="course">Courses</a>
@@ -252,12 +250,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
     <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> pour remplir votre fiche.</p>
-
-    <section class="card home" data-pane="home" hidden>
-      <h2 id="homeHi">Aujourd'hui</h2>
-      <p class="names" id="homeDate" style="margin:0;text-transform:capitalize"></p>
-      <div id="homeBody"></div>
-    </section>
 
     <section class="card" data-pane="cal" hidden>
       <h2>Calendrier</h2>
@@ -713,11 +705,11 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={accueil:"home",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
-  let t=TABS[b?h.slice(7):h]||(b?"entr":"home");if(b&&t==="home")t="entr";
+  const t=TABS[b?h.slice(7):h]||"entr";
   $("#vC").hidden=v!=="C"||!db;$("#vB").hidden=v!=="B"||!db;
   $("#navC").setAttribute("aria-current",v==="C"?"page":"false");
   $("#navB").setAttribute("aria-current",v==="B"?"page":"false");
@@ -726,7 +718,7 @@ function show(){
   for(const s of root.querySelectorAll("[data-pane]"))s.hidden=s.dataset.pane!==t;
   document.body.classList.toggle("hasBnav",v==="C"&&!!db);
   for(const a of document.querySelectorAll("#bnav [data-bt],#plusGrid [data-bt]"))a.setAttribute("aria-current",v==="C"&&a.dataset.bt===t);
-  {const pb=$("#bnPlus");if(pb)pb.setAttribute("aria-current",v==="C"&&!["home","entr","ben","course"].includes(t))}
+  {const pb=$("#bnPlus");if(pb)pb.setAttribute("aria-current",v==="C"&&!["entr","ben","course","sortie"].includes(t))}
   if(typeof plusClose==="function")plusClose();
   if(b){const a=root.querySelector(".tabs a[aria-selected=true]"),tb=a&&a.parentElement;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-(tb.clientWidth-a.offsetWidth)/2}
 }
@@ -1374,35 +1366,7 @@ $("#plusClose").addEventListener("click",plusClose);
 $("#plusSheet").addEventListener("click",e=>{if(e.target.id==="plusSheet"||e.target.closest("a"))plusClose()});
 $("#plInstall").addEventListener("click",()=>{plusClose();$("#btnInstall").click()});
 addEventListener("keydown",e=>{if(e.key==="Escape")plusClose()});
-var HOME_TAB={entr:"#entrainements",course:"#courses",ben:"#benevolat",sortie:"#sorties",sond:"#sondages"};
-function hItem(date,title,sub,href,go){return`<a class="hItem" href="${href}">${dateBox(date)}<div><b>${esc(title)}</b>${sub?`<span class="names">${sub}</span>`:""}</div><span class="go">${go||"›"}</span></a>`}
-function renderHome(){const box=$("#homeBody");if(!box)return;
-  const d=new Date();$("#homeDate").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-  $("#homeHi").textContent=me.prenom?`Bonjour ${me.prenom} 👋`:"Bonjour 👋";
-  if(!meLoaded){box.innerHTML='<p class="hEmpty">Chargement…</p>';return}
-  const ps=people(),t=today(),lim=new Date();lim.setDate(lim.getDate()+21);const L=lim.getFullYear()+"-"+String(lim.getMonth()+1).padStart(2,"0")+"-"+String(lim.getDate()).padStart(2,"0");
-  const hr=x=>[x.heure,x.lieu].filter(Boolean).map(esc).join(" · ");
-  const todo=[],next=[];
-  for(const x of upcoming(events)){const who=ps.filter(p=>inGrp(x,p.o));if(!who.length)continue;const c=cat(x)==="course"?"course":"entr";
-    const ans=who.map(p=>(p.o.presences||{})[x.id]);
-    if(ans.some(a=>a==="oui"))next.push({x,c,sub:(c==="course"?"Course":"Entraînement")+(hr(x)?" · "+hr(x):"")+(ps.length>1?" · "+esc(who.filter(p=>(p.o.presences||{})[x.id]==="oui").map(p=>p.n).join(", ")):"")});
-    else if(ans.some(a=>!a)&&x.date<=L&&!capa(x).closed)todo.push({x,c,sub:(c==="course"?"Course":"Entraînement")+(hr(x)?" · "+hr(x):"")})}
-  for(const x of upcoming(bens)){const v=ps.map(p=>(p.o.benevolat||{})[x.id]);
-    if(v.some(Boolean))next.push({x,c:"ben",sub:"Bénévolat"+(x.lieu?" · "+esc(x.lieu):"")});
-    else if(ps.every(p=>!(x.id in (p.o.benevolat||{}))))todo.push({x,c:"ben",sub:"Bénévolat · le club a besoin de vous"})}
-  const sp=((sPart||{})[uid]||{}).s||{};
-  for(const x of (sorties||[]))if((x.date||"")>=t&&(sp[x.id]||x.owner===uid))next.push({x,c:"sortie",sub:"Sortie"+(hr(x)?" · "+hr(x):"")});
-  next.sort((a,b)=>(a.x.date+(a.x.heure||"")).localeCompare(b.x.date+(b.x.heure||"")));
-  const sd=(typeof sondages!=="undefined"?sondages:[]).filter(x=>sondOpen(x)&&!sVotes[x.id+"_"+uid]);
-  let h="";
-  if(!(me.prenom&&me.nom))h+=`<a class="hItem" href="#inscription"><div class="date">📝</div><div><b>Remplissez votre fiche</b><span class="names">Première étape pour participer à la vie du club.</span></div><span class="go">›</span></a>`;
-  else if(!payeOk(me))h+=`<a class="hItem" href="#inscription"><div class="date">💳</div><div><b>Cotisation ${esc(sLbl(curS()))}</b><span class="names">${PRIX} € par personne, à régler sur HelloAsso.</span></div><span class="go">›</span></a>`;
-  const nTodo=todo.length+sd.length;
-  h+=`<div class="hBlock"><h3>À répondre ${nTodo?`<span class="tag warn">${nTodo}</span>`:""}</h3>${nTodo?todo.slice(0,8).map(o=>hItem(o.x.date,o.x.titre,o.sub,HOME_TAB[o.c],"Répondre ›")).join("")+sd.map(x=>`<a class="hItem" href="#sondages"><div class="date">📊</div><div><b>${esc(x.question)}</b><span class="names">Sondage${x.fin?" · jusqu'au "+esc(fmt(x.fin)):""}</span></div><span class="go">Voter ›</span></a>`).join("")+(todo.length>8?`<p class="names">… et ${todo.length-8} autre(s).</p>`:""):'<p class="hEmpty">Rien à répondre pour les 3 prochaines semaines. 👍</p>'}</div>`;
-  h+=`<div class="hBlock"><h3>Mes prochains rendez-vous</h3>${next.length?next.slice(0,6).map(o=>hItem(o.x.date,o.x.titre,o.sub,HOME_TAB[o.c])).join(""):'<p class="hEmpty">Aucun rendez-vous prévu. Répondez aux entraînements pour les voir ici.</p>'}</div>`;
-  try{const r=ptsOf(me,uid,uid);h+=`<div class="hBlock"><h3>Mon challenge</h3><a class="hItem" href="#challenge"><div class="date">🏆</div><div><b>${r.pts} point${r.pts>1?"s":""} cette saison</b><span class="names">${esc(ptsDet(r))}</span></div><span class="go">›</span></a></div>`}catch(e){}
-  box.innerHTML=h;
-  const bd=$("#bnHome");bd.hidden=!nTodo;bd.textContent=nTodo;
+function renderHome(){if(!meLoaded)return;const sd=(typeof sondages!=="undefined"?sondages:[]).filter(x=>sondOpen(x)&&!sVotes[x.id+"_"+uid]);
   const sn=$("#plSondNb"),pn=$("#bnPlusNb");sn.hidden=pn.hidden=!sd.length;sn.textContent=pn.textContent=sd.length}
 $("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id);return}
   const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
