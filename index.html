@@ -264,7 +264,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <p class="lead">Chaque participation depuis le 1er septembre rapporte des points. Le bénévolat compte le plus : c'est grâce à lui que le club paie vos licences.</p>
       <h3>Mes points</h3><div id="chalMe"></div>
       <h3 style="margin-top:16px">Barème</h3><ul id="chalBar" style="margin:4px 0 0;padding-left:20px"></ul>
-      <p class="names">Les entraînements et les courses comptent quand vous avez répondu « présent » et que la date est passée.</p>
+      <p class="names">Les entraînements et les courses comptent quand vous étiez présent (pointé par le bureau, ou à défaut votre réponse « Je viens »). Le barème est fixé par le bureau.</p>
       <h3 style="margin-top:16px">Classement du club</h3><div id="chalTop"></div>
     </section>
 
@@ -428,6 +428,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label class="full">Mission<input name="titre" required placeholder="Ex. Ravitaillement de la course du club"></label>
         <label>Date<input name="date" type="date" required></label>
         <label>Bénévoles nécessaires<input name="besoin" type="number" min="1" value="5"></label>
+        <label>Durée (pour les points du Challenge)<select name="duree"><option value="jour">Journée</option><option value="demi">Demi-journée</option><option value="orga">Organisation d'une course</option></select></label>
         <label class="check" style="align-self:end"><input type="checkbox" name="maxi"> Tous : le plus de bénévoles possible</label>
         <label class="full">Lieu / horaires<input name="lieu"></label>
         <label class="full">Point GPS ou lien Google Maps<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
@@ -473,6 +474,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h2>Challenge de la saison</h2>
       <p class="lead">Le classement calculé depuis le 1er septembre. Publiez-le pour que les coureurs le voient dans leur onglet Challenge (prénom et initiale du nom, 30 premiers).</p>
       <p class="names" id="chalBareme"></p>
+      <div class="fam" style="margin:12px 0"><h3 style="margin-top:0">✅ Pointer les présents</h3><p class="names" style="margin:4px 0 8px">Après une séance ou une course, cochez ceux qui étaient vraiment là. Une fois la séance pointée, seuls les cochés marquent des points ; sinon, ce sont les réponses « Je viens » qui comptent.</p>
+        <label>Séance ou course (60 derniers jours)<select id="ptSel"></select></label><div id="ptList" class="secBox" style="margin-top:8px"></div>
+        <div class="row"><button type="button" class="main" id="ptSave">Enregistrer le pointage</button><button type="button" id="ptAll">Tout cocher</button><button type="button" id="ptClear">Effacer le pointage</button><span class="msg" id="mPt"></span></div></div>
+      <details class="fam" style="margin:12px 0" id="barBox"><summary><b>⚙️ Régler le barème des points</b></summary><p class="names">Mettez 0 pour désactiver une ligne. Le classement se recalcule aussitôt.</p><div id="barForm" class="grid"></div>
+        <div class="row"><button type="button" class="main" id="barSave">Enregistrer le barème</button><button type="button" id="barReset">Valeurs par défaut</button><span class="msg" id="mBar"></span></div></details>
       <div class="row"><button type="button" class="main" id="chalPub">Publier le classement aux coureurs</button><button type="button" id="chalHide">Retirer le classement publié</button><span class="msg" id="mChal"></span></div>
       <p class="names" id="chalPubInfo"></p>
       <div class="scroll"><table><thead><tr><th>Rang</th><th>Adhérent</th><th>Détail</th><th style="text-align:right">Points</th></tr></thead><tbody id="tbChal"></tbody></table></div>
@@ -1045,26 +1051,44 @@ $("#secAll").addEventListener("click",async()=>{const l=parts.filter(secPending)
 function renderSecB(){$("#secLock").checked=!!cfg.secBureau;const n=cfg.secBureau?parts.filter(secPending).length:0;$("#secPendRow").hidden=!cfg.secBureau;$("#secPend").textContent=n?n+" demande"+(n>1?"s":"")+" de section en attente (bouton « Valider » sur la ligne de l'adhérent).":"Aucune demande de section en attente.";$("#secAll").hidden=!n}
 
 /* ---------- Challenge de la saison ---------- */
-var BAREME=[["entr","Entraînement",1],["sortie","Sortie",1],["course","Course (du club ou hors club)",3],["ben","Journée de bénévolat",5]];
-function ptsOf(o,sp,a,b){a=a||seasonStart();b=b||today();const r={entr:0,sortie:0,course:0,ben:0};
-  for(const[id,v]of Object.entries(o.presences||{})){if(v!=="oui")continue;const[tid,d]=id.split("@"),x=rawEv[tid];if(!x)continue;const dt=d||x.date;if(!dt||dt<a||dt>b)continue;r[cat(x)==="course"?"course":"entr"]++}
-  for(const c of Object.values(o.perso||{}))if(c&&c.date>=a&&c.date<=b)r.course++;
-  for(const x of bens)if((o.benevolat||{})[x.id]&&x.date>=a&&x.date<=b)r.ben++;
-  if(sp)for(const id of Object.keys(sp.s||{})){const x=sorties.find(s=>s.id===id);if(x&&x.date>=a&&x.date<=b)r.sortie++}
-  r.pts=BAREME.reduce((t,[k,,p])=>t+r[k]*p,0);return r}
-var ptsDet=r=>BAREME.filter(([k])=>r[k]).map(([k,l])=>r[k]+" "+{entr:"entr.",sortie:"sortie"+(r[k]>1?"s":""),course:"course"+(r[k]>1?"s":""),ben:"bénévolat"}[k]).join(" · ")||"—";
+var BAR_DEF=[["entr","Entraînement",1],["sortie","Participation à une sortie",1],["course","Course (du club ou hors club)",3],["benDemi","Bénévolat : demi-journée",3],["benJour","Bénévolat : journée",5],["benOrga","Bénévolat : organisation d'une course",10],["reg4","Régularité : 4 entraînements dans le mois",2],["reg10","Régularité : 10 entraînements dans le mois (remplace le bonus de 4)",5],["podium","Podium (1er, 2e ou 3e)",3],["record","Record personnel (même course, même distance)",2],["premiere","Toute première course",2],["sortieProp","Proposer une sortie",2],["covoit","Conduire en covoiturage (par trajet avec passagers)",1],["sondage","Répondre à un sondage",1]];
+var barV=k=>{const v=(cfg.bareme||{})[k];return typeof v==="number"&&v>=0?v:BAR_DEF.find(x=>x[0]===k)[2]};
+var pointage={};
+var benKey=x=>x.duree==="demi"?"benDemi":x.duree==="orga"?"benOrga":"benJour";
+var normT=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function attended(o,key){const out=[],seen=new Set(),t=today();
+  for(const[id,v]of Object.entries(o.presences||{})){const pt=pointage[id];if(pt?!(pt.p||{})[key]:v!=="oui")continue;const[tid,d]=id.split("@"),x=rawEv[tid];if(!x)continue;const dt=d||x.date;if(!dt||dt>t)continue;seen.add(id);out.push({id,x,dt,c:cat(x)==="course"?"course":"entr"})}
+  for(const[id,pt]of Object.entries(pointage)){if(seen.has(id)||!(pt.p||{})[key])continue;const[tid,d]=id.split("@"),x=rawEv[tid];if(!x)continue;out.push({id,x,dt:d||x.date,c:cat(x)==="course"?"course":"entr"})}
+  return out}
+function ptsOf(o,key,hid,a,b){a=a||seasonStart();b=b||today();const inR=d=>!!d&&d>=a&&d<=b;
+  const r={entr:0,sortie:0,course:0,benDemi:0,benJour:0,benOrga:0,reg4:0,reg10:0,podium:0,record:0,premiere:0,sortieProp:0,covoit:0,sondage:0};
+  const att=attended(o,key),months={},res=[];
+  for(const e of att){if(e.c==="course"){const rr=(o.resultats||{})[e.id]||{};res.push({dt:e.dt,t:normT(e.x.titre),f:normT((o.formats||{})[e.id]),temps:rr.temps,place:rr.place})}else if(inR(e.dt)){r.entr++;const m=e.dt.slice(0,7);months[m]=(months[m]||0)+1}}
+  for(const c of Object.values(o.perso||{}))if(c&&c.date&&c.date<=today())res.push({dt:c.date,t:normT(c.titre),f:normT(c.distance),temps:c.temps,place:c.place});
+  res.sort((p,q)=>p.dt.localeCompare(q.dt));
+  for(const n of Object.values(months)){if(n>=10)r.reg10++;else if(n>=4)r.reg4++}
+  res.forEach((x,i)=>{if(!inR(x.dt))return;r.course++;const pl=+x.place;if(pl>=1&&pl<=3)r.podium++;if(i===0)r.premiere++;
+    const sc=toSec(x.temps);if(isFinite(sc)){const prev=res.slice(0,i).filter(y=>y.t===x.t&&y.f===x.f&&isFinite(toSec(y.temps)));if(prev.length&&prev.every(y=>sc<toSec(y.temps)))r.record++}});
+  for(const x of bens)if((o.benevolat||{})[x.id]&&inR(x.date))r[benKey(x)]++;
+  if(hid){const sp=sPart[hid];if(sp)for(const id of Object.keys(sp.s||{})){const x=sorties.find(z=>z.id===id);if(x&&inR(x.date)&&x.owner!==hid)r.sortie++}
+    for(const x of sorties)if(x.owner===hid&&inR(x.date))r.sortieProp++;
+    for(const t of allTrips())if(t.duid===hid&&t.pax.length&&inR(t.date))r.covoit++;
+    for(const v of Object.values(sVotes||{}))if(v.uid===hid&&inR(String(v.le||"").slice(0,10)))r.sondage++}
+  r.ben=r.benDemi+r.benJour+r.benOrga;r.pts=BAR_DEF.reduce((t,[k])=>t+r[k]*barV(k),0);return r}
+var DET={entr:"entr.",sortie:"sortie(s)",course:"course(s)",ben:"bénévolat",reg:"bonus régularité",podium:"podium(s)",record:"record(s)",premiere:"1re course",sortieProp:"sortie(s) proposée(s)",covoit:"covoit.",sondage:"sondage(s)"};
+var ptsDet=r=>[["entr",r.entr],["sortie",r.sortie],["course",r.course],["ben",r.ben],["reg",r.reg4+r.reg10],["podium",r.podium],["record",r.record],["premiere",r.premiere],["sortieProp",r.sortieProp],["covoit",r.covoit],["sondage",r.sondage]].filter(x=>x[1]).map(([k,n])=>n+" "+DET[k]).join(" · ")||"—";
 var initName=p=>{const pr=(p.prenom||"").trim(),no=(p.nom||"").trim();return(pr+(no?" "+no[0].toUpperCase()+".":"")).trim()||"?"};
-var baremeTxt=()=>BAREME.map(([,l,p])=>`${l} : ${p} pt${p>1?"s":""}`).join(" · ");
-function chalRows(a,b){flatten();return parts.map(p=>({a:p,...ptsOf(p,p.titulaire?sPart[p.id]:null,a,b)})).filter(r=>r.pts>0).sort((x,y)=>y.pts-x.pts||y.ben-x.ben||fullName(x.a).localeCompare(fullName(y.a)))}
+var baremeTxt=()=>BAR_DEF.map(([k,l])=>`${l} : ${barV(k)}`).join(" · ");
+function chalRows(a,b){flatten();return parts.map(p=>({a:p,...ptsOf(p,p.key,p.titulaire?p.id:null,a,b)})).filter(r=>r.pts>0).sort((x,y)=>y.pts-x.pts||y.ben-x.ben||fullName(x.a).localeCompare(fullName(y.a)))}
 var rankOf=(l,i)=>{let j=i;while(j>0&&l[j-1].pts===l[i].pts)j--;return j+1};
 var medal=n=>n===1?"🥇":n===2?"🥈":n===3?"🥉":n;
 function renderChal(){const el=$("#chalMe");if(!el)return;
-  $("#chalBar").innerHTML=BAREME.map(([,l,p])=>`<li>${esc(l)} : <b>${p} point${p>1?"s":""}</b></li>`).join("");
-  const ps=people().map(p=>({p,r:ptsOf(p.o,p.k==="me"?sPart[uid]:null)}));
+  $("#chalBar").innerHTML=BAR_DEF.filter(([k])=>barV(k)>0).map(([k,l])=>`<li>${esc(l)} : <b>${barV(k)} point${barV(k)>1?"s":""}</b></li>`).join("");
+  const ps=people().map(p=>({p,r:ptsOf(p.o,p.k==="me"?uid:uid+":"+p.k,p.k==="me"?uid:null)}));
   el.innerHTML=`<div class="kpis">${ps.map(({p,r})=>`<div class="kpi"><b>${r.pts} pt${r.pts>1?"s":""}</b><span>${esc(p.n)} · ${esc(ptsDet(r))}</span></div>`).join("")}</div>`;
   const c=cfg.challenge;$("#chalTop").innerHTML=c&&c.saison===curS()&&(c.top||[]).length?`<p class="names">Classement publié par le bureau le ${esc(fmt(c.le))}.</p><div class="scroll"><table><thead><tr><th>Rang</th><th>Coureur</th><th style="text-align:right">Points</th></tr></thead><tbody>${c.top.map((t,i)=>`<tr><td>${medal(rankOf(c.top,i))}</td><td>${esc(t.n)}</td><td class="n">${t.pts}</td></tr>`).join("")}</tbody></table></div>`:'<p class="msg">Le bureau n\'a pas encore publié de classement cette saison.</p>'}
 function renderChalB(){const el=$("#tbChal");if(!el)return;const l=chalRows();
-  $("#chalBareme").textContent="Barème : "+baremeTxt()+". Les entraînements et les courses comptent quand le coureur a répondu « présent » et que la date est passée. Les sorties comptent pour le titulaire du compte.";
+  $("#chalBareme").textContent="Les entraînements et les courses passés comptent pour les présents pointés, ou à défaut pour ceux qui ont répondu « Je viens ». Sorties, covoiturage et sondages comptent pour le titulaire du compte.";renderBarForm();renderPt();
   el.innerHTML=l.length?l.map((r,i)=>`<tr><td>${medal(rankOf(l,i))}</td><td>${esc(fullName(r.a))}</td><td class="names">${esc(ptsDet(r))}</td><td class="n"><b>${r.pts}</b></td></tr>`).join(""):'<tr><td colspan="4" class="msg">Aucun point pour le moment.</td></tr>';
   const c=cfg.challenge;$("#chalPubInfo").textContent=c&&c.saison===curS()?`Classement publié le ${fmt(c.le)} (${(c.top||[]).length} coureurs). Republiez pour le mettre à jour.`:"Aucun classement publié pour le moment.";$("#chalHide").hidden=!c}
 $("#chalPub").addEventListener("click",()=>{const l=chalRows().slice(0,30);
@@ -1210,6 +1234,27 @@ function renderAnniv(){const el=$("#annivList");if(!el||!isBureau)return;const t
     return`<div class="row" style="margin:6px 0;align-items:center;gap:8px"><span${iso(d)===today()?' class="tag ok"':""}><b>${esc(fullName(p))}</b> · ${esc(jour)} · ${age} an${age>1?"s":""}${!p.titulaire?` <span class="names">(famille de ${esc(p.foyer)})</span>`:""}</span>
     <a class="paylink" target="_blank" rel="noopener" href="https://wa.me/${/^\d{9,15}$/.test(tel)?tel:""}?text=${encodeURIComponent(msg)}">WhatsApp</a><button type="button" class="mini" data-anncp="${i}">Copier le message</button></div>`}).join(""):'<p class="names" style="margin:4px 0 0">Pas d\'anniversaire cette semaine (seules les fiches avec une date de naissance et « Fêter mon anniversaire » activé comptent).</p>'}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-anncp]");if(!b)return;const t=annivMsg[b.dataset.anncp]||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$("#mAnniv").textContent="Message copié ✓",()=>$("#mAnniv").textContent=t);else $("#mAnniv").textContent=t});
+
+/* ---------- Barème réglable et pointage ---------- */
+function renderBarForm(){const f=$("#barForm");if(!f||f.contains(document.activeElement))return;f.innerHTML=BAR_DEF.map(([k,l])=>`<label>${esc(l)}<input type="number" min="0" max="100" step="1" data-bar="${k}" value="${barV(k)}"></label>`).join("")}
+$("#barSave").addEventListener("click",()=>{const b={};for(const i of $("#barForm").querySelectorAll("input[data-bar]")){const v=Math.max(0,Math.min(100,Math.round(+i.value||0)));b[i.dataset.bar]=v}
+  db.collection("config").doc("club").set({...cfg,prixKm,bareme:b}).then(()=>$("#mBar").textContent="Barème enregistré ✓").catch(()=>$("#mBar").textContent="Échec, réessayez.")});
+$("#barReset").addEventListener("click",()=>{const c={...cfg};delete c.bareme;db.collection("config").doc("club").set({...c,prixKm}).then(()=>{$("#mBar").textContent="Valeurs par défaut rétablies ✓";document.activeElement&&document.activeElement.blur();renderBarForm()}).catch(()=>$("#mBar").textContent="Échec, réessayez.")});
+var ptCur="";
+function ptSessions(){const t=today(),lim=new Date(pd(t));lim.setDate(lim.getDate()-60);const a=iso(lim),L=[];
+  for(const x of Object.values(rawEv)){if(!x.date)continue;if(x.hebdo){const d=pd(x.date);while(iso(d)<=t){const ds=iso(d);if(ds>=a)L.push({id:x.id+"@"+ds,x,dt:ds});d.setDate(d.getDate()+7)}}else if(x.date>=a&&x.date<=t)L.push({id:x.id,x,dt:x.date})}
+  return L.sort((p,q)=>q.dt.localeCompare(p.dt))}
+function renderPt(){const sel=$("#ptSel");if(!sel||!isBureau)return;const L=ptSessions();if(!L.some(s=>s.id===ptCur))ptCur=L[0]?L[0].id:"";
+  sel.innerHTML=L.length?L.map(s=>`<option value="${esc(s.id)}" ${s.id===ptCur?"selected":""}>${esc(fmt(s.dt))} · ${esc(s.x.titre)}${cat(s.x)==="course"?" (course)":""}${pointage[s.id]?" ✓ pointé":""}</option>`).join(""):'<option value="">Aucune séance passée</option>';
+  const S=L.find(s=>s.id===ptCur);if(!S){$("#ptList").innerHTML="";return}const pt=pointage[S.id];$("#ptClear").hidden=!pt;if($("#ptList").contains(document.activeElement)&&$("#ptList").dataset.id===S.id)return;$("#ptList").dataset.id=S.id;flatten();
+  const tg=parts.filter(p=>cat(S.x)==="course"||inGrp(S.x,p)).sort((p,q)=>fullName(p).localeCompare(fullName(q)));
+  $("#ptList").innerHTML=tg.length?tg.map(p=>{const oui=(p.presences||{})[S.id]==="oui",on=pt?!!(pt.p||{})[p.key]:oui;return`<label><input type="checkbox" data-pt="${esc(p.key)}" ${on?"checked":""}> ${esc(fullName(p))}${oui?' <span class="names">(avait dit « Je viens »)</span>':""}</label>`}).join(""):'<p class="names">Personne dans cette section.</p>';
+  $("#ptClear").hidden=!pt}
+$("#ptSel").addEventListener("change",e=>{ptCur=e.target.value;$("#mPt").textContent="";renderPt()});
+$("#ptAll").addEventListener("click",()=>{for(const c of $("#ptList").querySelectorAll("input[data-pt]"))c.checked=true});
+$("#ptSave").addEventListener("click",()=>{if(!ptCur)return;const S=ptSessions().find(s=>s.id===ptCur),p={};for(const c of $("#ptList").querySelectorAll("input[data-pt]:checked"))p[c.dataset.pt]=true;
+  db.collection("pointage").doc(ptCur).set({p,le:new Date().toISOString(),titre:S?S.x.titre:"",date:S?S.dt:""}).then(()=>$("#mPt").textContent=Object.keys(p).length+" présent(s) enregistré(s) ✓").catch(()=>$("#mPt").textContent="Échec, réessayez.")});
+$("#ptClear").addEventListener("click",()=>{if(!ptCur)return;db.collection("pointage").doc(ptCur).delete().then(()=>$("#mPt").textContent="Pointage effacé : les réponses « Je viens » comptent à nouveau.").catch(()=>$("#mPt").textContent="Échec, réessayez.")});
 
 $("#lBen").addEventListener("change",e=>{const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC()});
@@ -1395,7 +1440,7 @@ function renderB(){
   {const ss=seasonStart(),t=today(),bs=bens.filter(b=>b.date>=ss);
    $("#tbBen").innerHTML=parts.map(a=>{const bv=a.benevolat||{},ds=bs.filter(b=>bv[b.id]);return{a,p:ds.filter(b=>b.date<t).length,f:ds.filter(b=>b.date>=t).length}}).sort((x,y)=>y.p-x.p||y.f-x.f).map(r=>`<tr><td>${esc(fullName(r.a))}</td><td class="n">${r.p}</td><td class="n">${r.f}</td></tr>`).join("")||'<tr><td colspan="3" class="msg">Aucun adhérent.</td></tr>'}
   $("#bBen").innerHTML=sorted(bens).map(x=>{const who=parts.filter(a=>(a.benevolat||{})[x.id]).map(fullName);const need=Number(x.besoin)||1;
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${esc(x.lieu||"")}</p>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}${x.duree==="demi"?' <span class="tag">Demi-journée</span>':x.duree==="orga"?' <span class="tag">Organisation</span>':""}</h3><p>${esc(x.lieu||"")}</p>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}
     ${x.maxi?`<span class="tag tt">Le plus possible</span> <b>${who.length}</b> bénévole${who.length>1?"s":""} inscrit${who.length>1?"s":""}`:`<div class="bar"><i style="width:${Math.min(100,Math.round(who.length/need*100))}%"></i></div><b>${who.length} / ${need}</b> bénévoles`}
     <p class="names">${who.length?esc(who.join(", ")):"Personne pour l'instant."}</p><div class="row" style="margin-top:6px">${x.date>=today()?`<button type="button" data-inv="b:${esc(x.id)}">Inviter par e-mail</button>`:""}${x.date>=today()&&(x.maxi||who.length<need)?`<button type="button" class="main" data-rel="b:${esc(x.id)}">Relancer pour trouver des bénévoles</button>`:""}<button type="button" data-edit="benevolat/${esc(x.id)}">Modifier</button><button type="button" data-del="benevolat/${esc(x.id)}">Supprimer</button></div></div></div>`}).join("")||'<p class="msg">Aucune journée. Ajoutez-en une ci-dessus.</p>';
 }
@@ -1448,7 +1493,7 @@ function addForm(f,col,extra){f.querySelector("[data-cancel]").addEventListener(
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-edit]");if(!b)return;const[col,id]=b.dataset.edit.split("/");
   const d=col==="evenements"?rawEv[id]:bens.find(x=>x.id===id);if(!d)return;
   const f=col==="benevolat"?$("#fNewBen"):(cat(d)==="course"?$("#fNewCourse"):$("#fNewEntr"));
-  for(const el of f.elements){if(!el.name)continue;if(el.type==="checkbox")el.checked=!!d[el.name];else el.value=d[el.name]??"";if(el.type==="date")el.min=""}
+  for(const el of f.elements){if(!el.name)continue;if(el.type==="checkbox")el.checked=!!d[el.name];else el.value=d[el.name]??"";if(el.tagName==="SELECT"&&el.selectedIndex<0)el.selectedIndex=0;if(el.type==="date")el.min=""}
   f.dataset.edit=id;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";f.querySelector("[data-cancel]").hidden=false;f.querySelector(".msg").textContent="Modification en cours";
   f.scrollIntoView({behavior:"smooth",block:"start"})});
 addForm($("#fNewEntr"),"evenements",{cat:"entr",type:"Entraînement"});addForm($("#fNewCourse"),"evenements",{cat:"course",type:"Course"});addForm($("#fNewBen"),"benevolat",{});
@@ -1494,6 +1539,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB();renderCal();renderChal()},console.error);
+  db.collection("pointage").onSnapshot(s=>{pointage={};for(const x of s.docs)pointage[x.id]=x.data();renderChal();if(isBureau)renderChalB()},console.error);
   db.collection("sondages").onSnapshot(s=>{sondages=s.docs.map(x=>({...x.data(),id:x.id}));renderSond()},e=>{console.error(e);const m='<p class="notice" style="padding:12px 14px">Les sondages ne sont pas encore activés : le bureau doit publier les nouvelles règles Firebase.</p>';$("#lSond").innerHTML=m;$("#bSond").innerHTML=m});
   db.collection("sondVotes").onSnapshot(s=>{sVotes={};for(const x of s.docs)sVotes[x.id]=x.data();renderSond()},console.error);
   db.collection("biblio").onSnapshot(s=>{biblio=s.docs.map(x=>({...x.data(),id:x.id}));renderBib()},console.error);
