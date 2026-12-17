@@ -173,6 +173,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .agRow .t{flex:1;min-width:0}.agRow .t b{display:block;line-height:1.2}.agRow .t span{font-size:14px;color:var(--mute)}
 .agRow .tag{flex:none}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;background:var(--lime);color:#12353b;font-weight:600;text-decoration:none}
+.sigPad{display:block;width:100%;height:170px;background:#fffdf7;border:2px dashed var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
+.sigImg{display:block;max-width:260px;width:100%;background:#fffdf7;border:1px solid var(--line);border-radius:8px;margin:6px 0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -421,6 +423,21 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
       <div class="row"><button type="button" id="famAdd">+ Ajouter un membre</button><button type="button" class="main" id="famSave">Enregistrer la famille</button><span class="msg" id="mFam"></span></div>
     </section>
 
+    <section class="card" id="regCard">
+      <h2>Règlement intérieur · saison <span class="regSaison"></span></h2>
+      <p class="lead">Adhérer au club, c'est accepter son règlement intérieur (article 2). Lisez-le, puis signez ici avec le doigt : une seule signature vaut pour vous et pour les membres de votre famille.</p>
+      <p class="row" style="margin:0 0 12px"><a class="btn" id="regLink" href="#" target="_blank" rel="noopener">📄 Lire le règlement intérieur (PDF)</a></p>
+      <div id="regDone" hidden></div>
+      <div id="regForm">
+        <label class="check"><input type="checkbox" id="regOk"> <span>J'ai lu le règlement intérieur <span class="regSaison"></span> d'Action 12 et je l'accepte<span id="regFamTxt"></span>.</span></label>
+        <label>Nom et prénom du signataire<input id="regNom" autocomplete="name"></label>
+        <p class="names" style="margin:10px 0 4px">Signez dans le cadre ci-dessous :</p>
+        <canvas id="regPad" class="sigPad" aria-label="Zone de signature"></canvas>
+        <div class="row"><button type="button" id="regClear">Effacer</button><button type="button" class="main" id="regSign" disabled>Signer le règlement</button><span class="msg" id="mReg"></span></div>
+        <p class="names" style="margin:8px 0 0">Signature électronique simple : la date, l'heure, votre nom et votre compte sont enregistrés avec la signature, visibles seulement par vous et le bureau.</p>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Ma cotisation · saison <span id="cotSaison"></span></h2>
       <p class="lead">Une cotisation unique de <b>15 € par personne</b>. <span id="cotTotal"></span> Le paiement se fait uniquement en ligne sur HelloAsso, puis le bureau confirme la réception.</p>
@@ -635,6 +652,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
         <div class="row" style="margin-top:0"><input id="q" placeholder="Rechercher un nom…" style="width:220px;margin:0"><select id="qGrp" data-grpsel data-all="Toutes les sections" style="width:auto;margin:0"></select><button id="btnCsv">Télécharger le CSV</button><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mCsv"></span></div>
       </div>
       <div class="fam" style="margin-bottom:14px"><h3>Adresse e-mail du club</h3><p class="names" style="margin:4px 0 0">Les coureurs y envoient leurs photos depuis les onglets Courses et Sorties.</p><form id="fClubMail" class="row"><input name="email" type="email" placeholder="contact@action12.fr" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mClubMail"></span></form></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Règlement intérieur</h3><p class="names" style="margin:4px 0 0">Lien du PDF que les adhérents lisent avant de signer. <span id="regStat"></span></p><form id="fRegUrl" class="row"><input name="url" type="url" placeholder="https://www.action12.fr/…pdf" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mRegUrl"></span></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Membres du bureau</h3><p class="names" style="margin:4px 0 8px">Ils voient l'espace bureau. Le plus simple : cliquez sur « Mettre au bureau » sur la ligne d'un adhérent dans le tableau ci-dessous. La personne doit avoir confirmé son adresse e-mail. L'administrateur principal garde toujours l'accès.</p>
         <div id="bureauList"></div>
         <form id="fBureauAdd" class="row"><input name="email" type="email" placeholder="Ajouter par e-mail : prenom.nom@exemple.fr" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Ajouter au bureau</button><span class="msg" id="mBureau"></span></form></div>
@@ -859,7 +877,7 @@ function evList(c){const all=people(),ev=upcoming(events.filter(x=>cat(x)===c&&a
       return`${multi?`<div class="who">${esc(p.n)}</div>`:""}<div class="seg" data-ev="${esc(x.id)}" data-k="${esc(p.k)}">${!multi&&fmts(x).length?'<span class="msg" style="width:100%">Choisissez votre format :</span>':""}${opts(x).map(([k,l,f])=>`<button type="button" class="${k}" data-v="${k}"${f?` data-f="${esc(f)}"`:""} aria-pressed="${cur.v===k&&(!f||cur.f===f)}" ${k==="oui"&&C.closed&&sv.v!=="oui"?"disabled":""}>${esc(l)}</button>`).join("")}</div>`}).join("");
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${x.note?`<p class="notice" style="padding:10px 12px;margin:6px 0;white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}${icsBtn("e",x.id)}${multi&&fmts(x).length?'<p class="msg">Choisissez un format pour chaque participant :</p>':""}${rows}${okRow(x.id,dirty,has)}${errs[x.id]?`<p class="tag no">${esc(errs[x.id])}</p>`:""}</div></div>`}).join(""):`<p class="msg">Aucun${c==="course"?"e course":" entraînement"} prévu${c==="course"?"e":""} pour le moment.</p>`}
 function renderC(){
-  renderCov();renderSort();renderPhSend();renderPhotos();try{renderHome()}catch(e){console.error(e)}
+  renderCov();renderSort();renderPhSend();renderPhotos();try{renderHome();renderReg()}catch(e){console.error(e)}
   {const mine=[...new Set(people().flatMap(p=>secs(p.o)))],ss=mine.filter(g=>upcoming(events).some(x=>cat(x)==="entr"&&x.groupe===g));if(entrF&&!ss.includes(entrF))entrF="";
    $("#entrFilt").hidden=ss.length<2;$("#entrFilt").innerHTML=ss.length<2?"":[["","Toutes mes sections"],...ss.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-ef="${esc(v)}" aria-pressed="${entrF===v}">${esc(l)}</button>`).join("");
    $("#secHint").hidden=!!mine.length||!meLoaded;secStateUpd()}renderChal();renderCal();try{renderAgenda()}catch(e){console.error(e)}$("#lEntr").innerHTML=evList("entr");$("#lCourse").innerHTML=evList("course");$("#lRes").innerHTML=resList();renderPerso();
@@ -1407,6 +1425,39 @@ function renderAgenda(){const el=$("#agList");if(!el||!meLoaded)return;const t=t
   $("#agInst").parentElement.hidden=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)&&/src=agenda/.test(location.search)}
 $("#gpsHere").addEventListener("click",()=>{const m=$("#mGps");if(!navigator.geolocation){m.textContent="Position indisponible sur cet appareil.";return}m.textContent="Recherche de la position…";
   navigator.geolocation.getCurrentPosition(p=>{$("#fSortie").elements.gps.value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);m.textContent="Position ajoutée ✓"},()=>{m.textContent="Position refusée ou introuvable."},{enableHighAccuracy:true,timeout:15000})});
+/* ---------- Règlement intérieur : signature électronique ---------- */
+var REG_DEF="https://www.action12.fr/wa_res/files/Reglement_interieur_2026-2027.pdf?t=37823560_224f_4e89_bc46_9b0d8eb946e1";
+var regUrl=()=>/^https:\/\//.test(String(cfg.reglementUrl||""))?cfg.reglementUrl:REG_DEF;
+var regOf=h=>{const r=h&&h.reglement;return r&&r.saison===curS()&&r.sig?r:null};
+var regCovers=(h,mid)=>{const r=regOf(h);return!!r&&(!mid||(r.membres||[]).some(m=>m.mid===mid))};
+var padInk=false;
+(function(){const c=$("#regPad");if(!c)return;let ctx=null,down=false,last=null;
+  function fit(){const r=c.getBoundingClientRect();if(!r.width)return;const dpr=window.devicePixelRatio||1;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);ctx=c.getContext("2d");if(!ctx)return;ctx.scale(dpr,dpr);ctx.lineWidth=2.4;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#12353b";padInk=false;regBtn()}
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener("pointerdown",e=>{if(!ctx)fit();if(!ctx)return;down=true;last=pos(e);c.setPointerCapture&&c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last[0],last[1],1.2,0,7);ctx.fillStyle="#12353b";ctx.fill();e.preventDefault()});
+  c.addEventListener("pointermove",e=>{if(!down||!ctx)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;if(!padInk){padInk=true;regBtn()}e.preventDefault()});
+  const up=()=>{down=false};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);c.addEventListener("pointerleave",up);
+  $("#regClear").addEventListener("click",fit);addEventListener("resize",()=>{if(!padInk)fit()});
+  addEventListener("hashchange",()=>setTimeout(()=>{if(!padInk)fit()},50));window.regFit=fit})();
+function regBtn(){const b=$("#regSign");if(b)b.disabled=!($("#regOk").checked&&padInk&&$("#regNom").value.trim().length>2)}
+$("#regOk").addEventListener("change",regBtn);$("#regNom").addEventListener("input",regBtn);
+function regExport(){const c=$("#regPad"),w=Math.min(500,c.width),h=Math.round(c.height*w/c.width),o=document.createElement("canvas");o.width=w;o.height=h;const x=o.getContext("2d");x.drawImage(c,0,0,w,h);return o.toDataURL("image/png")}
+function renderReg(){if(!$("#regCard"))return;for(const e of document.querySelectorAll(".regSaison"))e.textContent=sLbl(curS());
+  $("#regLink").href=regUrl();const fam=famOf(me),r=regOf(me);
+  $("#regFamTxt").textContent=fam.length?`, pour moi et pour ${fam.map(m=>m.prenom||"membre").join(", ")} (pour un mineur, en tant que représentant légal)`:"";
+  if(!$("#regNom").value&&(me.prenom||me.nom))$("#regNom").value=((me.prenom||"")+" "+(me.nom||"")).trim();
+  const miss=r?fam.filter(m=>!regCovers(me,m.mid)):[];
+  $("#regDone").hidden=!r;$("#regForm").hidden=!!r&&!miss.length&&!window.regAgain;
+  if(r)$("#regDone").innerHTML=`<p class="notice" style="padding:12px 14px;margin:0 0 10px"><span class="tag ok">✓ Règlement signé</span> le ${esc(new Date(r.le).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"}))} par <b>${esc(r.nom)}</b>${(r.membres||[]).length?", aussi pour "+esc(r.membres.map(m=>m.nom).join(", ")):""}.</p><img class="sigImg" src="${esc(r.sig)}" alt="Signature">${miss.length?`<p class="tag warn">À signer de nouveau pour ${esc(miss.map(m=>m.prenom||"un membre").join(", "))}, ajouté(s) depuis.</p>`:`<button type="button" class="mini" id="regAgain">Signer de nouveau</button>`}`;
+  regBtn()}
+document.addEventListener("click",e=>{if(e.target.id==="regAgain"){window.regAgain=true;renderReg();window.regFit&&window.regFit()}});
+$("#regSign").addEventListener("click",()=>{if(!meLoaded||$("#regSign").disabled)return;const fam=famOf(me);
+  save({reglement:{saison:curS(),le:new Date().toISOString(),nom:$("#regNom").value.trim(),sig:regExport(),url:regUrl(),membres:fam.map(m=>({mid:m.mid,nom:((m.prenom||"")+" "+(m.nom||"")).trim()}))}},$("#mReg"));
+  window.regAgain=false;$("#regOk").checked=false;window.regFit&&window.regFit();renderReg();renderC()});
+$("#fRegUrl").addEventListener("submit",e=>{e.preventDefault();const v=e.target.elements.url.value.trim();if(v&&!/^https:\/\//.test(v)){$("#mRegUrl").textContent="Le lien doit commencer par https://";return}
+  db.collection("config").doc("club").set({...cfg,prixKm,reglementUrl:v}).then(()=>$("#mRegUrl").textContent="Lien enregistré ✓").catch(()=>$("#mRegUrl").textContent="Échec, réessayez.")});
+var regTag=a=>{const h=a.titulaire?a:adhs.find(x=>x.id===a.hid)||{},ok=a.titulaire?!!regOf(h):regCovers(h,a.mid),r=regOf(h);
+  return ok?`<details class="regDet"><summary><span class="tag ok">Règlement signé</span></summary><div class="names">le ${esc(fmt(String(r.le).slice(0,10)))} par ${esc(r.nom)}</div><img class="sigImg" src="${esc(r.sig)}" alt="Signature de ${esc(r.nom)}"></details>`:'<span class="tag warn">Règlement non signé</span>'};
 $("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id);return}
   const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id)});
@@ -1573,16 +1624,16 @@ function renderB(){
   renderCovB();
   flatten();renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();
   const q=$("#q").value.toLowerCase();
-  $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
+  $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(h=>regOf(h)).length;$("#regStat").textContent=`Signé par ${n} foyer${n>1?"s":""} sur ${adhs.length} cette saison.`;const f=$("#fRegUrl");if(f&&document.activeElement!==f.elements.url)f.elements.url.value=cfg.reglementUrl||REG_DEF}{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
   const onlyNew=$("#onlyNew").checked;$("#waCount").textContent=newcomers().length+" nouveau"+(newcomers().length>1?"x":"")+" foyer"+(newcomers().length>1?"s":"")+" à ajouter.";
   const list=parts.filter(a=>(fullName(a)+" "+a.foyer).toLowerCase().includes(q)&&(!$("#qGrp").value||secs(a).includes($("#qGrp").value))&&(!onlyNew||!valids[a.titulaire?a.id:a.hid]?.whatsapp)&&(!$("#onlyRgpd").checked||tooOld(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))&&(!$("#onlyOld").checked||!payeOk(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))).sort((a,b)=>(a.foyer.split(" ").pop()+a.foyer).localeCompare(b.foyer.split(" ").pop()+b.foyer)||(b.titulaire-a.titulaire));
   const nPaye=adhs.filter(payeOk).length,vAdh=adhs.filter(a=>recuOk(a.id));
   const total=vAdh.reduce((s,a)=>s+PRIX*(1+famOf(a).length),0);
   const nCert=parts.filter(a=>{const d=pd(a.certificat);if(!d)return false;d.setFullYear(d.getFullYear()+1);return d>=new Date()}).length;
-  $("#kpis").innerHTML=[[parts.length,`participants (${adhs.length} foyers)`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${vAdh.length} confirmés)`],[`${nCert}/${parts.length}`,"certificats valides"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+  $("#kpis").innerHTML=[[parts.length,`participants (${adhs.length} foyers)`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${vAdh.length} confirmés)`],[`${nCert}/${parts.length}`,"certificats valides"],[`${adhs.filter(h=>regOf(h)).length}/${adhs.length}`,"règlements signés (foyers)"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
   $("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
-    const cot=!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`);
+    const cot=regTag(a)+" "+(!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`));
     return`<tr><td><b>${esc(fullName(a))}</b>${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Né(e) le ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}</td><td>${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div></td><td>${certTag(a.certificat)}</td><td>${cot}</td>
     <td>${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button></td></tr>`}).join(""):'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
   const sorted=l=>[...l].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -1674,7 +1725,8 @@ $("#annDel").addEventListener("click",()=>{$("#annTxt").value="";pubAnn("")});
 $("#btnCsv").addEventListener("click",()=>{
   flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","taille","droitImage","rgpdLe","sections","mode","datePaiement","paye"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non")].join(";"))].join("\n");
+  const regLe=a=>{const h=a.titulaire?a:adhs.find(x=>x.id===a.hid)||{};return(a.titulaire?regOf(h):regCovers(h,a.mid))?String(regOf(h).le).slice(0,10)+" ("+regOf(h).nom+")":""};
+  const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau","reglementSigne"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non"),q(regLe(a))].join(";"))].join("\n");
   getCsv("adherents-action12-"+today()+".csv",csv,m=>$("#mCsv").textContent=m)});
 
 /* ---------- Démarrage ---------- */
