@@ -169,6 +169,11 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
 .sigPad{display:block;width:100%;height:170px;background:#fffdf7;border:2px dashed var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
 .sigMini{max-width:180px!important}
 .sigImg{display:block;max-width:260px;width:100%;background:#fffdf7;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.benHero{margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(136,197,58,.22),rgba(232,196,119,.25));border:2px solid var(--lime)}
+.benHero h3{margin:0 0 6px}
+.benBig{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:4px 0}.benBig b{font:800 34px/1 "Barlow Condensed",sans-serif}
+.benTag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--lime);color:#12353b;margin-left:6px;white-space:nowrap}
+#chalBar li.benLi{font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -346,10 +351,11 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
     <section class="card" data-pane="chal" hidden>
       <h2>Challenge de la saison</h2>
       <p class="lead">Chaque participation depuis le 1er septembre rapporte des points. Le bénévolat compte le plus : c'est grâce à lui que le club paie vos licences.</p>
-      <h3>Mes points</h3><div id="chalMe"></div>
+      <div class="benHero"><h3>🤝 Trophée des bénévoles</h3><div id="chalBenMe"></div><div id="chalBenTop"></div></div>
+      <h3 style="margin-top:16px">Mes points</h3><div id="chalMe"></div>
       <h3 style="margin-top:16px">Barème</h3><ul id="chalBar" style="margin:4px 0 0;padding-left:20px"></ul>
       <p class="names">Les entraînements et les courses comptent quand vous étiez présent (pointé par le bureau, ou à défaut votre réponse « Je viens »). Le barème est fixé par le bureau.</p>
-      <h3 style="margin-top:16px">Classement du club</h3><div id="chalTop"></div>
+      <h3 style="margin-top:16px">Classement général du club</h3><div id="chalTop"></div>
     </section>
 
     <section class="card" data-pane="sond" hidden>
@@ -581,6 +587,8 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
         <div class="row"><button type="button" class="main" id="barSave">Enregistrer le barème</button><button type="button" id="barReset">Valeurs par défaut</button><span class="msg" id="mBar"></span></div></details>
       <div class="row"><button type="button" class="main" id="chalPub">Publier le classement aux coureurs</button><button type="button" id="chalHide">Retirer le classement publié</button><span class="msg" id="mChal"></span></div>
       <p class="names" id="chalPubInfo"></p>
+      <div class="benHero"><h3>🤝 Trophée des bénévoles</h3><p class="names" style="margin:2px 0 8px">Classement sur le bénévolat seul, publié en tête de l'onglet Challenge des coureurs.</p><div class="scroll"><table><thead><tr><th>Rang</th><th>Bénévole</th><th>Journées</th><th style="text-align:right">Points bénévolat</th></tr></thead><tbody id="tbChalBen"></tbody></table></div></div>
+      <h3 style="margin-top:16px">Classement général</h3>
       <div class="scroll"><table><thead><tr><th>Rang</th><th>Adhérent</th><th>Détail</th><th style="text-align:right">Points</th></tr></thead><tbody id="tbChal"></tbody></table></div>
     </section>
 
@@ -1167,7 +1175,7 @@ $("#secAll").addEventListener("click",async()=>{const l=parts.filter(secPending)
 function renderSecB(){$("#secLock").checked=!!cfg.secBureau;const n=cfg.secBureau?parts.filter(secPending).length:0;$("#secPendRow").hidden=!cfg.secBureau;$("#secPend").textContent=n?n+" demande"+(n>1?"s":"")+" de section en attente (bouton « Valider » sur la ligne de l'adhérent).":"Aucune demande de section en attente.";$("#secAll").hidden=!n}
 
 /* ---------- Challenge de la saison ---------- */
-var BAR_DEF=[["entr","Entraînement",1],["sortie","Participation à une sortie",1],["course","Course (du club ou hors club)",3],["benDemi","Bénévolat : demi-journée",3],["benJour","Bénévolat : journée",5],["benOrga","Bénévolat : organisation d'une course",10],["reg4","Régularité : 4 entraînements dans le mois",2],["reg10","Régularité : 10 entraînements dans le mois (remplace le bonus de 4)",5],["podium","Podium (1er, 2e ou 3e)",3],["record","Record personnel (même course, même distance)",2],["premiere","Toute première course",2],["sortieProp","Proposer une sortie",2],["covoit","Conduire en covoiturage (par trajet avec passagers)",1],["sondage","Répondre à un sondage",1]];
+var BAR_DEF=[["entr","Entraînement",1],["sortie","Participation à une sortie",1],["course","Course (du club ou hors club)",3],["benDemi","Bénévolat : demi-journée",5],["benJour","Bénévolat : journée",10],["benOrga","Bénévolat : organisation d'une course",20],["reg4","Régularité : 4 entraînements dans le mois",2],["reg10","Régularité : 10 entraînements dans le mois (remplace le bonus de 4)",5],["podium","Podium (1er, 2e ou 3e)",3],["record","Record personnel (même course, même distance)",2],["premiere","Toute première course",2],["sortieProp","Proposer une sortie",2],["covoit","Conduire en covoiturage (par trajet avec passagers)",1],["sondage","Répondre à un sondage",1]];
 var barV=k=>{const v=(cfg.bareme||{})[k];return typeof v==="number"&&v>=0?v:BAR_DEF.find(x=>x[0]===k)[2]};
 var pointage={};
 var benKey=x=>x.duree==="demi"?"benDemi":x.duree==="orga"?"benOrga":"benJour";
@@ -1198,17 +1206,27 @@ var baremeTxt=()=>BAR_DEF.map(([k,l])=>`${l} : ${barV(k)}`).join(" · ");
 function chalRows(a,b){flatten();return parts.map(p=>({a:p,...ptsOf(p,p.key,p.titulaire?p.id:null,a,b)})).filter(r=>r.pts>0).sort((x,y)=>y.pts-x.pts||y.ben-x.ben||fullName(x.a).localeCompare(fullName(y.a)))}
 var rankOf=(l,i)=>{let j=i;while(j>0&&l[j-1].pts===l[i].pts)j--;return j+1};
 var medal=n=>n===1?"🥇":n===2?"🥈":n===3?"🥉":n;
+var benPts=r=>r.benDemi*barV("benDemi")+r.benJour*barV("benJour")+r.benOrga*barV("benOrga");
+var benTxt=r=>[[r.benOrga,"orga."],[r.benJour,"journée"+(r.benJour>1?"s":"")],[r.benDemi,"demi-journée"+(r.benDemi>1?"s":"")]].filter(x=>x[0]).map(x=>x[0]+" "+x[1]).join(" · ");
+function benRows(){return chalRows().filter(r=>r.ben>0).map(r=>({...r,bp:benPts(r)})).sort((x,y)=>y.bp-x.bp||y.ben-x.ben||fullName(x.a).localeCompare(fullName(y.a)))}
+var rankBy=(l,i,k)=>{let j=i;while(j>0&&l[j-1][k]===l[i][k])j--;return j+1};
 function renderChal(){const el=$("#chalMe");if(!el)return;
-  $("#chalBar").innerHTML=BAR_DEF.filter(([k])=>barV(k)>0).map(([k,l])=>`<li>${esc(l)} : <b>${barV(k)} point${barV(k)>1?"s":""}</b></li>`).join("");
+  $("#chalBar").innerHTML=[...BAR_DEF.filter(([k])=>k.startsWith("ben")),...BAR_DEF.filter(([k])=>!k.startsWith("ben"))].filter(([k])=>barV(k)>0).map(([k,l])=>`<li${k.startsWith("ben")?' class="benLi"':""}>${k.startsWith("ben")?"🤝 ":""}${esc(l)} : <b>${barV(k)} point${barV(k)>1?"s":""}</b></li>`).join("");
+  {const ps=people().map(p=>({p,r:ptsOf(p.o,p.k==="me"?uid:uid+":"+p.k,p.k==="me"?uid:null)})),tot=ps.reduce((a,x)=>a+x.r.ben,0),bp=ps.reduce((a,x)=>a+benPts(x.r),0),all=ps.reduce((a,x)=>a+x.r.pts,0),t=today(),ss=seasonStart();
+   const fut=bens.filter(b=>b.date>=t&&people().some(p=>(p.o.benevolat||{})[b.id])).length;
+   $("#chalBenMe").innerHTML=`<div class="benBig"><span><b>${tot}</b> bénévolat${tot>1?"s":""} cette saison${ps.length>1?" (foyer)":""}</span><span><b>${bp}</b> pts${all?` · ${Math.round(bp/all*100)} % de vos points`:""}</span></div>${fut?`<p style="margin:4px 0">Déjà ${fut} journée${fut>1?"s":""} prévue${fut>1?"s":""} : merci ! 💚</p>`:`<p style="margin:4px 0">${tot?"Merci pour votre aide ! ":""}<a href="#benevolat">Proposer mon aide pour une prochaine journée ›</a></p>`}`;
+   const c=cfg.challenge,bt=c&&c.saison===curS()?(c.benTop||[]):[];
+   $("#chalBenTop").innerHTML=bt.length?`<p class="names" style="margin:8px 0 4px">Les bénévoles de la saison, publié le ${esc(fmt(c.le))} :</p><div class="scroll"><table><tbody>${bt.map((x,i)=>`<tr><td>${medal(rankBy(bt,i,"pts"))}</td><td>${esc(x.n)}</td><td class="names">${x.j} bénévolat${x.j>1?"s":""}</td><td class="n"><b>${x.pts}</b></td></tr>`).join("")}</tbody></table></div>`:""}
   const ps=people().map(p=>({p,r:ptsOf(p.o,p.k==="me"?uid:uid+":"+p.k,p.k==="me"?uid:null)}));
   el.innerHTML=`<div class="kpis">${ps.map(({p,r})=>`<div class="kpi"><b>${r.pts} pt${r.pts>1?"s":""}</b><span>${esc(p.n)} · ${esc(ptsDet(r))}</span></div>`).join("")}</div>`;
-  const c=cfg.challenge;$("#chalTop").innerHTML=c&&c.saison===curS()&&(c.top||[]).length?`<p class="names">Classement publié par le bureau le ${esc(fmt(c.le))}.</p><div class="scroll"><table><thead><tr><th>Rang</th><th>Coureur</th><th style="text-align:right">Points</th></tr></thead><tbody>${c.top.map((t,i)=>`<tr><td>${medal(rankOf(c.top,i))}</td><td>${esc(t.n)}</td><td class="n">${t.pts}</td></tr>`).join("")}</tbody></table></div>`:'<p class="msg">Le bureau n\'a pas encore publié de classement cette saison.</p>'}
+  const c=cfg.challenge;$("#chalTop").innerHTML=c&&c.saison===curS()&&(c.top||[]).length?`<p class="names">Classement publié par le bureau le ${esc(fmt(c.le))}.</p><div class="scroll"><table><thead><tr><th>Rang</th><th>Coureur</th><th style="text-align:right">Points</th></tr></thead><tbody>${c.top.map((t,i)=>`<tr><td>${medal(rankOf(c.top,i))}</td><td>${esc(t.n)}${t.b?`<span class="benTag">🤝 ${t.b}</span>`:""}</td><td class="n">${t.pts}</td></tr>`).join("")}</tbody></table></div>`:'<p class="msg">Le bureau n\'a pas encore publié de classement cette saison.</p>'}
 function renderChalB(){const el=$("#tbChal");if(!el)return;const l=chalRows();
   $("#chalBareme").textContent="Les entraînements et les courses passés comptent pour les présents pointés, ou à défaut pour ceux qui ont répondu « Je viens ». Sorties, covoiturage et sondages comptent pour le titulaire du compte.";renderBarForm();renderPt();
-  el.innerHTML=l.length?l.map((r,i)=>`<tr><td>${medal(rankOf(l,i))}</td><td>${esc(fullName(r.a))}</td><td class="names">${esc(ptsDet(r))}</td><td class="n"><b>${r.pts}</b></td></tr>`).join(""):'<tr><td colspan="4" class="msg">Aucun point pour le moment.</td></tr>';
+  {const bl=benRows();$("#tbChalBen").innerHTML=bl.length?bl.map((r,i)=>`<tr><td>${medal(rankBy(bl,i,"bp"))}</td><td>${esc(fullName(r.a))}</td><td class="names">${esc(benTxt(r))}</td><td class="n"><b>${r.bp}</b></td></tr>`).join(""):'<tr><td colspan="4" class="msg">Pas encore de bénévolat compté cette saison.</td></tr>'}
+  el.innerHTML=l.length?l.map((r,i)=>`<tr><td>${medal(rankOf(l,i))}</td><td>${esc(fullName(r.a))}${r.ben?`<span class="benTag">🤝 ${r.ben}</span>`:""}</td><td class="names">${esc(ptsDet(r))}</td><td class="n"><b>${r.pts}</b></td></tr>`).join(""):'<tr><td colspan="4" class="msg">Aucun point pour le moment.</td></tr>';
   const c=cfg.challenge;$("#chalPubInfo").textContent=c&&c.saison===curS()?`Classement publié le ${fmt(c.le)} (${(c.top||[]).length} coureurs). Republiez pour le mettre à jour.`:"Aucun classement publié pour le moment.";$("#chalHide").hidden=!c}
 $("#chalPub").addEventListener("click",()=>{const l=chalRows().slice(0,30);
-  db.collection("config").doc("club").set({...cfg,prixKm,challenge:{saison:curS(),le:today(),top:l.map(r=>({n:initName(r.a),pts:r.pts}))}}).then(()=>$("#mChal").textContent="Classement publié ✓ (prénom et initiale du nom)").catch(()=>$("#mChal").textContent="Échec, réessayez.")});
+  db.collection("config").doc("club").set({...cfg,prixKm,challenge:{saison:curS(),le:today(),top:l.map(r=>({n:initName(r.a),pts:r.pts,b:r.ben})),benTop:benRows().slice(0,30).map(r=>({n:initName(r.a),pts:r.bp,j:r.ben}))}}).then(()=>$("#mChal").textContent="Classement publié ✓ (prénom et initiale du nom)").catch(()=>$("#mChal").textContent="Échec, réessayez.")});
 $("#chalHide").addEventListener("click",()=>{const c={...cfg};delete c.challenge;db.collection("config").doc("club").set({...c,prixKm}).then(()=>$("#mChal").textContent="Classement retiré ✓").catch(()=>$("#mChal").textContent="Échec, réessayez.")});
 
 /* ---------- Calendrier ---------- */
