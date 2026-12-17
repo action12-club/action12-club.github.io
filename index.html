@@ -174,6 +174,11 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
 .benBig{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:4px 0}.benBig b{font:800 34px/1 "Barlow Condensed",sans-serif}
 .benTag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--lime);color:#12353b;margin-left:6px;white-space:nowrap}
 #chalBar li.benLi{font-weight:700}
+#citation{max-width:760px;margin:28px auto 0;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,#12353b,#19444a);color:#f4eddb;border-left:6px solid var(--lime);box-shadow:0 4px 18px rgba(0,0,0,.15)}
+#citation .citLbl{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lime)}
+#citation .citLbl span{font-weight:600;color:#e8c477;text-transform:none;letter-spacing:0;margin-left:6px}
+#citation blockquote{margin:0;font:600 21px/1.3 "Barlow Condensed",Barlow,sans-serif;font-style:italic}
+#citation .citSrc{margin:6px 0 0;font-size:13px;opacity:.75}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -684,6 +689,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
   <p class="msg">Le tableau est sélectionné : faites Ctrl+C (ou Cmd+C), puis collez-le dans Excel ou Google Sheets.</p>
   <textarea id="csvTxt" readonly style="min-height:200px;font:13px monospace;white-space:pre"></textarea>
 </div>
+  <aside id="citation" aria-label="La pensée du jour"><p class="citLbl">💬 La pensée du jour <span id="citTheme"></span></p><blockquote id="citTxt"></blockquote><p class="citSrc" id="citSrc"></p></aside>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1470,6 +1476,72 @@ $("#fRegUrl").addEventListener("submit",e=>{e.preventDefault();const v=e.target.
   db.collection("config").doc("club").set({...cfg,prixKm,reglementUrl:v}).then(()=>$("#mRegUrl").textContent="Lien enregistré ✓").catch(()=>$("#mRegUrl").textContent="Échec, réessayez.")});
 var regTag=a=>{const h=a.titulaire?a:adhs.find(x=>x.id===a.hid)||{},ok=a.titulaire?!!regOf(h):regCovers(h,a.mid),r=regOf(h);
   return ok?`<details class="regDet"><summary><span class="tag ok">Règlement signé</span></summary><div class="names">le ${esc(fmt(String(r.le).slice(0,10)))} par ${esc(r.nom)}</div><img class="sigImg" src="${esc(r.sig)}" alt="Signature de ${esc(r.nom)}"></details>`:'<span class="tag warn">Règlement non signé</span>'};
+/* ---------- Pensée du jour ---------- */
+var CITATIONS=[
+["Bénévolat","Un bénévole ne compte pas ses heures : il compte les sourires sur la ligne d'arrivée."],
+["Bénévolat","Derrière chaque dossard, il y a dix bénévoles qui ont cru à la course avant les coureurs."],
+["Bénévolat","Donner une journée au club, c'est offrir une course à des centaines de coureurs."],
+["Bénévolat","Le ravitaillement le plus précieux, c'est un bénévole qui encourage."],
+["Bénévolat","On ne court jamais seul : quelqu'un a balisé le chemin."],
+["Bénévolat","Le bénévolat, c'est la licence que l'on rend au club."],
+["Bénévolat","Une course réussie se prépare dans l'ombre, avec des gilets fluo et beaucoup de cœur."],
+["Bénévolat","Le temps donné aux autres n'est jamais du temps perdu."],
+["Bénévolat","Un signaleur au carrefour, c'est un coureur qui rentre chez lui en sécurité."],
+["Bénévolat","Celui qui tient la barrière fait autant la course que celui qui la franchit."],
+["Bénévolat","Le plus beau chrono du week-end, c'est celui du montage de l'arche."],
+["Bénévolat","Être bénévole, c'est courir avec les autres, même à l'arrêt."],
+["Entraide","Seul on va plus vite, ensemble on va plus loin.","Proverbe"],
+["Entraide","Une main tendue dans la montée vaut tous les gels énergétiques."],
+["Entraide","Attendre celui qui est derrière, c'est aussi s'entraîner."],
+["Entraide","Le meilleur meneur d'allure est celui qui se retourne."],
+["Entraide","Dans un club, on ne laisse personne au bord du chemin."],
+["Entraide","Partager sa frontale, c'est éclairer deux chemins."],
+["Entraide","Un covoiturage, c'est déjà un premier entraînement d'équipe."],
+["Entraide","On progresse plus vite quand on aide les autres à progresser."],
+["Entraide","Les jambes sont individuelles, l'élan est collectif."],
+["Entraide","L'union fait la force.","Proverbe"],
+["Entraide","Un encouragement au bon moment vaut mieux qu'un plan d'entraînement parfait."],
+["Entraide","Quand l'un faiblit, le groupe ralentit ; quand le groupe avance, chacun grandit."],
+["Solidarité","Un club, c'est une famille qui a choisi la même ligne de départ."],
+["Solidarité","La solidarité, c'est attendre au sommet et repartir ensemble."],
+["Solidarité","Le dernier arrivé mérite les plus beaux applaudissements."],
+["Solidarité","Chaque adhérent porte un peu du club, et le club porte chaque adhérent."],
+["Solidarité","Ensemble, les kilomètres paraissent plus courts."],
+["Solidarité","Les petits ruisseaux font les grandes rivières.","Proverbe"],
+["Solidarité","Ce que l'on construit à plusieurs résiste à toutes les intempéries."],
+["Solidarité","Un club fort, c'est un club où chacun trouve sa place, du premier au dernier."],
+["Solidarité","On partage le dénivelé, on partage la joie, on partage la soupe à l'arrivée."],
+["Solidarité","La force d'une association, c'est la somme de ses petits coups de main."],
+["Sport","Le sport, c'est la santé qui se met en mouvement."],
+["Sport","Il n'y a pas de mauvais temps, seulement de mauvais équipements… et de bonnes excuses."],
+["Sport","Chaque sortie commence par un premier pas, souvent le plus difficile."],
+["Sport","Courir en Aveyron, c'est s'entraîner dans le plus beau stade du monde."],
+["Sport","Le chrono mesure la course, le sourire mesure le plaisir."],
+["Sport","La régularité bat le talent quand le talent ne s'entraîne pas."],
+["Sport","Une séance ratée vaut mieux qu'une séance pas faite."],
+["Sport","Petit à petit, l'oiseau fait son nid.","Proverbe"],
+["Sport","Le corps se fatigue, l'envie se cultive."],
+["Sport","Le meilleur entraînement est celui que l'on a envie de refaire."],
+["Sport","Sur les chemins, il n'y a pas de rang social : seulement des foulées."],
+["Sport","Respirer, courir, partager : la recette du bonheur tient en trois verbes."],
+["Sport","Qui veut aller loin ménage sa monture.","Proverbe"],
+["Dépassement de soi","La seule course perdue d'avance est celle que l'on n'ose pas commencer."],
+["Dépassement de soi","Le dépassement de soi ne se mesure pas au classement, mais au chemin parcouru."],
+["Dépassement de soi","Ta seule adversaire, c'est la personne que tu étais hier."],
+["Dépassement de soi","La côte paraît moins raide quand on regarde le sommet."],
+["Dépassement de soi","Quand les jambes disent stop, la tête dit encore un kilomètre."],
+["Dépassement de soi","On ne mesure pas une montée à sa pente, mais au courage qu'il faut pour la gravir."],
+["Dépassement de soi","Chaque ligne d'arrivée est la ligne de départ du prochain défi."],
+["Dépassement de soi","Le doute s'arrête là où commence le premier pas."],
+["Dépassement de soi","La fatigue passe, la fierté reste."],
+["Dépassement de soi","Ce qui paraissait impossible hier devient l'échauffement de demain."],
+["Dépassement de soi","On ne court pas pour fuir, on court pour aller plus loin que soi."],
+["Dépassement de soi","Vouloir, c'est pouvoir.","Proverbe"],
+["Dépassement de soi","Les limites ne sont souvent que des panneaux que l'on n'a pas encore dépassés."]];
+function renderCitation(){const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  const i=((n*37)%CITATIONS.length+CITATIONS.length)%CITATIONS.length,c=CITATIONS[i];
+  $("#citTxt").textContent="« "+c[1]+" »";$("#citTheme").textContent="· "+c[0];$("#citSrc").textContent=c[2]||"Action 12";}
+renderCitation();
 $("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id);return}
   const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id)});
