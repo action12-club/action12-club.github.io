@@ -182,6 +182,11 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;b
 .stravaBox{margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(252,82,0,.10),rgba(232,196,119,.25));border:2px solid #fc5200}
 .stravaBox h3{margin:0 0 4px}
 a.stravaBtn{background:#fc5200;color:#fff}
+.cdBox{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:linear-gradient(120deg,#12353b 0%,#19444a 60%,#2a5a3a 100%);color:#f4eddb;text-decoration:none;border:2px solid var(--lime);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.cdBox[hidden]{display:none}
+.cdIc{font-size:28px;flex:none}
+.cdTxt{flex:1;min-width:0}.cdTitle{display:block;font:800 20px/1.1 "Barlow Condensed",Barlow,sans-serif;color:var(--lime)}.cdDate{display:block;font-size:13px;opacity:.85}
+.cdNum{flex:none;text-align:center;line-height:1}.cdNum b{display:block;font:800 38px/1 "Barlow Condensed",Barlow,sans-serif;color:#f4eddb}.cdNum small{display:block;font-size:12px;font-weight:700;color:#e8c477;margin-top:2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -269,6 +274,7 @@ a.stravaBtn{background:#fc5200;color:#fff}
       <a role="tab" href="#idees" data-t="idee">Boîte à idées</a>
     </div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
+    <a id="cdBox" class="cdBox" hidden target="_blank" rel="noopener"><span class="cdIc" aria-hidden="true">⏳</span><span class="cdTxt"><span class="cdTitle" id="cdTitle"></span><span class="cdDate" id="cdDate"></span></span><span class="cdNum"><b id="cdDays"></b><small id="cdUnit"></small></span></a>
     <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> pour remplir votre fiche.</p>
 
     <section class="card" data-pane="agenda" hidden>
@@ -670,6 +676,7 @@ a.stravaBtn{background:#fc5200;color:#fff}
       <div class="fam" style="margin-bottom:14px"><h3>Adresse e-mail du club</h3><p class="names" style="margin:4px 0 0">Les coureurs y envoient leurs photos depuis les onglets Courses et Sorties.</p><form id="fClubMail" class="row"><input name="email" type="email" placeholder="contact@action12.fr" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mClubMail"></span></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Règlement intérieur</h3><p class="names" style="margin:4px 0 0">Lien du PDF que les adhérents lisent avant de signer. <span id="regStat"></span></p><form id="fRegUrl" class="row"><input name="url" type="url" placeholder="https://www.action12.fr/…pdf" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mRegUrl"></span></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Club Strava</h3><p class="names" style="margin:4px 0 0">Lien du club Strava affiché aux coureurs (onglet Challenge, Sorties et menu Plus) pour le classement des kilomètres.</p><form id="fStrava" class="row"><input name="url" type="url" placeholder="https://www.strava.com/clubs/…" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mStrava"></span></form></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Compte à rebours</h3><p class="names" style="margin:4px 0 0">Affiché en haut de l'espace coureur. Videz le nom pour le masquer.</p><form id="fCd" class="grid"><label class="full">Événement<input name="titre" maxlength="60" placeholder="Ex. 100 km de Millau"></label><label>Date<input name="date" type="date"></label><label>Heure de départ<input name="heure" type="time"></label><label class="full">Lien (facultatif)<input name="url" type="url" placeholder="https://…"></label><div class="row full" style="margin-top:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mCd"></span></div></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Membres du bureau</h3><p class="names" style="margin:4px 0 8px">Ils voient l'espace bureau. Le plus simple : cliquez sur « Mettre au bureau » sur la ligne d'un adhérent dans le tableau ci-dessous. La personne doit avoir confirmé son adresse e-mail. L'administrateur principal garde toujours l'accès.</p>
         <div id="bureauList"></div>
         <form id="fBureauAdd" class="row"><input name="email" type="email" placeholder="Ajouter par e-mail : prenom.nom@exemple.fr" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Ajouter au bureau</button><span class="msg" id="mBureau"></span></form></div>
@@ -1226,7 +1233,7 @@ var benPts=r=>r.benDemi*barV("benDemi")+r.benJour*barV("benJour")+r.benOrga*barV
 var benTxt=r=>[[r.benOrga,"orga."],[r.benJour,"journée"+(r.benJour>1?"s":"")],[r.benDemi,"demi-journée"+(r.benDemi>1?"s":"")]].filter(x=>x[0]).map(x=>x[0]+" "+x[1]).join(" · ");
 function benRows(){return chalRows().filter(r=>r.ben>0).map(r=>({...r,bp:benPts(r)})).sort((x,y)=>y.bp-x.bp||y.ben-x.ben||fullName(x.a).localeCompare(fullName(y.a)))}
 var rankBy=(l,i,k)=>{let j=i;while(j>0&&l[j-1][k]===l[i][k])j--;return j+1};
-function renderChal(){const el=$("#chalMe");if(!el)return;try{renderStrava()}catch(e){}
+function renderChal(){const el=$("#chalMe");if(!el)return;try{renderStrava();renderCd()}catch(e){}
   $("#chalBar").innerHTML=[...BAR_DEF.filter(([k])=>k.startsWith("ben")),...BAR_DEF.filter(([k])=>!k.startsWith("ben"))].filter(([k])=>barV(k)>0).map(([k,l])=>`<li${k.startsWith("ben")?' class="benLi"':""}>${k.startsWith("ben")?"🤝 ":""}${esc(l)} : <b>${barV(k)} point${barV(k)>1?"s":""}</b></li>`).join("");
   {const ps=people().map(p=>({p,r:ptsOf(p.o,p.k==="me"?uid:uid+":"+p.k,p.k==="me"?uid:null)})),tot=ps.reduce((a,x)=>a+x.r.ben,0),bp=ps.reduce((a,x)=>a+benPts(x.r),0),all=ps.reduce((a,x)=>a+x.r.pts,0),t=today(),ss=seasonStart();
    const fut=bens.filter(b=>b.date>=t&&people().some(p=>(p.o.benevolat||{})[b.id])).length;
@@ -1560,6 +1567,23 @@ function renderStrava(){const u=stravaUrl();for(const a of document.querySelecto
 for(const a of document.querySelectorAll("a[data-strava]"))a.href=STRAVA_DEF;
 $("#fStrava").addEventListener("submit",e=>{e.preventDefault();const v=e.target.elements.url.value.trim();if(v&&!/^https:\/\/(www\.)?strava\.(com|app\.link)\//.test(v)){$("#mStrava").textContent="Le lien doit commencer par https://www.strava.com/";return}
   db.collection("config").doc("club").set({...cfg,prixKm,stravaUrl:v}).then(()=>$("#mStrava").textContent="Lien enregistré ✓").catch(()=>$("#mStrava").textContent="Échec, réessayez.")});
+/* ---------- Compte à rebours ---------- */
+var CD_DEF={titre:"100 km de Millau",date:"2027-09-25",heure:"08:00",url:"https://www.100kmdemillau.com/"};
+var cdCfg=()=>{const c=(typeof cfg!=="undefined"&&cfg.decompte)||CD_DEF;return c&&c.titre&&c.date?c:null};
+function renderCd(){const box=$("#cdBox"),c=cdCfg();if(!box)return;
+  const[h,m]=String(c&&c.heure||"00:00").split(":").map(Number),t=c?pd(c.date):null;if(t)t.setHours(h||0,m||0);
+  if(!c||!t||t<new Date(Date.now()-864e5)){box.hidden=true;return}
+  box.hidden=false;box.href=/^https:\/\//.test(String(c.url||""))?c.url:"#calendrier";box.target=/^https:/.test(box.href)?"_blank":"";
+  const now=new Date(),ms=t-now,d0=pd(today()),days=Math.round((pd(c.date)-d0)/864e5);
+  $("#cdTitle").textContent=c.titre;$("#cdDate").textContent=pd(c.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/^./,x=>x.toUpperCase())+(c.heure?" · départ "+c.heure.replace(":","h"):"");
+  if(days>1){$("#cdDays").textContent="J-"+days;$("#cdUnit").textContent=days>=14?`${Math.floor(days/7)} semaines`:"jours"}
+  else if(ms>0){const hh=Math.floor(ms/36e5),mm=Math.floor(ms%36e5/6e4);$("#cdDays").textContent=hh+"h"+String(mm).padStart(2,"0");$("#cdUnit").textContent=days===1?"demain !":"avant le départ"}
+  else{$("#cdDays").textContent="🏁";$("#cdUnit").textContent="C'est aujourd'hui !"}
+  const f=$("#fCd");if(f&&!f.contains(document.activeElement)){const v=(typeof cfg!=="undefined"&&cfg.decompte)||CD_DEF;for(const k of ["titre","date","heure","url"])f.elements[k].value=v[k]||""}}
+setInterval(()=>{try{renderCd()}catch(e){}},60000);
+$("#fCd").addEventListener("submit",e=>{e.preventDefault();const f=e.target.elements,d={titre:f.titre.value.trim(),date:f.date.value,heure:f.heure.value,url:f.url.value.trim()};
+  if(d.titre&&!d.date){$("#mCd").textContent="Indiquez la date.";return}if(d.url&&!/^https:\/\//.test(d.url)){$("#mCd").textContent="Le lien doit commencer par https://";return}
+  db.collection("config").doc("club").set({...cfg,prixKm,decompte:d}).then(()=>$("#mCd").textContent=d.titre?"Compte à rebours enregistré ✓":"Compte à rebours masqué ✓").catch(()=>$("#mCd").textContent="Échec, réessayez.")});
 $("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id);return}
   const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
   (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id)});
@@ -1724,7 +1748,7 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();try{renderStrava()}catch(e){}renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();
+  flatten();try{renderStrava();renderCd()}catch(e){}renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(h=>regOf(h)).length;$("#regStat").textContent=`Signé par ${n} foyer${n>1?"s":""} sur ${adhs.length} cette saison.`;const f=$("#fRegUrl");if(f&&document.activeElement!==f.elements.url)f.elements.url.value=cfg.reglementUrl||REG_DEF}{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
