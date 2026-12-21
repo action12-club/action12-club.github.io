@@ -1856,6 +1856,19 @@ $("#btnCsv").addEventListener("click",()=>{
   const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau","reglementSigne"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non"),q(regLe(a))].join(";"))].join("\n");
   getCsv("adherents-action12-"+today()+".csv",csv,m=>$("#mCsv").textContent=m)});
 
+/* ---------- Bénévolat : enregistrer les réponses ---------- */
+$("#lBen").addEventListener("change",e=>{const sl=e.target.closest("select[data-benp]");if(sl&&meLoaded){const id=sl.dataset.benp;(pendBen[id]=pendBen[id]||{})[sl.dataset.k]=sl.value==="*"?true:(sl.value||false);if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id);return}
+  const c=e.target.closest("input[data-ben]");if(!c||!meLoaded)return;const id=c.dataset.ben;
+  (pendBen[id]=pendBen[id]||{})[c.dataset.k]=c.checked;if(flash==="b:"+id)flash="";renderC();autoOk($("#lBen"),"b:"+id)});
+$("#lBen").addEventListener("click",e=>{const ok=e.target.closest("button[data-ok]");if(!ok||!meLoaded)return;
+  const id=ok.dataset.ok.slice(2),P=pendBen[id];if(!P)return;
+  const x=bens.find(b=>b.id===id)||{},po=Array.isArray(x.postes)?x.postes:[];
+  if(po.length){const mine={};for(const p of people()){const v=p.k in P?P[p.k]:(p.o.benevolat||{})[id];if(typeof v==="string")mine[v]=(mine[v]||0)+1}
+    const oth=posteCounts(id,true);for(const q of po)if((mine[q.pid]||0)>((((insc[uid]||{}).ben||{})[id]||{})[q.pid]||0)&&(oth[q.pid]||0)+(mine[q.pid]||0)>(Number(q.besoin)||1)){const m=$("#lBen").querySelector(`[data-ok="b:${CSS.escape(id)}"]`);if(m&&m.nextElementSibling)m.nextElementSibling.textContent="Ce poste vient d'être complété, choisissez-en un autre.";return}
+    db.collection("inscrits").doc(uid).set({...(insc[uid]||{}),ben:{...((insc[uid]||{}).ben||{}),[id]:mine}}).catch(console.error)}
+  commit(get=>{for(const k in P){const o=get(k);if(o)o.benevolat={...(o.benevolat||{}),[id]:P[k]}}});
+  delete pendBen[id];flashOk("b:"+id)});
+
 /* ---------- Démarrage ---------- */
 const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du temps… patientez ou rechargez la page plus tard."},10000);
 (async()=>{
