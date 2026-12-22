@@ -20,7 +20,9 @@
    PICTURE: le logo Action 12 dans un bandeau sarcelle avec un trait citron en diagonale.
    COLOUR and TYPE: sarcelle #12353b, vert #88c53a, crème #f4eddb, sable #e8c477 ; Barlow Condensed + Barlow.
    LAYOUT: une colonne calme pour les coureurs ; tableaux larges et compteurs pour le bureau. */
-:root{color-scheme:light only;--bg:#e9dec2;--card:#f4eddb;--page:#19444a;--ink:#12353b;--mute:#4f6466;--line:#dcd6c6;--teal:#12353b;--teal2:#19444a;--lime:#88c53a;--sand:#e8c477;--track:var(--teal);--bib:var(--lime);--ok:#17663a;--warn:#8a4b00;--no:#b3261e}
+:root{color-scheme:dark;--bg:#0e2a2f;--card:#16393f;--page:#0e2a2f;--ink:#f4eddb;--mute:#9fb7b8;--line:#2b5157;--teal:#12353b;--teal2:#19444a;--lime:#88c53a;--sand:#e8c477;--track:var(--teal);--bib:var(--lime);--ok:#5fd08f;--warn:#ffb44d;--no:#ff8a80;--lk:#88c53a;accent-color:#88c53a}
+/* À l'impression : encre foncée sur papier blanc */
+@media print{:root{color-scheme:light;--bg:#eef0ea;--card:#fff;--page:#fff;--ink:#12353b;--mute:#4f6466;--line:#c9cfc6;--ok:#17663a;--warn:#8a4b00;--no:#b3261e;--lk:#2f6b12}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
@@ -53,15 +55,15 @@ button[disabled]{opacity:.5;cursor:default}
 .qrBox{background:#fff;border-radius:12px;padding:10px;margin:10px auto;max-width:300px}.qrBox svg{display:block;width:100%;height:auto}.posterUrl{font-size:.85em;word-break:break-all;margin:4px 0}
 .calG{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .calH{font-size:12px;text-align:center;opacity:.7;padding:2px 0}
-.calD{min-height:70px;background:rgba(233,222,194,.5);border:1px solid #dccfae;border-radius:6px;padding:3px;font-size:12px;overflow:hidden}
+.calD{min-height:70px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px;font-size:12px;overflow:hidden}
 .calD>b{display:block;font-size:12px}.calX{background:transparent;border:0}.calT{outline:2px solid #88c53a}
 .calC{display:block;border-radius:4px;padding:1px 4px;margin-top:2px;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
-.c-entr{background:#19444a;color:#fff}.c-course{background:#88c53a;color:#12353b}.c-sortie{background:#e8c477;color:#12353b}.c-ben{background:#b5523b;color:#fff}
+.c-entr{background:#5aa9e6;color:#12353b}.c-course{background:#88c53a;color:#12353b}.c-sortie{background:#e8c477;color:#12353b}.c-ben{background:#e88a70;color:#12353b}
 .calRow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
 .calDot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}.calLeg{display:inline-flex;gap:6px;align-items:center;font-size:13px}
 @media(max-width:560px){.calC{font-size:0;height:6px;padding:0}.calD{min-height:46px}}
 @media print{body.printAG *{visibility:hidden}body.printAG #agPane,body.printAG #agPane *{visibility:visible}body.printAG #agPane{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0}body.printAG .noprint{display:none}body.printAG .kpi{break-inside:avoid}}
-.postes{display:grid;gap:6px;margin:8px 0}.poste{background:#f4eddb;border-radius:8px;padding:6px 10px}
+.postes{display:grid;gap:6px;margin:8px 0}.poste{background:var(--bg);border-radius:8px;padding:6px 10px}
 @media print{body.printPoster *{visibility:hidden}body.printPoster #poster,body.printPoster #poster *{visibility:visible}body.printPoster #poster{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:none;width:100%;background:#fff}body.printPoster .qrBox{max-width:420px}}
 .check{display:flex;gap:10px;align-items:center;font-weight:600}
 .rgpd{background:rgba(136,197,58,.1);border:1px solid rgba(136,197,58,.45);border-radius:10px;padding:8px 12px;font-size:.92em}.rgpd summary{cursor:pointer;font-weight:700}.rgpd p{margin:6px 0}
@@ -74,10 +76,10 @@ button[disabled]{opacity:.5;cursor:default}
 .ev p{margin:2px 0 8px;color:var(--mute);font-size:15px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{padding:8px 14px}
-.seg button[aria-pressed=true].oui{background:var(--ok);border-color:var(--ok);color:#fff}
-.seg button[aria-pressed=true].non{background:var(--no);border-color:var(--no);color:#fff}
-.seg button[aria-pressed=true].pe{background:var(--warn);border-color:var(--warn);color:#fff}
-.trk{display:block;width:100%;max-width:420px;height:auto;background:#eef3e6;border-radius:10px;margin:6px 0}
+.seg button[aria-pressed=true].oui{background:var(--ok);border-color:var(--ok);color:#0e2a2f}
+.seg button[aria-pressed=true].non{background:var(--no);border-color:var(--no);color:#0e2a2f}
+.seg button[aria-pressed=true].pe{background:var(--warn);border-color:var(--warn);color:#0e2a2f}
+.trk{display:block;width:100%;max-width:420px;height:auto;background:var(--bg);border-radius:10px;margin:6px 0}
 .secBox{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}.secBox label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0}.secBox input{width:auto;margin:0}fieldset.secs{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0}fieldset.secs legend{font-weight:600;padding:0 4px}
 .tagbtn{cursor:pointer;font:600 13px Barlow,sans-serif;min-height:32px;padding:4px 12px;border-radius:99px}.tagbtn[aria-pressed=true]{outline:2px solid #88c53a}
 .tag.tt{background:#88c53a;color:#12353b;border-color:#88c53a}
@@ -104,7 +106,7 @@ td.n{text-align:right;white-space:nowrap}
 @media(max-width:600px){.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res .who{grid-column:1/-1}}
 .neg{color:var(--no)}.pos{color:var(--ok)}
 .paylink{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;background:var(--lime);color:#12353b;font-weight:600;text-decoration:none}
-.maplink{color:#2f6b12;font-weight:600}
+.maplink{color:var(--lk);font-weight:600}
 .goWaze{background:#33ccff!important;color:#12353b!important}
 .fam{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .who{font-weight:600;margin:10px 0 4px}
@@ -124,7 +126,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .hItem .date{flex:none}
 .hItem div{flex:1;min-width:0}
 .hItem b{display:block}
-.hItem .go{flex:none;font-weight:700;color:var(--teal,#19444a);white-space:nowrap}
+.hItem .go{flex:none;font-weight:700;color:var(--lk);white-space:nowrap}
 .hBlock{margin-top:14px}
 .hBlock h3{display:flex;align-items:center;gap:8px}
 .hEmpty{color:var(--mute);margin:6px 0}
@@ -151,7 +153,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   body.hasBnav #bnav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;grid-template-columns:repeat(5,minmax(0,1fr));background:#12353b;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
   #bnav a,#bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;color:#f4eddb;text-decoration:none;font-size:11.5px;font-weight:600;background:none;border:0;border-radius:12px;padding:4px 2px;position:relative;font-family:inherit}
   #bnav .ic{font-size:22px;line-height:1}
-  #bnav [aria-current=true]{background:rgba(136,197,58,.22);color:var(--lime)}
+  #bnav [aria-current=true]{background:rgba(136,197,58,.15);color:var(--lime)}
   #bnav .dot{position:absolute;top:4px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:#e8c477;color:#12353b;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
   #vB>.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:0 4px 4px}
   #vB>.tabs::-webkit-scrollbar{display:none}
@@ -165,11 +167,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .agRow .t{flex:1;min-width:0}.agRow .t b{display:block;line-height:1.2}.agRow .t span{font-size:14px;color:var(--mute)}
 .agRow .tag{flex:none}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;background:var(--lime);color:#12353b;font-weight:600;text-decoration:none}
-.sigPad{display:block;width:100%;height:170px;background:#fffdf7;border:2px dashed var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
+.sigPad{display:block;width:100%;height:170px;background:#f4eddb;border:2px dashed var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
 .sigMini{max-width:180px!important}
-.sigImg{display:block;max-width:260px;width:100%;background:#fffdf7;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.sigImg{display:block;max-width:260px;width:100%;background:#f4eddb;border:1px solid var(--line);border-radius:8px;margin:6px 0}
 .benHero{margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(136,197,58,.22),rgba(232,196,119,.25));border:2px solid var(--lime)}
-.benHero h3{margin:0 0 6px}
+.benHero h3{margin:0 0 6px}@media screen{.benHero{--mute:#c9d8d3}}
 .benBig{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:4px 0}.benBig b{font:800 34px/1 "Barlow Condensed",sans-serif}
 .benTag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--lime);color:#12353b;margin-left:6px;white-space:nowrap}
 #chalBar li.benLi{font-weight:700}
@@ -192,7 +194,7 @@ a.stravaBtn{background:#fc5200;color:#fff}
 @media(min-width:761px){.cdGrid.cdMany{grid-template-columns:repeat(3,1fr)}.cdMany .cdBox{padding-inline:8px}.cdMany .cdTitle{font-size:18px}.cdMany .cdDate{display:none}.cdMany .cdDateS{display:block}}
 @media(max-width:760px){.cdGrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:4px;gap:8px;scrollbar-width:none;margin-inline:-4px;padding:0 4px 2px}.cdGrid::-webkit-scrollbar{display:none}.cdBox{flex:0 0 84%;scroll-snap-align:start}.cdGrid .cdBox:only-child{flex-basis:100%}.cdRow{grid-template-columns:1fr 1fr}}
 /* Réponses d'abord, agenda en petit dessous */
-.icsL{min-height:40px;padding:6px 0;margin-top:4px;border:0;background:none;color:#2f6b12;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.icsL{min-height:40px;padding:6px 0;margin-top:4px;border:0;background:none;color:var(--lk);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .evAct{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;margin-top:6px}
 .evAct .icsL{margin-top:0}
 a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:var(--no)}
@@ -203,7 +205,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 .calNav button{padding:0;font-size:24px;line-height:1}
 .calTog{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:var(--bg);margin:0 0 14px}
 .calTog a{display:inline-flex;align-items:center;justify-content:center;min-width:92px;min-height:44px;border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none}
-.calTog a[aria-current=true]{background:var(--lime)}
+.calTog a[aria-current=true]{background:var(--lime);color:#12353b}
 /* Inscription en 4 étapes */
 .stepC{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
 .stepC>summary{display:flex;gap:12px;align-items:center;min-height:64px;padding:12px 22px;cursor:pointer;list-style:none;border-radius:14px}
@@ -720,7 +722,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       <div class="fam" style="margin-bottom:14px"><h3>Club Strava</h3><p class="names" style="margin:4px 0 0">Lien du club Strava affiché aux coureurs (onglet Challenge, Sorties et menu Plus) pour le classement des kilomètres.</p><form id="fStrava" class="row"><input name="url" type="url" placeholder="https://www.strava.com/clubs/…" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mStrava"></span></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Changement de saison</h3><p class="names" style="margin:4px 0 0">En début de saison, passez à la suivante : les fiches et les familles sont gardées, les cotisations et les paiements repartent à zéro.</p>
         <div class="row"><button type="button" id="btnSaison"></button><span class="msg" id="mSaison"></span></div></div>
-      <div class="fam" style="margin-bottom:14px"><h3>Sauvegarde</h3><p class="names" style="margin:4px 0 0">Un fichier à garder en lieu sûr, à faire avant un changement de saison ou un retrait d'adhérents.</p><div class="row"><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mBak"></span></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Sauvegarde</h3><p class="names" style="margin:4px 0 0">Un fichier avec toutes les données de l'appli : adhérents, réponses, événements, bénévolat, sorties et parcours, covoiturage, sondages, bibliothèque, boîte à idées, pointage et réglages. À garder en lieu sûr, et à refaire avant un changement de saison ou un retrait d'adhérents. L'import, lui, remet les événements, le bénévolat et les fiches des adhérents.</p><div class="row"><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mBak"></span></div></div>
     </section>
 
     <section class="card" data-pane="insc" hidden>
@@ -1802,7 +1804,7 @@ function renderB(){
   const nPaye=adhs.filter(payeOk).length,vAdh=adhs.filter(a=>recuOk(a.id));
   const total=vAdh.reduce((s,a)=>s+PRIX*(1+famOf(a).length),0);
   const nCert=parts.filter(a=>{const d=pd(a.certificat);if(!d)return false;d.setFullYear(d.getFullYear()+1);return d>=new Date()}).length;
-  $("#kpis").innerHTML=[[parts.length,`adhérents (${plu(adhs.length,"foyer")})`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${vAdh.length} confirmés)`],[`${nCert}/${parts.length}`,"certificats valides"],[`${adhs.filter(h=>regOf(h)).length}/${adhs.length}`,"règlements signés (foyers)"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+  $("#kpis").innerHTML=[[parts.length,`adhérents (${plu(adhs.length,"foyer")})`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${plu(vAdh.length,"confirmé","confirmés")})`],[`${nCert}/${parts.length}`,"certificats valides"],[`${adhs.filter(h=>regOf(h)).length}/${adhs.length}`,"règlements signés (foyers)"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
   $("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
     const cot=regTag(a)+" "+(!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`));
     return`<tr><td><b>${esc(fullName(a))}</b>${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Naissance : ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}</td><td>${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div></td><td>${certTag(a.certificat)}</td><td>${cot}</td>
@@ -1886,8 +1888,17 @@ $("#impFile").addEventListener("change",async e=>{const f=e.target.files[0];e.ta
     for(const x of d.adherents||[]){const{id,...r}=x;if(!r.email)continue;await db.collection("anciens").doc(id).set({email:String(r.email).toLowerCase(),fiche:r});n++}
     if(d.config){const{annonce,prixKm,saison,regles}=d.config;await db.collection("config").doc("club").set(JSON.parse(JSON.stringify({...cfg,annonce,prixKm,saison,regles})))}
     m.textContent=n+" éléments importés ✓ (chaque adhérent retrouvera sa fiche en créant son compte avec la même adresse e-mail)"}catch(err){console.error(err);m.textContent="Import impossible : fichier invalide ou droits insuffisants."}});
-$("#btnBackup").addEventListener("click",()=>{const all={sauvegarde:new Date().toISOString(),adherents:adhs,validations:valids,evenements:Object.values(rawEv),benevolat:bens,voitures:cars,passagers:pass,inscrits:insc,config:cfg};
-  getCsv("sauvegarde-action12-"+today()+".json",JSON.stringify(all,null,1),m=>$("#mBak").textContent=m)});
+/* Sauvegarde : relit toutes les collections sur le serveur. Nouvelle collection = l'ajouter à SAUV (list : tableau avec id ; map : objet par id). */
+const SAUV={adherents:"list",validations:"map",evenements:"list",benevolat:"list",inscrits:"map",voitures:"map",passagers:"map",sorties:"list",gpx:"map",sortiesPart:"map",sondages:"list",sondVotes:"map",biblio:"list",biblioData:"map",idees:"list",pointage:"map",anciens:"map"};
+const SAUVN={adherents:"les adhérents",validations:"les paiements",evenements:"les événements",benevolat:"le bénévolat",inscrits:"les inscrits",voitures:"le covoiturage",passagers:"les passagers",sorties:"les sorties",gpx:"les parcours",sortiesPart:"les participants aux sorties",sondages:"les sondages",sondVotes:"les votes",biblio:"la bibliothèque",biblioData:"les fichiers de la bibliothèque",idees:"la boîte à idées",pointage:"le pointage",anciens:"les anciennes fiches",config:"les réglages"};
+$("#btnBackup").addEventListener("click",async()=>{const b=$("#btnBackup"),m=$("#mBak"),src={source:"server"},all={sauvegarde:new Date().toISOString()},ko=[];let n=0;
+  b.disabled=true;m.textContent="Préparation de la sauvegarde…";
+  await Promise.all([...Object.entries(SAUV).map(async([c,t])=>{try{const l=(await db.collection(c).get(src)).docs;n+=l.length;all[c]=t==="list"?l.map(x=>({...x.data(),id:x.id})):Object.fromEntries(l.map(x=>[x.id,x.data()]))}catch(e){console.error(c,e);ko.push(c)}}),
+    (async()=>{try{const[c,u]=await Promise.all(["club","bureau"].map(d=>db.collection("config").doc(d).get(src)));all.config=c.exists?c.data():{};all.bureau=u.exists?u.data():{}}catch(e){console.error("config",e);ko.push("config")}})()]);
+  b.disabled=false;
+  if(ko.length>Object.keys(SAUV).length){m.textContent="Sauvegarde impossible : vérifiez votre connexion et réessayez.";return}
+  if(ko.length)all.incomplete=ko;
+  getCsv("sauvegarde-action12-"+today()+(ko.length?"-incomplete":"")+".json",JSON.stringify(all,null,1),t=>m.textContent=t+(ko.length?" Attention, il manque : "+ko.map(c=>SAUVN[c]).join(", ")+". Réessayez.":" "+plu(n,"élément enregistré","éléments enregistrés")+"."))});
 function renderAnn(){const a=cfg.annonce||{},t=(a.texte||"").trim();$("#annonce").hidden=!t;$("#annBody").textContent=t;$("#annDate").textContent=a.le?"· "+fmt(a.le):"";
   if(document.activeElement!==$("#annTxt"))$("#annTxt").value=a.texte||""}
 function pubAnn(texte){db.collection("config").doc("club").set({...cfg,prixKm,annonce:{texte,le:today()}}).then(()=>$("#mAnn").textContent=texte?"Annonce publiée ✓":"Annonce effacée ✓").catch(()=>$("#mAnn").textContent="Échec, réessayez.")}
@@ -1976,7 +1987,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
     im.onerror=()=>$q("#mInv").textContent="Échec du téléchargement.";im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(src)});
 })();
 </script>
-<div id="instHelp" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:none;align-items:flex-end;justify-content:center;padding:12px"><div style="max-width:460px;width:100%;margin:0;background:#f4eddb;color:#12353b;border-radius:16px;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.3)"><h3 style="margin-top:0">📲 Installer l'appli sur votre téléphone</h3><div id="instTxt"></div><div class="row"><button type="button" class="main" id="instOk">J'ai compris</button></div></div></div>
+<div id="instHelp" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:none;align-items:flex-end;justify-content:center;padding:12px"><div style="max-width:460px;width:100%;margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.3)"><h3 style="margin-top:0">📲 Installer l'appli sur votre téléphone</h3><div id="instTxt"></div><div class="row"><button type="button" class="main" id="instOk">J'ai compris</button></div></div></div>
 <script>
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
 (function(){let dp=null;const b=document.getElementById("btnInstall"),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
