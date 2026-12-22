@@ -14,6 +14,7 @@
 <meta name="description" content="Application de gestion d'un club de course à pied : chaque coureur remplit sa fiche adhérent, déclare sa cotisation, répond aux événements et donne ses disponibilités pour les journées de bénévolat. Un espace bureau réservé affiche les tableaux de suivi. Aux couleurs du club : sarcelle profond et vert citron, avec le logo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<script>try{var z=+localStorage.getItem("a12.txt")||1;if(z>1&&z<2){document.documentElement.style.zoom=z;document.documentElement.style.setProperty("--z",z)}}catch(e){}</script>
 <style>
 /* VOICE: club associatif, direct et chaleureux, outil de tous les jours.
    IDEA: l'affiche du club : fond sarcelle profond, vert citron, logo du coureur.
@@ -118,7 +119,7 @@ pre,.scroll{overflow-x:auto}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.saved{animation:pop .5s}@keyframes pop{from{transform:scale(.9);opacity:0}}}
 /* ---- Mobile : bandeau compact, barre du bas, accueil, gros boutons ---- */
-#bnav,#plusSheet{display:none}
+.bnav,#plusSheet{display:none}
 .seg button{min-height:46px;padding:10px 18px;font-size:16px;font-weight:600}
 .home h2{margin-bottom:2px}
 .hItem{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
@@ -132,7 +133,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .hEmpty{color:var(--mute);margin:6px 0}
 #plusSheet{position:fixed;inset:0;z-index:50;background:rgba(18,53,59,.55);align-items:flex-end}
 #plusSheet:not([hidden]){display:flex}
-#plusSheet .sheet{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+#plusSheet .sheet{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:calc(80vh / var(--z,1));overflow:auto}
 #plusSheet .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #plusSheet a,#plusSheet button.pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;text-align:center;position:relative}
 #plusSheet .ic{font-size:24px;line-height:1}
@@ -148,16 +149,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   nav{margin-top:8px;gap:4px;align-items:flex-end}
   nav a{padding:8px 12px;min-height:38px;font-size:14px}
   nav .mini{font-size:13px;padding:6px 10px}
-  body.hasBnav #vC>.tabs,body.hasBnav #navC,body.hasBnav #acct{display:none!important}
+  body.hasBnav #vC>.tabs,body.hasBnav #vB>.tabs,body.hasBnav:not(.inB) #navC,body.inB #navB,body.hasBnav #acct{display:none!important}
   body.hasBnav main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-  body.hasBnav #bnav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;grid-template-columns:repeat(5,minmax(0,1fr));background:#12353b;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
-  #bnav a,#bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;color:#f4eddb;text-decoration:none;font-size:11.5px;font-weight:600;background:none;border:0;border-radius:12px;padding:4px 2px;position:relative;font-family:inherit}
-  #bnav .ic{font-size:22px;line-height:1}
-  #bnav [aria-current=true]{background:rgba(136,197,58,.15);color:var(--lime)}
-  #bnav .dot{position:absolute;top:4px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:#e8c477;color:#12353b;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
-  #vB>.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:0 4px 4px}
-  #vB>.tabs::-webkit-scrollbar{display:none}
-  #vB>.tabs a{flex:none;min-height:42px;padding:8px 14px}
+  body.hasBnav:not(.inB) #bnav,body.inB #bnavB{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;grid-template-columns:repeat(5,minmax(0,1fr));background:#12353b;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+  .bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;justify-content:center;color:#f4eddb;text-decoration:none;font-size:11.5px;font-weight:600;background:none;border:0;border-radius:12px;padding:4px 2px;position:relative;font-family:inherit}
+  .bnav .ic{font-size:22px;line-height:1}
+  .bnav [aria-current=true]{background:rgba(136,197,58,.15);color:var(--lime)}
+  .bnav .dot{position:absolute;top:4px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:#e8c477;color:#12353b;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
   .seg button{flex:1 1 auto;min-height:52px;font-size:17px}
 }
 .agDay{margin:14px 0 4px;font:800 18px/1.1 "Barlow Condensed",Barlow,sans-serif;color:var(--mute)}.agDay::first-letter{text-transform:uppercase}
@@ -206,6 +204,27 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 .calTog{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:var(--bg);margin:0 0 14px}
 .calTog a{display:inline-flex;align-items:center;justify-content:center;min-width:92px;min-height:44px;border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none}
 .calTog a[aria-current=true]{background:var(--lime);color:#12353b}
+/* Formulaires repliés : la liste d'abord */
+.addBox{margin:10px 0 6px}
+.addBox>summary{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:8px;background:var(--lime);border:1px solid var(--lime);color:#12353b;font-weight:600;cursor:pointer;list-style:none}
+.addBox>summary::-webkit-details-marker,.foldC>summary::-webkit-details-marker,.adhL>summary::-webkit-details-marker{display:none}
+.addBox[open]>summary{background:var(--card);border-color:var(--line);color:var(--ink);margin-bottom:14px}
+.addBox .addF,.addBox[open] .addT{display:none}.addBox[open] .addF{display:inline}
+.addMsg{display:block;min-height:0;margin:0 0 6px}.addMsg:empty{display:none}
+.foldC{border-top:1px solid var(--line);margin-top:18px}.foldC+.foldC{margin-top:0}
+.foldC>summary{display:flex;gap:10px;align-items:center;min-height:60px;cursor:pointer;list-style:none}
+.foldC>summary h2{flex:1;font-size:24px;margin:0}
+.foldC>summary::after,.adhL>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border-right:3px solid var(--mute);border-bottom:3px solid var(--mute);transform:rotate(45deg) translate(-3px,-3px)}
+.foldC[open]>summary::after,.adhL[open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+/* Adhérents sur téléphone : une ligne par personne, le détail au toucher */
+.adhN{margin-top:14px}.adhN thead{display:none}.adhN tr{display:block;padding:0}.adhN td{display:block;padding:0}.adhN td::before{content:none!important}
+.adhL>summary{display:flex;gap:10px;align-items:center;min-height:62px;padding:8px 0;cursor:pointer;list-style:none;font-size:16px}
+.adhL>summary>span{flex:1}
+.pst{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:13px;font-weight:600}.pst .ok{color:var(--ok)}.pst .no{color:var(--no)}.pst .warn{color:var(--warn)}
+.adhL{border-top:1px solid var(--line)}
+.adhD{display:grid;gap:10px;padding:2px 0 16px;font-size:15px}.adhD>div>small{display:block;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.row>input,.row>select{min-width:0!important;max-width:100%}}
+@media(max-width:760px){#q,#qGrp{width:100%!important}#kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}#bnavB{grid-template-columns:1fr 1fr 1fr 1.15fr .9fr!important}html.big body.hasBnav #btnInstall{display:none!important}}
 /* Inscription en 4 étapes */
 .stepC{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
 .stepC>summary{display:flex;gap:12px;align-items:center;min-height:64px;padding:12px 22px;cursor:pointer;list-style:none;border-radius:14px}
@@ -233,7 +252,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 <header class="hero">
   <div class="hero-in">
     <div>
-      <h1>Espace adhérents</h1>
+      <h1 id="heroT">Espace adhérents</h1>
       <p style="margin:2px 0 0;font-weight:600;opacity:.85">Saison <span id="saisonTxt">2026–2027</span><span id="bibNum"></span></p>
       <p class="heroLead">Entraînements, courses, bénévolat et inscription : tout le club au même endroit.</p>
     </div>
@@ -241,18 +260,26 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
   </div>
   <nav>
     <a href="#entrainements" id="navC">Espace coureur</a>
-    <a href="#bureau-entrainements" id="navB" hidden>Espace bureau</a>
-    <button type="button" id="btnInstall" class="mini" hidden style="margin-left:auto;background:#88c53a;color:#12353b;border-color:transparent">Installer l'appli</button>
+    <a href="#bureau-accueil" id="navB" hidden>Espace bureau</a>
+    <button type="button" id="btnAa" class="mini" style="margin-left:auto" aria-label="Taille du texte" title="Taille du texte">Aa</button>
+    <button type="button" id="btnInstall" class="mini" hidden style="background:#88c53a;color:#12353b;border-color:transparent">Installer l'appli</button>
     <span id="acct" hidden style="margin-left:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="acctMail" style="font-size:14px;opacity:.85"></span><button type="button" data-logout class="mini" style="background:rgba(0,0,0,.25);color:#f4eddb;border-color:transparent">Se déconnecter</button></span>
   </nav>
 </header>
 
-<nav id="bnav" aria-label="Navigation principale">
-  <a href="#entrainements" data-bt="entr"><span class="ic" aria-hidden="true">🏃</span>Entraîn.</a>
-  <a href="#benevolat" data-bt="ben"><span class="ic" aria-hidden="true">🤝</span>Bénévolat</a>
-  <a href="#courses" data-bt="course"><span class="ic" aria-hidden="true">🏅</span>Courses</a>
+<nav id="bnav" class="bnav" aria-label="Navigation principale">
+  <a href="#entrainements" data-bt="entr"><span class="ic" aria-hidden="true">🏃</span>Entraîn.<span class="dot" hidden></span></a>
+  <a href="#benevolat" data-bt="ben"><span class="ic" aria-hidden="true">🤝</span>Bénévolat<span class="dot" hidden></span></a>
+  <a href="#courses" data-bt="course"><span class="ic" aria-hidden="true">🏅</span>Courses<span class="dot" hidden></span></a>
   <a href="#sorties" data-bt="sortie"><span class="ic" aria-hidden="true">🗺️</span>Sorties</a>
   <button type="button" id="bnPlus" aria-haspopup="dialog" aria-expanded="false"><span class="ic" aria-hidden="true">☰</span>Plus<span class="dot" id="bnPlusNb" hidden></span></button>
+</nav>
+<nav id="bnavB" class="bnav" aria-label="Navigation du bureau">
+  <a href="#bureau-entrainements" data-bt="entr"><span class="ic" aria-hidden="true">🏃</span>Entraîn.</a>
+  <a href="#bureau-benevolat" data-bt="ben"><span class="ic" aria-hidden="true">🤝</span>Bénévolat</a>
+  <a href="#bureau-courses" data-bt="course"><span class="ic" aria-hidden="true">🏅</span>Courses</a>
+  <a href="#bureau-inscription" data-bt="insc"><span class="ic" aria-hidden="true">👥</span>Inscription</a>
+  <button type="button" id="bnPlusB" aria-haspopup="dialog" aria-expanded="false"><span class="ic" aria-hidden="true">☰</span>Plus<span class="dot" id="bnPlusBNb" hidden></span></button>
 </nav>
 <div id="plusSheet" hidden role="dialog" aria-modal="true" aria-label="Plus d'onglets">
   <div class="sheet">
@@ -266,7 +293,23 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       <a href="#inscription" data-bt="insc"><span class="ic" aria-hidden="true">📝</span>Inscription</a>
       <a href="#idees" data-bt="idee"><span class="ic" aria-hidden="true">💡</span>Boîte à idées</a>
       <a data-strava href="#" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🟠</span>Club Strava</a>
-      <a href="#bureau-entrainements" id="plBureau" hidden><span class="ic" aria-hidden="true">🗂️</span>Espace bureau</a>
+      <a href="#bureau-accueil" id="plBureau" hidden><span class="ic" aria-hidden="true">🗂️</span>Espace bureau</a>
+    </div>
+    <div class="grid3" id="plusGridB" hidden>
+      <a href="#bureau-accueil" data-bt="home"><span class="ic" aria-hidden="true">🏠</span>Accueil<span class="tag warn" id="plHomeNb" hidden></span></a>
+      <a href="#bureau-challenge" data-bt="chal"><span class="ic" aria-hidden="true">🏆</span>Challenge</a>
+      <a href="#bureau-statistiques" data-bt="stats"><span class="ic" aria-hidden="true">📈</span>Statistiques</a>
+      <a href="#bureau-weekend" data-bt="we"><span class="ic" aria-hidden="true">📰</span>Week-end</a>
+      <a href="#bureau-covoiturage" data-bt="cov"><span class="ic" aria-hidden="true">🚗</span>Covoiturage</a>
+      <a href="#bureau-sondages" data-bt="sond"><span class="ic" aria-hidden="true">📊</span>Sondages</a>
+      <a href="#bureau-bibliotheque" data-bt="bib"><span class="ic" aria-hidden="true">📚</span>Bibliothèque</a>
+      <a href="#bureau-idees" data-bt="idee"><span class="ic" aria-hidden="true">💡</span>Boîte à idées<span class="tag warn" id="plIdeeNb" hidden></span></a>
+      <a href="#bureau-inviter" data-bt="inv"><span class="ic" aria-hidden="true">✉️</span>Inviter</a>
+      <a href="#bureau-bilan" data-bt="ag"><span class="ic" aria-hidden="true">📋</span>Bilan AG</a>
+      <a href="#bureau-reglages" data-bt="regl"><span class="ic" aria-hidden="true">⚙️</span>Réglages</a>
+      <a href="#entrainements"><span class="ic" aria-hidden="true">🏃</span>Espace coureur</a>
+    </div>
+    <div class="grid3" style="margin-top:8px">
       <button type="button" class="pl" id="plInstall"><span class="ic" aria-hidden="true">📲</span>Installer l'appli</button>
       <button type="button" class="pl" data-logout><span class="ic" aria-hidden="true">🚪</span>Se déconnecter</button>
     </div>
@@ -298,9 +341,9 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
   <!-- ESPACE COUREUR -->
   <div id="vC" class="col" hidden>
     <div class="tabs" role="tablist">
-      <a role="tab" href="#entrainements" data-t="entr">Entraînements</a>
-      <a role="tab" href="#benevolat" data-t="ben">Bénévolat</a>
-      <a role="tab" href="#courses" data-t="course">Courses</a>
+      <a role="tab" href="#entrainements" data-t="entr">Entraînements <span class="tag warn" hidden></span></a>
+      <a role="tab" href="#benevolat" data-t="ben">Bénévolat <span class="tag warn" hidden></span></a>
+      <a role="tab" href="#courses" data-t="course">Courses <span class="tag warn" hidden></span></a>
       <a role="tab" href="#sorties" data-t="sortie">Sorties</a>
       <a role="tab" href="#covoiturage" data-t="cov">Covoiturage</a>
       <a role="tab" href="#calendrier" data-t="cal">Calendrier</a>
@@ -344,10 +387,10 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       <h2>Courses</h2>
       <p class="lead">Les courses où le club se retrouve : y serez-vous ?</p>
       <div id="lCourse"></div>
-      <h2 style="margin-top:24px">Mes résultats</h2>
+      <details class="foldC" style="margin-top:22px"><summary><h2>Mes résultats</h2><span class="tag warn" id="resNb" hidden></span></summary>
       <p class="lead">Après une course, indiquez votre temps et votre classement.</p>
-      <div id="lRes"></div>
-      <h2 style="margin-top:24px">Une course hors club ?</h2>
+      <div id="lRes"></div></details>
+      <details class="foldC"><summary><h2>Une course hors club ?</h2></summary>
       <p class="lead">Vous courez une course que le club ne propose pas ? Ajoutez-la ici avec votre temps : le bureau la verra dans les résultats.</p>
       <form id="fPerso" class="grid">
         <label class="full" id="persoWhoL">Pour qui<select name="who"></select></label>
@@ -359,7 +402,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
         <label>Classement<input name="place" type="number" min="1"></label>
         <div class="row full"><button class="main" type="submit">Ajouter la course</button><span class="msg" id="mPerso"></span></div>
       </form>
-      <div id="lPerso"></div>
+      <div id="lPerso"></div></details>
       <div class="fam phSend" data-phk="course" style="margin-top:20px" hidden><h3>📷 Envoyer mes photos au club</h3><p class="names" style="margin:4px 0 8px">Vos photos partent par e-mail à l'adresse du club : <b class="phMail"></b>. Merci de n'envoyer que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select class="phEv" style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir les photos<input type="file" class="phFiles" accept="image/*" multiple style="display:none"></label></div><div class="row"><button type="button" class="main phGo" disabled>Envoyer</button><button type="button" class="phCopy">Copier l'adresse du club</button><span class="msg phMsg"></span></div></div>
       <h2 style="margin-top:24px" hidden>Photos des courses</h2>
       <div class="fam" data-up hidden><h3>Ajouter des photos</h3><p class="names" style="margin:4px 0 8px">Ne publiez que des photos où chacun est d'accord pour apparaître.</p><div class="row" style="margin-top:0"><select data-upev style="width:auto;margin:0"></select><label class="paylink" style="cursor:pointer">Choisir des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-upfile style="display:none"></label><span class="msg" data-upmsg></span></div></div><p class="names" data-noup hidden>L'ajout de photos n'est pas disponible avec votre compte, mais vous pouvez voir celles des autres.</p>
@@ -513,10 +556,8 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 
   <!-- ESPACE BUREAU -->
   <div id="vB" hidden>
-    <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur.</p><textarea id="annTxt" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
-    <section class="card" id="annivCard"><h3>🎂 Anniversaires de la semaine <span class="names" id="annivLbl"></span></h3><div id="annivList"></div><span class="msg" id="mAnniv"></span></section>
-    <div class="kpis" id="kpis"></div>
     <div class="tabs" role="tablist">
+      <a role="tab" href="#bureau-accueil" data-t="home">Accueil <span id="homeNb" class="tag warn" hidden></span></a>
       <a role="tab" href="#bureau-entrainements" data-t="entr">Entraînements</a>
       <a role="tab" href="#bureau-courses" data-t="course">Courses</a>
       <a role="tab" href="#bureau-covoiturage" data-t="cov">Covoiturage</a>
@@ -533,8 +574,15 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       <a role="tab" href="#bureau-reglages" data-t="regl">Réglages</a>
     </div>
 
-    <section class="card" data-pane="entr">
+    <div data-pane="home">
+    <div class="kpis" id="kpis"></div>
+    <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur.</p><textarea id="annTxt" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
+    <section class="card" id="annivCard"><h3>🎂 Anniversaires de la semaine <span class="names" id="annivLbl"></span></h3><div id="annivList"></div><span class="msg" id="mAnniv"></span></section>
+    </div>
+
+    <section class="card" data-pane="entr" hidden>
       <h2>Entraînements</h2>
+      <details class="addBox"><summary><span class="addT">+ Ajouter un entraînement</span><span class="addF">Fermer</span></summary>
       <form id="fNewEntr" class="grid" data-cat="entr">
         <label class="full">Titre<input name="titre" required placeholder="Ex. Fractionné sur piste"></label>
         <label>Date<input name="date" type="date" required></label>
@@ -546,11 +594,13 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
         <label class="full">Note explicative (facultative)<textarea name="note" placeholder="Ex. Prévoir frontale, rendez-vous 10 minutes avant…"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter l'entraînement">Ajouter l'entraînement</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
       </form>
+      </details><span class="msg addMsg" role="status"></span>
       <div id="bEntr" style="margin-top:20px"></div>
     </section>
 
     <section class="card" data-pane="course" hidden>
       <h2>Courses</h2>
+      <details class="addBox"><summary><span class="addT">+ Ajouter une course</span><span class="addF">Fermer</span></summary>
       <form id="fNewCourse" class="grid" data-cat="course">
         <label class="full">Titre<input name="titre" required placeholder="Ex. Trail des Monts"></label>
         <label>Date<input name="date" type="date" required></label>
@@ -564,6 +614,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
         <label class="full">Note explicative (facultative)<textarea name="note" placeholder="Ex. Prévoir frontale, rendez-vous 10 minutes avant…"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter la course">Ajouter la course</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
       </form>
+      </details><span class="msg addMsg" role="status"></span>
       <div id="bCourse" style="margin-top:20px"></div>
       <h2 style="margin-top:24px">Résultats du club</h2>
       <div id="bRes"></div>
@@ -587,6 +638,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 
     <section class="card" data-pane="ben" hidden>
       <h2>Journées de bénévolat</h2>
+      <details class="addBox"><summary><span class="addT">+ Ajouter une journée</span><span class="addF">Fermer</span></summary>
       <form id="fNewBen" class="grid">
         <label class="full">Mission<input name="titre" required placeholder="Ex. Ravitaillement de la course du club"></label>
         <label>Date<input name="date" type="date" required></label>
@@ -599,6 +651,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
         <label class="full">Note explicative (rôle, tenue, matériel, contact…)<textarea name="note" placeholder="Ex. Rendez-vous 7 h 30 au parking, prévoir gilet jaune. Contact : Paul au 06…"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit" data-lbl="Ajouter la journée">Ajouter la journée</button><button type="button" data-cancel hidden>Annuler la modification</button><span class="msg"></span></div>
       </form>
+      </details><span class="msg addMsg" role="status"></span>
       <div id="bBen" style="margin-top:20px"></div>
       <h2 style="margin-top:24px">Compteur de la saison</h2>
       <p class="lead">Journées où chaque adhérent s'est déclaré disponible depuis le 1er septembre.</p>
@@ -608,6 +661,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
     <section class="card" data-pane="sond" hidden>
       <h2>Sondages</h2>
       <p class="lead">Posez une question aux adhérents. Ils votent dans leur onglet Sondages et voient les résultats en direct (sans les noms). Vous voyez qui a voté quoi.</p>
+      <details class="addBox"><summary><span class="addT">+ Nouveau sondage</span><span class="addF">Fermer</span></summary>
       <form id="fSond" class="grid fam">
         <label class="full">Question<input name="question" required maxlength="300" placeholder="Ex. Quelle date pour le repas du club ?"></label>
         <label class="full">Réponses possibles (une par ligne)<textarea name="options" rows="4" required placeholder="Samedi 16 janvier&#10;Samedi 23 janvier&#10;Samedi 30 janvier"></textarea></label>
@@ -616,12 +670,14 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
         <label class="full">Note explicative (facultatif)<textarea name="note" rows="2"></textarea></label>
         <div class="row full"><button class="main" type="submit">Publier le sondage</button><span class="msg" id="mSond"></span></div>
       </form>
+      </details><span class="msg addMsg" role="status"></span>
       <div id="bSond" style="margin-top:14px"></div>
     </section>
 
     <section class="card" data-pane="bib" hidden>
       <h2>Bibliothèque</h2>
       <p class="lead">Partagez les gazettes du club avec tous les adhérents : un fichier PDF (15 Mo maximum) ou un lien (Google Drive, Calameo…).</p>
+      <details class="addBox"><summary><span class="addT">+ Ajouter un document</span><span class="addF">Fermer</span></summary>
       <form id="fBib" class="grid">
         <label class="full">Titre<input name="titre" required placeholder="Ex. La Gazette n°12 · Hiver 2026"></label>
         <label>Date de parution<input name="date" type="date"></label>
@@ -631,6 +687,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
         <label class="full">Résumé (facultatif)<textarea name="desc" placeholder="Au sommaire : …"></textarea></label>
         <div class="row full" style="margin-top:0"><button class="main" type="submit">Ajouter à la bibliothèque</button><button type="button" id="bibCancel" hidden>Annuler la modification</button><span class="msg" id="mBib"></span></div>
       </form>
+      </details><span class="msg addMsg" role="status"></span>
       <div id="bBib" style="margin-top:20px"></div>
     </section>
 
@@ -732,14 +789,14 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       </div>
       <div class="row" style="margin:12px 0 0;gap:8px 18px"><span class="names">Afficher seulement :</span><label class="check"><input type="checkbox" id="onlyNew"> Nouveaux</label><label class="check"><input type="checkbox" id="onlyOld"> Pas réinscrits</label><label class="check"><input type="checkbox" id="onlyRgpd"> À supprimer (RGPD)</label><span class="msg" id="mDel"></span></div>
       <div class="row" id="secPendRow" hidden style="margin-top:4px"><span class="names" id="secPend"></span><button type="button" id="secAll">Valider toutes les demandes</button></div><span class="msg" id="mSec"></span>
-      <table class="stack"><thead><tr><th>Nom</th><th>Contact</th><th>Certificat</th><th>Cotisation</th><th>Bureau</th></tr></thead><tbody id="tbAdh"></tbody></table>
+      <table class="stack" id="tAdh"><thead><tr><th>Nom</th><th>Contact</th><th>Certificat</th><th>Cotisation</th><th>Bureau</th></tr></thead><tbody id="tbAdh"></tbody></table>
       <div style="margin-top:22px"></div>
       <div class="fam" style="margin-bottom:14px"><h3>Groupe WhatsApp</h3><p class="names" style="margin:4px 0 0">Les foyers pas encore ajoutés au groupe sont marqués « Nouveau ». <span id="waCount"></span></p>
         <div class="row"><button type="button" id="waCopy">Copier les contacts des nouveaux</button><button type="button" id="waCsv">Contacts pour le téléphone (CSV)</button><button type="button" class="main" id="waDone">Marquer comme ajoutés au groupe</button><span class="msg" id="mWa"></span></div></div>
       <div class="fam" style="margin-bottom:14px"><h3>Retirer des adhérents</h3><p class="names" style="margin:4px 0 0">Chaque ligne du tableau a un bouton « Retirer ». En début de saison, cochez « Pas réinscrits » au-dessus du tableau pour retirer ceux qui ne reviennent pas. Faites d'abord une sauvegarde, dans l'onglet Réglages.</p><p class="names" id="rgpdOld" style="margin:6px 0 0"></p></div>
     </section>
   </div>
-<div id="relBox" class="card" hidden style="position:fixed;inset:auto 12px 12px 12px;max-width:760px;max-height:85vh;overflow:auto;margin:auto;z-index:10;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--card);border:1px solid var(--line)">
+<div id="relBox" class="card" hidden style="position:fixed;inset:auto 12px 12px 12px;max-width:760px;max-height:calc(85vh / var(--z,1));overflow:auto;margin:auto;z-index:10;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--card);border:1px solid var(--line)">
   <div class="row" style="margin-top:0;justify-content:space-between"><h3 id="relTitle">Relancer</h3><button type="button" id="relClose">Fermer</button></div>
   <p class="names" id="relWho"></p>
   <label>Message<textarea id="relMsg" rows="4"></textarea></label>
@@ -811,26 +868,26 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={agenda:"cal",reglages:"regl",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={agenda:"cal",reglages:"regl",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",accueil:"home",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
 function show(){
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
-  let t=TABS[b?h.slice(7):h]||"entr";
+  const dft=b?"home":"entr";let t=TABS[b?h.slice(7):h]||dft;
   $("#vC").hidden=v!=="C"||!db;$("#vB").hidden=v!=="B"||!db;
   $("#navC").setAttribute("aria-current",v==="C"?"page":"false");
   $("#navB").setAttribute("aria-current",v==="B"?"page":"false");
-  const root=b?$("#vB"):$("#vC");if(!root.querySelector(`[data-pane="${t}"]`))t="entr";
+  const root=b?$("#vB"):$("#vC");if(!root.querySelector(`[data-pane="${t}"]`))t=dft;
   for(const a of root.querySelectorAll(".tabs a"))a.setAttribute("aria-selected",a.dataset.t===t);
   for(const s of root.querySelectorAll("[data-pane]"))s.hidden=s.dataset.pane!==t;
   if(!b){const li=h==="agenda";$("#calMois").hidden=li;$("#calListe").hidden=!li;for(const a of document.querySelectorAll("#calTog a"))a.setAttribute("aria-current",(a.dataset.cv==="liste")===li);
     $("#cdList").hidden=t!=="entr"&&t!=="course"}
-  document.body.classList.toggle("hasBnav",v==="C"&&!!db);
-  for(const a of document.querySelectorAll("#bnav [data-bt],#plusGrid [data-bt]"))a.setAttribute("aria-current",v==="C"&&a.dataset.bt===t);
-  {const pb=$("#bnPlus");if(pb)pb.setAttribute("aria-current",v==="C"&&!["entr","ben","course","sortie"].includes(t))}
-  if(typeof plusClose==="function")plusClose();
-  if(b){const a=root.querySelector(".tabs a[aria-selected=true]"),tb=a&&a.parentElement;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-(tb.clientWidth-a.offsetWidth)/2}
+  document.body.classList.toggle("hasBnav",!!db);document.body.classList.toggle("inB",b&&!!db);$("#heroT").textContent=b?"Espace bureau":"Espace adhérents";
+  for(const a of document.querySelectorAll("#bnav [data-bt],#plusGrid [data-bt]"))a.setAttribute("aria-current",!b&&a.dataset.bt===t);
+  for(const a of document.querySelectorAll("#bnavB [data-bt],#plusGridB [data-bt]"))a.setAttribute("aria-current",b&&a.dataset.bt===t);
+  $("#bnPlus").setAttribute("aria-current",!b&&!["entr","ben","course","sortie"].includes(t));$("#bnPlusB").setAttribute("aria-current",b&&!["entr","ben","course","insc"].includes(t));
+  plusClose();if(!b&&meLoaded)renderNb();
 }
-addEventListener("hashchange",show);
+addEventListener("hashchange",()=>{show();scrollTo(0,0)});
 
 /* ---------- Coureur ---------- */
 const PRIX=15;
@@ -1200,7 +1257,7 @@ function renderBib(){const l=biblio.slice().sort((a,b)=>String(b.date||b.ajoute)
   if(isBureau)$("#bBib").innerHTML=l.map(x=>bibCard(x,true)).join("")||'<p class="msg">La bibliothèque est vide. Ajoutez la première gazette ci-dessus.</p>'}
 const readB64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=ko;r.readAsDataURL(f)});
 function bibReset(){const f=$("#fBib");f.reset();bibEdit="";$("#bibCancel").hidden=true;f.querySelector("button[type=submit]").textContent="Ajouter à la bibliothèque"}
-$("#bibCancel").addEventListener("click",()=>{bibReset();$("#mBib").textContent=""});
+$("#bibCancel").addEventListener("click",()=>{bibReset();$("#mBib").textContent="";foldAdd($("#fBib"))});
 $("#fBib").addEventListener("submit",async e=>{e.preventDefault();const f=e.target.elements,m=$("#mBib"),fl=f.file.files[0],url=f.url.value.trim();
   const old=bibEdit?biblio.find(x=>x.id===bibEdit)||{}:{};if(!fl&&!url&&!old.chunks){m.textContent="Choisissez un fichier PDF ou indiquez un lien.";return}
   if(fl&&fl.size>15*1048576){m.textContent="Fichier trop gros (15 Mo maximum). Réduisez-le ou mettez un lien.";return}
@@ -1209,11 +1266,11 @@ $("#fBib").addEventListener("submit",async e=>{e.preventDefault();const f=e.targ
       for(let i=0;i<n;i++){await db.collection("biblioData").doc(id+"_"+i).set({d:b64.slice(i*CH,(i+1)*CH)});m.textContent=`Envoi du fichier… ${Math.round((i+1)/n*100)} %`}
       for(let i=n;i<(old.chunks||0);i++)await db.collection("biblioData").doc(id+"_"+i).delete();
       Object.assign(d,{nom:fl.name,taille:fl.size,chunks:n,mime:fl.type||"application/pdf"})}
-    await db.collection("biblio").doc(id).set(d);bibReset();m.textContent=old.id?"Modifié ✓":"Ajouté à la bibliothèque ✓"}
+    await db.collection("biblio").doc(id).set(d);bibReset();m.textContent="";foldAdd($("#fBib"),old.id?"Modifié ✓":"Ajouté à la bibliothèque ✓")}
   catch(err){console.error(err);m.textContent="Échec de l'envoi, réessayez."}});
 document.addEventListener("click",async e=>{const b=e.target.closest("button[data-bibget],button[data-bibedit],button[data-bibdel]");if(!b)return;
   if(b.dataset.bibedit){const x=biblio.find(v=>v.id===b.dataset.bibedit);if(!x)return;const f=$("#fBib");bibEdit=x.id;for(const k of["titre","date","cat","url","desc"])f.elements[k].value=x[k]||"";f.elements.file.value="";
-    $("#bibCancel").hidden=false;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";$("#mBib").textContent=x.chunks?"Laissez le fichier vide pour garder le PDF actuel.":"";f.scrollIntoView&&f.scrollIntoView({behavior:"smooth"});return}
+    $("#bibCancel").hidden=false;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";$("#mBib").textContent=x.chunks?"Laissez le fichier vide pour garder le PDF actuel.":"";openAdd(f);f.scrollIntoView&&f.scrollIntoView({behavior:"smooth"});return}
   if(b.dataset.bibdel){if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer la suppression";setTimeout(()=>{delete b.dataset.armed;b.textContent="Supprimer"},4000);return}
     const x=biblio.find(v=>v.id===b.dataset.bibdel);try{for(let i=0;i<((x&&x.chunks)||0);i++)await db.collection("biblioData").doc(x.id+"_"+i).delete();await db.collection("biblio").doc(b.dataset.bibdel).delete()}catch(err){console.error(err)}return}
   const x=biblio.find(v=>v.id===b.dataset.bibget);if(!x)return;const m=b.parentElement.querySelector("[data-bibmsg]");b.disabled=true;m.textContent="Chargement…";
@@ -1387,7 +1444,7 @@ var idees=[];
 $("#fIdee").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,t=f.elements.texte.value.trim();if(!t)return;const anon=f.elements.anonyme.checked,b=f.querySelector("button[type=submit]");
   const d={texte:t.slice(0,3000),cat:f.elements.cat.value,le:new Date().toISOString(),lu:false,nom:anon?"":myName(),email:anon?"":($("#acctMail").textContent||"").trim(),uid:anon?"":uid};
   b.disabled=true;try{await db.collection("idees").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(d);f.reset();$("#mIdee").textContent="Merci ! Votre message est bien arrivé au bureau ✓"}catch(err){console.error(err);$("#mIdee").textContent="Échec de l'envoi, réessayez."}b.disabled=false});
-function renderIdees(){const el=$("#lIdee");if(!el||!isBureau)return;const nb=idees.filter(x=>!x.lu).length,tg=$("#ideeNb");tg.hidden=!nb;tg.textContent=nb;
+function renderIdees(){const el=$("#lIdee");if(!el||!isBureau)return;const nb=idees.filter(x=>!x.lu).length,tg=$("#ideeNb");for(const e of[tg,$("#plIdeeNb"),$("#bnPlusBNb")]){e.hidden=!nb;e.textContent=nb}
   const l=idees.filter(x=>$("#ideeAll").checked||!x.lu).sort((a,b)=>String(b.le).localeCompare(String(a.le)));
   el.innerHTML=l.length?l.map(x=>`<div class="fam" style="margin:0 0 10px"><div class="row" style="margin-top:0;justify-content:space-between"><b>${esc(x.cat||"Idée")}${x.lu?' <span class="tag ok">Traité</span>':' <span class="tag warn">Nouveau</span>'}</b><span class="names">${esc(fmt(String(x.le||"").slice(0,10)))}</span></div>
     <p style="white-space:pre-line;margin:6px 0">${esc(x.texte)}</p><p class="names" style="margin:0">${x.nom?"De "+esc(x.nom):"Message anonyme"}</p>
@@ -1419,7 +1476,7 @@ function renderSondB(){const el=$("#bSond");if(!el||!isBureau)return;
 $("#fSond").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,opts=[...new Set(f.elements.options.value.split("\n").map(x=>x.trim()).filter(Boolean))].slice(0,12);
   if(opts.length<2){$("#mSond").textContent="Indiquez au moins deux réponses, une par ligne.";return}
   const d={question:f.elements.question.value.trim(),options:opts,multi:f.elements.multi.checked,fin:f.elements.fin.value||"",note:f.elements.note.value.trim(),clos:false,le:new Date().toISOString()};
-  try{await db.collection("sondages").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(d);f.reset();$("#mSond").textContent="Sondage publié ✓ Les coureurs le voient dans leur onglet Sondages."}catch(err){console.error(err);$("#mSond").textContent=err&&err.code==="permission-denied"?"Refusé par Firebase : publiez d'abord les nouvelles règles (Firestore → Règles).":"Échec, réessayez."}});
+  try{await db.collection("sondages").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(d);f.reset();$("#mSond").textContent="";foldAdd(f,"Sondage publié ✓ Les coureurs le voient dans leur onglet Sondages.")}catch(err){console.error(err);$("#mSond").textContent=err&&err.code==="permission-denied"?"Refusé par Firebase : publiez d'abord les nouvelles règles (Firestore → Règles).":"Échec, réessayez."}});
 document.addEventListener("click",async e=>{const b=e.target.closest("button[data-svote],button[data-sedit],button[data-sclos],button[data-sdel]");if(!b)return;
   if(b.dataset.sedit){sondEdit[b.dataset.sedit]=1;renderSond();return}
   if(b.dataset.svote){const id=b.dataset.svote,box=b.closest("[data-sform]"),ch=[...box.querySelectorAll("input:checked")].map(i=>+i.value),m=box.querySelector("[data-smsg]");
@@ -1435,7 +1492,7 @@ var annivMsg={};
 function renderAnniv(){const el=$("#annivList");if(!el||!isBureau)return;const t=pd(today()),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
   $("#annivLbl").textContent="(du "+days[0].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" au "+days[6].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+")";
   const l=[];for(const p of parts){if(p.anniv!==true)continue;const n=pd(p.naissance);if(!n)continue;const d=days.find(x=>x.getMonth()===n.getMonth()&&x.getDate()===n.getDate());if(d)l.push({p,d,age:d.getFullYear()-n.getFullYear()})}
-  l.sort((a,b)=>a.d-b.d);annivMsg={};
+  l.sort((a,b)=>a.d-b.d);annivMsg={};for(const e of[$("#homeNb"),$("#plHomeNb")]){e.hidden=!l.length;e.textContent="🎂 "+l.length}
   el.innerHTML=l.length?l.map(({p,d,age},i)=>{const pr=(p.prenom||"").trim()||fullName(p),jour=iso(d)===today()?"aujourd'hui":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     const msg=`🎂 Joyeux anniversaire ${pr} ! Toute l'équipe d'Action 12 te souhaite une belle journée${age<18?" et plein de belles foulées":" et encore plein de kilomètres de bonheur"} 🏃‍♂️💚`;annivMsg[i]=msg;
     let tel=String(p.tel||"").replace(/[^\d+]/g,"");if(tel.startsWith("0"))tel="33"+tel.slice(1);tel=tel.replace(/^\+/,"");
@@ -1486,8 +1543,8 @@ $("#posteAdd").addEventListener("click",()=>{$("#posteRows").insertAdjacentHTML(
 $("#posteRows").addEventListener("click",e=>{const b=e.target.closest("button[data-prm]");if(b)b.closest(".posteRow").remove()});
 
 /* ---------- Accueil « Aujourd'hui » + barre du bas ---------- */
-function plusClose(){const s=$("#plusSheet");if(s&&!s.hidden){s.hidden=true;$("#bnPlus").setAttribute("aria-expanded","false")}}
-$("#bnPlus").addEventListener("click",()=>{const s=$("#plusSheet");s.hidden=!s.hidden;$("#bnPlus").setAttribute("aria-expanded",String(!s.hidden));
+function plusClose(){const s=$("#plusSheet");if(s&&!s.hidden){s.hidden=true;for(const b of[$("#bnPlus"),$("#bnPlusB")])b.setAttribute("aria-expanded","false")}}
+for(const bt of[$("#bnPlus"),$("#bnPlusB")])bt.addEventListener("click",()=>{const s=$("#plusSheet"),B=bt.id==="bnPlusB";s.hidden=!s.hidden;bt.setAttribute("aria-expanded",String(!s.hidden));$("#plusGrid").hidden=B;$("#plusGridB").hidden=!B;
   $("#plBureau").hidden=!isBureau;$("#plMail").textContent=$("#acctMail").textContent;
   const ib=$("#btnInstall");$("#plInstall").hidden=!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone)||ib.style.display==="none"&&ib.hidden});
 $("#plusClose").addEventListener("click",plusClose);
@@ -1495,7 +1552,25 @@ $("#plusSheet").addEventListener("click",e=>{if(e.target.id==="plusSheet"||e.tar
 $("#plInstall").addEventListener("click",()=>{plusClose();$("#btnInstall").click()});
 addEventListener("keydown",e=>{if(e.key==="Escape")plusClose()});
 function renderHome(){if(!meLoaded)return;const sd=(typeof sondages!=="undefined"?sondages:[]).filter(x=>sondOpen(x)&&!sVotes[x.id+"_"+uid]);
-  const sn=$("#plSondNb"),pn=$("#bnPlusNb");sn.hidden=pn.hidden=!sd.length;sn.textContent=pn.textContent=sd.length}
+  const sn=$("#plSondNb"),pn=$("#bnPlusNb");sn.hidden=pn.hidden=!sd.length;sn.textContent=pn.textContent=sd.length;renderNb()}
+/* Pastilles : entraînements et courses sans réponse, journées de bénévolat pas encore vues (mémorisées sur l'appareil) */
+function benVu(add){const k="a12.benvu."+uid;try{const l=JSON.parse(localStorage.getItem(k)||"[]");if(add)localStorage.setItem(k,JSON.stringify([...new Set([...l,...add])].slice(-200)));return l}catch(e){benVu.m=[...(benVu.m||[]),...(add||[])];return benVu.m}}
+function aRepondre(x){const v=people().filter(p=>inGrp(x,p.o)).map(p=>(p.o.presences||{})[x.id]);return v.length>0&&!v.includes("oui")&&!v.every(Boolean)&&!capa(x).closed}
+function renderNb(){const up=upcoming(events),bn=upcoming(bens);if(!$("#vC").hidden&&!$("#benevolat").hidden&&bn.length)benVu(bn.map(x=>x.id));const vu=new Set(benVu());
+  const n={entr:up.filter(x=>cat(x)==="entr"&&aRepondre(x)).length,course:up.filter(x=>cat(x)==="course"&&aRepondre(x)).length,ben:bn.filter(x=>!vu.has(x.id)&&!people().some(p=>(p.o.benevolat||{})[x.id])).length};
+  const lb={entr:"Entraînements",course:"Courses",ben:"Bénévolat"};
+  for(const k in n){const a=$(`#bnav [data-bt="${k}"]`),d=a.querySelector(".dot"),t=$(`#vC>.tabs [data-t="${k}"] .tag`);for(const e of[d,t]){e.hidden=!n[k];e.textContent=n[k]||""}
+    a.setAttribute("aria-label",lb[k]+(n[k]?k==="ben"?" : "+plu(n[k],"nouvelle journée","nouvelles journées"):" : "+plu(n[k],"réponse")+" à donner":""))}
+  const past=events.filter(x=>cat(x)==="course"&&x.date<today()&&people().some(p=>(p.o.presences||{})[x.id]==="oui"&&!(p.o.resultats||{})[x.id])&&x.date>=seasonStart()).length;$("#resNb").hidden=!past;$("#resNb").textContent=past+" à compléter"}
+/* Taille du texte : normale, grande, très grande (mémorisée sur l'appareil) */
+const AAZ=[1,1.15,1.3],AAL=["normale","grande","très grande"];
+function aaSet(i,save){const h=document.documentElement,z=AAZ[i];h.style.zoom=z>1?z:"";h.style.setProperty("--z",z);h.classList.toggle("big",z>1);const b=$("#btnAa");b.textContent="Aa"+"+".repeat(i);b.dataset.i=i;b.setAttribute("aria-label","Taille du texte : "+AAL[i]+". Toucher pour changer.");b.title="Taille du texte : "+AAL[i];if(save)try{localStorage.setItem("a12.txt",z)}catch(e){}}
+$("#btnAa").addEventListener("click",()=>aaSet((+$("#btnAa").dataset.i+1)%AAZ.length,true));
+{let z=1;try{z=+localStorage.getItem("a12.txt")||1}catch(e){}aaSet(Math.max(0,AAZ.indexOf(z)))}
+/* Formulaires du bureau repliés sous un bouton « + » */
+function openAdd(f){const d=f.closest("details.addBox");if(d)d.open=true}
+function foldAdd(f,txt){const d=f.closest("details.addBox");if(!d)return;d.open=false;const m=d.nextElementSibling;m.textContent=txt||"";if(txt)setTimeout(()=>{if(m.textContent===txt)m.textContent=""},10000)}
+for(const d of document.querySelectorAll("details.addBox"))d.addEventListener("toggle",()=>{if(d.open){d.nextElementSibling.textContent="";return}const f=d.querySelector("form"),c=f.querySelector("[data-cancel],#bibCancel");if(c&&!c.hidden)c.click()});
 /* ---------- Agenda compact (icône « Agenda A12 ») ---------- */
 function agStatus(it){const ps=people();
   if(it.type==="entr"||it.type==="course"){const v=ps.map(p=>(p.o.presences||{})[it.id]);if(v.includes("oui"))return'<span class="tag ok">✓ J\'y vais</span>';if(v.length&&v.every(x=>x==="non"))return'<span class="tag">Je n\'y vais pas</span>';return'<span class="tag warn">À répondre</span>'}
@@ -1792,6 +1867,8 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
      return{a,e:tE.filter(e=>pr[e.id]==="oui").length,te:tE.length,c:pc.filter(c=>pr[c.id]==="oui").length,b:bs.filter(b=>b.date<t&&bv[b.id]).length}}).sort((x,y)=>y.e-x.e||y.c-x.c||y.b-x.b);
    assidRows=rows;$("#tbAssid").innerHTML=rows.map(r=>`<tr><td>${esc(fullName(r.a))}</td><td>${esc(secs(r.a).join(", "))}</td><td class="n">${r.e} / ${r.te}${r.te?` <span class="names">(${Math.round(r.e/r.te*100)} %)</span>`:""}</td><td class="n">${r.c}</td><td class="n">${r.b}</td></tr>`).join("")||'<tr><td colspan="5" class="msg">Aucun adhérent.</td></tr>'}
   $("#stBen").innerHTML=bs.length?bs.map(b=>{const n=nb(b),need=b.maxi?Math.max(n,1):Number(b.besoin)||1;return`<div class="hb" title="${esc(b.titre)} : ${n} / ${need}"><span>${esc(lbl(b.date)+" · "+b.titre)}</span><div class="bar"><i style="width:${Math.min(100,n/need*100)}%"></i></div><b>${n}/${need}</b></div>`}).join(""):'<p class="names">Rien pour le moment.</p>'}
+const adhOpen=new Set(),adhNar=matchMedia("(max-width:760px)");adhNar.addEventListener("change",()=>renderB());
+$("#tbAdh").addEventListener("toggle",e=>{const k=e.target.dataset.adhk;if(k)adhOpen[e.target.open?"add":"delete"](k)},true);
 function renderB(){
   if(!isBureau)return;
   renderCovB();
@@ -1805,10 +1882,12 @@ function renderB(){
   const total=vAdh.reduce((s,a)=>s+PRIX*(1+famOf(a).length),0);
   const nCert=parts.filter(a=>{const d=pd(a.certificat);if(!d)return false;d.setFullYear(d.getFullYear()+1);return d>=new Date()}).length;
   $("#kpis").innerHTML=[[parts.length,`adhérents (${plu(adhs.length,"foyer")})`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${plu(vAdh.length,"confirmé","confirmés")})`],[`${nCert}/${parts.length}`,"certificats valides"],[`${adhs.filter(h=>regOf(h)).length}/${adhs.length}`,"règlements signés (foyers)"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
-  $("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
-    const cot=regTag(a)+" "+(!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`));
-    return`<tr><td><b>${esc(fullName(a))}</b>${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Naissance : ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}</td><td>${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div></td><td>${certTag(a.certificat)}</td><td>${cot}</td>
-    <td>${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button></td></tr>`}).join(""):parts.length?'<tr><td colspan="5" class="msg">Personne ne correspond à cette recherche.</td></tr>':'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
+  $("#tAdh").classList.toggle("adhN",adhNar.matches);$("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
+    const cot=regTag(a)+" "+(!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:v.recu?`<span class="tag ok">${PRIX*a.nFoyer} € reçus</span>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`));
+    const tags=`${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}`,plus=`${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Naissance : ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}`,contact=`${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div>`,bur=`${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button>`;
+    if(adhNar.matches){const h=a.titulaire?a:adhs.find(z=>z.id===a.hid)||{},cd=pd(a.certificat),cok=cd?(cd.setFullYear(cd.getFullYear()+1),cd>=new Date()?1:0):-1,pill=(k,l)=>`<span class="${k>0?"ok":k?"no":"warn"}">${k>0?"✓":k?"✕":"!"} ${l}</span>`;
+      return`<tr><td colspan="5"><details class="adhL" data-adhk="${esc(a.key)}" ${adhOpen.has(a.key)?"open":""}><summary><span><b>${esc(fullName(a))}</b>${tags}<span class="pst">${pill(cok,"Certificat")}${pill(recuOk(vid)?1:a.paye?0:-1,"Cotisation")}${pill((a.titulaire?regOf(h):regCovers(h,a.mid))?1:-1,"Règlement")}</span></span></summary><div class="adhD">${plus?`<div>${plus}</div>`:""}${a.email||a.tel?`<div><small>Contact</small>${contact}</div>`:""}<div><small>Certificat</small>${certTag(a.certificat)}</div><div><small>Cotisation et règlement</small>${cot}</div><div>${bur}</div></div></details></td></tr>`}
+    return`<tr><td><b>${esc(fullName(a))}</b>${tags}${plus}</td><td>${contact}</td><td>${certTag(a.certificat)}</td><td>${cot}</td><td>${bur}</td></tr>`}).join(""):parts.length?'<tr><td colspan="5" class="msg">Personne ne correspond à cette recherche.</td></tr>':'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
   const sorted=l=>[...l].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[],sans:[]},tg=parts.filter(a=>inGrp(x,a));for(const a of tg){const r=(a.presences||{})[x.id];(g[r]||g.sans).push(fullName(a)+(r==="oui"&&(a.formats||{})[x.id]?" ("+a.formats[x.id]+")":""))}const op=plOpen[x.id];
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}
@@ -1864,17 +1943,17 @@ $("#tbAdh").addEventListener("change",e=>{const c=e.target.closest("input[data-v
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-del]");if(!b)return;
   if(b.dataset.armed){const[c,id]=b.dataset.del.split("/");db.collection(c).doc(id).delete().catch(console.error)}
   else{const o=b.textContent;b.dataset.armed="1";b.textContent="Confirmer la suppression";setTimeout(()=>{delete b.dataset.armed;b.textContent=o},4000)}});
-for(const d of document.querySelectorAll('#vB input[type=date]'))d.min=today();
+for(const d of document.querySelectorAll('#vB input[type=date]'))if(!d.closest("#fBib"))d.min=today();
 function resetForm(f){f.reset();if(f.id==="fNewBen")$("#posteRows").innerHTML="";delete f.dataset.edit;const b=f.querySelector("button[type=submit]");b.textContent=b.dataset.lbl;f.querySelector("[data-cancel]").hidden=true;for(const d of f.querySelectorAll("input[type=date]"))d.min=today()}
-function addForm(f,col,extra){f.querySelector("[data-cancel]").addEventListener("click",()=>{resetForm(f);f.querySelector(".msg").textContent=""});
+function addForm(f,col,extra){f.querySelector("[data-cancel]").addEventListener("click",()=>{resetForm(f);f.querySelector(".msg").textContent="";foldAdd(f)});
   f.addEventListener("submit",e=>{e.preventDefault();const d=formData(f);if(col==="benevolat"){d.postes=readPostes();if(d.postes.length&&!d.maxi)d.besoin=d.postes.reduce((t,q)=>t+q.besoin,0)}const ed=f.dataset.edit,id=ed||newId();const m=f.querySelector(".msg");
   const base=ed?(col==="evenements"?rawEv[ed]:bens.find(b=>b.id===ed))||{}:{};
-  const doc_={...base,...d,...extra,id};db.collection(col).doc(id).set(doc_).then(()=>{resetForm(f);m.textContent=ed?"Modifié ✓":"Ajouté ✓ L'invitation par e-mail est prête.";if(!ed)openInvite(col==="benevolat"?"b":"e",id,doc_)}).catch(err=>{console.error(err);m.textContent="Échec, réessayez."})})}
+  const doc_={...base,...d,...extra,id};db.collection(col).doc(id).set(doc_).then(()=>{resetForm(f);m.textContent="";foldAdd(f,ed?"Modifié ✓":"Ajouté ✓ L'invitation par e-mail est prête.");if(!ed)openInvite(col==="benevolat"?"b":"e",id,doc_)}).catch(err=>{console.error(err);m.textContent="Échec, réessayez."})})}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-edit]");if(!b)return;const[col,id]=b.dataset.edit.split("/");
   const d=col==="evenements"?rawEv[id]:bens.find(x=>x.id===id);if(!d)return;
   const f=col==="benevolat"?$("#fNewBen"):(cat(d)==="course"?$("#fNewCourse"):$("#fNewEntr"));
   for(const el of f.elements){if(!el.name)continue;if(el.type==="checkbox")el.checked=!!d[el.name];else el.value=d[el.name]??"";if(el.tagName==="SELECT"&&el.selectedIndex<0)el.selectedIndex=0;if(el.type==="date")el.min=""}
-  if(col==="benevolat")fillPostes(d.postes||[]);f.dataset.edit=id;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";f.querySelector("[data-cancel]").hidden=false;f.querySelector(".msg").textContent="Modification en cours";
+  if(col==="benevolat")fillPostes(d.postes||[]);f.dataset.edit=id;f.querySelector("button[type=submit]").textContent="Enregistrer les modifications";f.querySelector("[data-cancel]").hidden=false;f.querySelector(".msg").textContent="Modification en cours";openAdd(f);
   f.scrollIntoView({behavior:"smooth",block:"start"})});
 addForm($("#fNewEntr"),"evenements",{cat:"entr",type:"Entraînement"});addForm($("#fNewCourse"),"evenements",{cat:"course",type:"Course"});addForm($("#fNewBen"),"benevolat",{});
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-rescsv]");if(!b)return;const x=events.find(v=>v.id===b.dataset.rescsv);if(!x)return;flatten();
