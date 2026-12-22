@@ -67,7 +67,7 @@ button[disabled]{opacity:.5;cursor:default}
 @media print{body.printPoster *{visibility:hidden}body.printPoster #poster,body.printPoster #poster *{visibility:visible}body.printPoster #poster{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:none;width:100%;background:#fff}body.printPoster .qrBox{max-width:420px}}
 .check{display:flex;gap:10px;align-items:center;font-weight:600}
 .rgpd{background:rgba(136,197,58,.1);border:1px solid rgba(136,197,58,.45);border-radius:10px;padding:8px 12px;font-size:.92em}.rgpd summary{cursor:pointer;font-weight:700}.rgpd p{margin:6px 0}
-.check input{width:22px;height:22px;min-height:0;margin:0}
+.check input{flex:none;width:22px;height:22px;min-height:0;margin:0}
 .msg{font-size:14px;color:var(--mute)}
 .ev{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
 .ev:first-of-type{border-top:0}
@@ -722,7 +722,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       <div class="fam" style="margin-bottom:14px"><h3>Club Strava</h3><p class="names" style="margin:4px 0 0">Lien du club Strava affiché aux coureurs (onglet Challenge, Sorties et menu Plus) pour le classement des kilomètres.</p><form id="fStrava" class="row"><input name="url" type="url" placeholder="https://www.strava.com/clubs/…" style="flex:1;min-width:220px;margin:0"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mStrava"></span></form></div>
       <div class="fam" style="margin-bottom:14px"><h3>Changement de saison</h3><p class="names" style="margin:4px 0 0">En début de saison, passez à la suivante : les fiches et les familles sont gardées, les cotisations et les paiements repartent à zéro.</p>
         <div class="row"><button type="button" id="btnSaison"></button><span class="msg" id="mSaison"></span></div></div>
-      <div class="fam" style="margin-bottom:14px"><h3>Sauvegarde</h3><p class="names" style="margin:4px 0 0">Un fichier avec toutes les données de l'appli : adhérents, réponses, événements, bénévolat, sorties et parcours, covoiturage, sondages, bibliothèque, boîte à idées, pointage et réglages. À garder en lieu sûr, et à refaire avant un changement de saison ou un retrait d'adhérents. L'import, lui, remet les événements, le bénévolat et les fiches des adhérents.</p><div class="row"><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mBak"></span></div></div>
+      <div class="fam" style="margin-bottom:14px"><h3>Sauvegarde</h3><p class="names" style="margin:4px 0 0">Un fichier avec toutes les données de l'appli : adhérents, réponses, événements, bénévolat, sorties et parcours, covoiturage, sondages, bibliothèque, boîte à idées, pointage et réglages. À garder en lieu sûr, et à refaire avant un changement de saison ou un retrait d'adhérents. L'import vous montre d'abord ce qui manque dans l'appli, puis ne remet que ce que vous cochez.</p><div class="row"><button id="btnBackup">Sauvegarde complète</button><label class="paylink" style="cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)">Importer une sauvegarde<input type="file" accept="application/json,.json" id="impFile" style="display:none"></label><span class="msg" id="mBak"></span></div><div id="impBox" hidden></div></div>
     </section>
 
     <section class="card" data-pane="insc" hidden>
@@ -1881,13 +1881,52 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-resc
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rs=parts.filter(a=>(a.resultats||{})[x.id]).sort((p,r)=>toSec(p.resultats[x.id].temps)-toSec(r.resultats[x.id].temps));
   const csv=[["course","date","prenom","nom","naissance","format","temps","classement"].join(";"),...rs.map(a=>[q(x.titre),q(x.date),q(a.prenom),q(a.nom),q(a.naissance),q((a.formats||{})[x.id]),q(a.resultats[x.id].temps),q(a.resultats[x.id].place)].join(";"))].join("\n");
   const old=b.textContent;getCsv(("resultats "+x.titre+" "+x.date).replace(/[^\p{L}\p{N} _-]+/gu,"").trim().replace(/\s+/g,"-")+".csv",csv,m=>{b.textContent=m;setTimeout(()=>b.textContent=old,3000)})});
-$("#impFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("#mBak");
-  try{const d=JSON.parse(await f.text());let n=0;
-    for(const x of d.evenements||[]){const{id,...r}=x;await db.collection("evenements").doc(id).set({...r,id});n++}
-    for(const x of d.benevolat||[]){const{id,...r}=x;await db.collection("benevolat").doc(id).set({...r,id});n++}
-    for(const x of d.adherents||[]){const{id,...r}=x;if(!r.email)continue;await db.collection("anciens").doc(id).set({email:String(r.email).toLowerCase(),fiche:r});n++}
-    if(d.config){const{annonce,prixKm,saison,regles}=d.config;await db.collection("config").doc("club").set(JSON.parse(JSON.stringify({...cfg,annonce,prixKm,saison,regles})))}
-    m.textContent=n+" éléments importés ✓ (chaque adhérent retrouvera sa fiche en créant son compte avec la même adresse e-mail)"}catch(err){console.error(err);m.textContent="Import impossible : fichier invalide ou droits insuffisants."}});
+/* Import : compare le fichier à l'appli, montre ce qui manque, puis remet ce qui est coché. La liste du bureau n'est jamais importée (elle donne des droits). */
+const IMPG=[["fiches","Fiches des adhérents, réponses et paiements",["adherents","validations","inscrits","anciens"]],["evts","Événements, bénévolat et pointage",["evenements","benevolat","pointage"]],["sort","Sorties et parcours",["sorties","gpx","sortiesPart"]],["cov","Covoiturage",["voitures","passagers"]],["sond","Sondages et votes",["sondages","sondVotes"]],["bib","Bibliothèque",["biblioData","biblio"]],["idees","Boîte à idées",["idees"]],["regl","Réglages du club",["config"]]];
+let imp=null;const mailOf=x=>String((x&&x.email)||"").trim().toLowerCase();
+function impRows(d,c){const v=d[c],l=Array.isArray(v)?v.map(x=>[x&&x.id,x]):v&&typeof v==="object"?Object.entries(v):[];
+  return l.filter(([id,x])=>typeof id==="string"&&id&&!id.includes("/")&&x&&typeof x==="object").map(([id,x])=>{if(SAUV[c]!=="list")return{id,data:x};const{id:_,...o}=x;return{id,data:["evenements","benevolat","sorties"].includes(c)?{...o,id}:o}})}
+/* Ce qu'il faut écrire, groupe par groupe, selon les cases cochées */
+function impPlan(){const{d,cur,mails,same,all,on}=imp,R=c=>impRows(d,c),has=(c,id)=>cur[c].has(id),out={},put=(g,c,l)=>out[g].push(...l.map(x=>({c,...x})));for(const[g]of IMPG)out[g]=[];
+  if(!same)put("fiches","anciens",R("adherents").filter(x=>mailOf(x.data)&&!mails.has(mailOf(x.data))&&(all||!has("anciens",x.id))).map(x=>({id:x.id,data:{email:mailOf(x.data),fiche:x.data}})));
+  const adh=same?R("adherents").filter(x=>has("adherents",x.id)?all:!mails.has(mailOf(x.data))):[],back=new Set(on.has("fiches")?adh.map(x=>x.id):[]),bm=new Set(adh.map(x=>mailOf(x.data)));
+  if(same){put("fiches","adherents",adh);const who=id=>has("adherents",id)||back.has(id);
+    for(const[g,c]of[["fiches","validations"],["fiches","inscrits"],["sort","sortiesPart"],["cov","voitures"],["cov","passagers"]])put(g,c,R(c).filter(x=>who(x.id)&&(all||!has(c,x.id))));
+    put("fiches","anciens",R("anciens").filter(x=>!has("anciens",x.id)&&!mails.has(mailOf(x.data))&&!bm.has(mailOf(x.data))));
+    for(const[g,c]of[["evts","pointage"],["sort","sorties"],["sond","sondages"],["bib","biblio"],["idees","idees"]])put(g,c,R(c).filter(x=>all||!has(c,x.id)));
+    put("sond","sondVotes",R("sondVotes").filter(x=>!has("sondVotes",x.id)));
+    const sid=new Set(out.sort.filter(x=>x.c==="sorties").map(x=>x.id)),bid=new Set(out.bib.map(x=>x.id));
+    put("sort","gpx",R("gpx").filter(x=>sid.has(x.id)));put("bib","biblioData",R("biblioData").filter(x=>bid.has(x.id.replace(/_\d+$/,""))))}
+  for(const c of["evenements","benevolat"])put("evts",c,R(c).filter(x=>all||!has(c,x.id)));
+  const cf=Object.entries(d.config&&typeof d.config==="object"?d.config:{}).filter(([k,v])=>v!=null&&(same||["annonce","prixKm","saison","regles"].includes(k))&&(all?JSON.stringify(v)!==JSON.stringify(cur.config[k]):!(k in cur.config)));
+  if(cf.length)out.regl=[{c:"config",id:"club",data:Object.fromEntries(cf)}];
+  return out}
+const impName=x=>x.c==="adherents"?fullName(x.data):x.c==="anciens"?fullName(x.data.fiche||{}):["evenements","benevolat","sorties","biblio"].includes(x.c)?x.data.titre:x.c==="sondages"?x.data.question:"";
+function renderImp(){const b=$("#impBox");b.hidden=!imp;if(!imp){b.innerHTML="";return}
+  const p=impPlan(),t=new Date(imp.d.sauvegarde),ok=!isNaN(t),n=IMPG.reduce((s,[g])=>s+(imp.on.has(g)?p[g].length:0),0),tot=IMPG.reduce((s,[g])=>s+p[g].length,0);
+  const rows=IMPG.map(([g,l])=>{const x=p[g],nm=[...new Set(x.map(impName).map(v=>String(v||"").trim()).filter(Boolean))],q=x.length?(g==="regl"?plu(Object.keys(x[0].data).length,"réglage"):plu(x.length,"élément"))+" à remettre"+(nm.length?" : "+nm.slice(0,4).join(", ")+(nm.length>4?" et "+plu(nm.length-4,"autre"):""):""):"rien à remettre";
+    return `<label class="check" style="margin:10px 0"><input type="checkbox" data-impg="${g}" ${x.length&&imp.on.has(g)?"checked":""} ${x.length?"":"disabled"}><span>${l}<br><span class="names" style="font-weight:400">${esc(q)}</span></span></label>`}).join("");
+  b.innerHTML=`<div class="notice" style="padding:14px 16px;margin-top:14px"><h3>${ok?"Sauvegarde du "+t.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+" à "+hF(String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")):"Sauvegarde sans date"}</h3>
+    ${(Array.isArray(imp.d.incomplete)&&imp.d.incomplete.length)?`<p class="names">Cette sauvegarde est incomplète. Il y manque : ${esc(imp.d.incomplete.map(c=>SAUVN[c]||c).join(", "))}.</p>`:""}
+    ${tot?"":`<p style="margin:8px 0">Rien ne manque : tout ce que contient cette sauvegarde est déjà dans l'appli.</p>`}${rows}
+    <label class="check" style="margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)"><input type="checkbox" id="impAll" ${imp.all?"checked":""}><span>Remplacer aussi ce qui existe déjà<br><span class="names" style="font-weight:400">Les réponses et les modifications faites depuis cette sauvegarde seront perdues. Faites d'abord une sauvegarde d'aujourd'hui.</span></span></label>
+    <p class="names">La liste des membres du bureau n'est pas modifiée. Les adhérents retirés depuis la sauvegarde reviennent si leur case est cochée.</p>
+    <div class="row"><button type="button" class="main" id="impGo" ${n?"":"disabled"}>${imp.all?"Remplacer par la sauvegarde":"Remettre ce qui manque"}</button><button type="button" id="impNo">Annuler</button></div></div>`}
+$("#impFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("#mBak");imp=null;renderImp();m.textContent="Lecture de la sauvegarde…";let d;
+  try{d=JSON.parse(await f.text());if(!d||typeof d!=="object"||!["adherents","evenements","benevolat"].some(c=>Array.isArray(d[c])))throw 0}catch(err){m.textContent="Ce fichier n'est pas une sauvegarde de l'appli. Choisissez un fichier « sauvegarde-action12-….json »."; return}
+  try{const src={source:"server"},cur={},mails=new Set(),cs=Object.keys(SAUV).filter(c=>c!=="gpx"&&c!=="biblioData");
+    await Promise.all([...cs.map(async c=>{const l=(await db.collection(c).get(src)).docs;cur[c]=new Set(l.map(x=>x.id));if(c==="adherents")for(const x of l){const k=mailOf(x.data());if(k)mails.add(k)}}),(async()=>{const c=await db.collection("config").doc("club").get(src);cur.config=c.exists?c.data():{}})()]);
+    imp={d,cur,mails,all:false,on:new Set(IMPG.map(g=>g[0])),same:"anciens"in d||impRows(d,"adherents").some(x=>cur.adherents.has(x.id))};m.textContent="";renderImp();$("#impBox").scrollIntoView({behavior:"smooth",block:"nearest"})}
+  catch(err){console.error(err);m.textContent="Import impossible : vérifiez votre connexion et réessayez."}});
+$("#impBox").addEventListener("change",e=>{if(!imp)return;const c=e.target;if(c.id==="impAll")imp.all=c.checked;else if(c.dataset.impg)imp.on[c.checked?"add":"delete"](c.dataset.impg);const k=c.id?"#impAll":`[data-impg="${c.dataset.impg}"]`;renderImp();const n=$("#impBox "+k);if(n)n.focus()});
+$("#impBox").addEventListener("click",async e=>{if(!imp)return;if(e.target.id==="impNo"){imp=null;renderImp();$("#mBak").textContent="Import annulé, rien n'a changé.";return}
+  if(e.target.id!=="impGo")return;const m=$("#mBak"),p=impPlan(),todo=IMPG.filter(([g])=>imp.on.has(g)).flatMap(([g,,cs])=>cs.map(c=>p[g].filter(x=>x.c===c))).filter(l=>l.length),tot=todo.reduce((s,l)=>s+l.length,0),ko={},bad=new Set();let n=0,denied=false;
+  for(const x of $("#impBox").querySelectorAll("button,input"))x.disabled=true;
+  for(const l of todo){const w=l[0].c==="biblioData"?2:10;for(let i=0;i<l.length;i+=w){m.textContent=`Remise en place… ${i+n} sur ${tot}`;
+      await Promise.all(l.slice(i,i+w).map(async x=>{try{if(x.c==="biblio"&&bad.has(x.id))throw new Error("fichier incomplet");await db.collection(x.c).doc(x.id).set(x.c==="config"?{...imp.cur.config,...x.data}:x.data)}
+        catch(err){console.error(x.c,x.id,err);ko[x.c]=(ko[x.c]||0)+1;if(err&&err.code==="permission-denied")denied=true;if(x.c==="biblioData")bad.add(x.id.replace(/_\d+$/,""))}}))}n+=l.length}
+  const k=Object.keys(ko),kn=k.reduce((s,c)=>s+ko[c],0);imp=null;renderImp();
+  m.textContent=(tot-kn?plu(tot-kn,"élément remis","éléments remis")+" en place ✓":"Rien n'a été remis.")+(kn?` ${plu(kn,"élément refusé","éléments refusés")} (${k.map(c=>SAUVN[c]).join(", ")})`+(denied?" : les nouvelles règles Firebase ne sont pas encore publiées.":". Réessayez."):"")});
 /* Sauvegarde : relit toutes les collections sur le serveur. Nouvelle collection = l'ajouter à SAUV (list : tableau avec id ; map : objet par id). */
 const SAUV={adherents:"list",validations:"map",evenements:"list",benevolat:"list",inscrits:"map",voitures:"map",passagers:"map",sorties:"list",gpx:"map",sortiesPart:"map",sondages:"list",sondVotes:"map",biblio:"list",biblioData:"map",idees:"list",pointage:"map",anciens:"map"};
 const SAUVN={adherents:"les adhérents",validations:"les paiements",evenements:"les événements",benevolat:"le bénévolat",inscrits:"les inscrits",voitures:"le covoiturage",passagers:"les passagers",sorties:"les sorties",gpx:"les parcours",sortiesPart:"les participants aux sorties",sondages:"les sondages",sondVotes:"les votes",biblio:"la bibliothèque",biblioData:"les fichiers de la bibliothèque",idees:"la boîte à idées",pointage:"le pointage",anciens:"les anciennes fiches",config:"les réglages"};
