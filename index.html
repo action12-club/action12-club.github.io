@@ -11,7 +11,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Action 12">
-<meta name="description" content="Application de gestion d'un club de course à pied : chaque coureur remplit sa fiche adhérent, déclare sa cotisation, répond aux événements et donne ses disponibilités pour les journées de bénévolat. Un espace bureau réservé affiche les tableaux de suivi. Aux couleurs du club : sarcelle profond et vert citron, avec le logo.">
+<meta name="description" content="Club de trail à Laissac, en Aveyron : école de trail, biathlon trail, laser run, sport santé et sorties en joëlette. Activités, horaires et inscription.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Action 12, club de trail en Aveyron">
+<meta property="og:description" content="Club de trail à Laissac, en Aveyron : école de trail, biathlon trail, laser run, sport santé et sorties en joëlette. Activités, horaires et inscription.">
+<meta property="og:url" content="https://action12-club.github.io/">
+<meta property="og:image" content="https://action12-club.github.io/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <script>try{var z=+localStorage.getItem("a12.txt")||1;if(z>1&&z<2){document.documentElement.style.zoom=z;document.documentElement.style.setProperty("--z",z)}}catch(e){}</script>
@@ -245,6 +251,55 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
   #vC .seg button{padding:10px;font-size:16px}
   .calTog{display:flex}.calTog a{flex:1}
 }
+/* Découvrir le club */
+.dcHero{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#12353b,#1b4a4c 70%,#24553f);padding:30px 28px 104px;margin-bottom:22px}
+.dcHero h2{font-size:clamp(38px,6.4vw,64px);line-height:.98;max-width:15ch;margin:0 0 14px;color:#f4eddb}
+.dcHero p{max-width:54ch;margin:0;font-size:18px;color:#dfe6d8}
+.dcHero .row{position:relative;z-index:1;margin-top:20px}
+.dcHero svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:92px;display:block}
+.dcNb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin:0 0 20px;padding:0 6px}
+.dcNb div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.dcNb dd{margin:0;font:800 clamp(34px,5vw,46px)/1 "Barlow Condensed",Barlow,sans-serif;color:var(--lime)}
+.dcNb dt{font-size:15px;color:var(--mute)}
+.dcT{list-style:none;margin:14px 0 0;padding:0}
+.dcT li{position:relative;padding:0 0 20px 34px}
+.dcT li:last-child{padding-bottom:0}
+.dcT li::before{content:"";position:absolute;left:3px;top:6px;width:13px;height:13px;background:var(--lime);transform:rotate(45deg);border-radius:2px}
+.dcT li:not(:last-child)::after{content:"";position:absolute;left:9px;top:26px;bottom:-2px;border-left:2px dashed var(--line)}
+.dcT h3{margin:0 0 4px}.dcT p{margin:0;max-width:66ch}
+.dcQ{border:0;margin:0 0 18px;padding:0}
+.dcQ legend{font-weight:600;font-size:17px;padding:0;margin-bottom:8px}
+.dcQ div{display:flex;flex-wrap:wrap;gap:8px}
+.dcQ button{min-height:48px;text-align:left}
+.dcQ button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#12353b}
+#dcRes{background:var(--bg);border:2px solid var(--lime);border-radius:14px;padding:16px 18px}
+#dcRes h3{font-size:26px}
+.dcA{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}
+.dcA article{padding:18px 0;border-top:1px solid var(--line)}
+.dcA h3{margin-bottom:2px}.dcA p{margin:4px 0 0}
+.dcS{list-style:none;margin:10px 0 0;padding:0}
+.dcS li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between;padding:6px 0}
+.dcS b{display:block}.dcS span{flex:1 1 190px}.dcS small{display:block;font-size:14px;color:var(--mute)}
+.dcS button{flex:none}
+#fEssai textarea{min-height:168px}
+.dcLoin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 34px}
+.dcLoin{margin-top:12px}.dcLoin p{margin:4px 0 0}
+body.visD #btnInstall{display:none!important}
+.dcHero .row a{color:#f4eddb;font-weight:600;padding:10px 6px;text-underline-offset:3px}
+@media(min-width:761px){
+  .dcT{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px}
+  .dcT li{padding:30px 0 0}
+  .dcT li:not(:last-child)::after{left:28px;right:-20px;top:12px;bottom:auto;border-left:0;border-top:2px dashed var(--line)}
+}
+@media(max-width:760px){
+  .dcHero{padding:22px 18px 88px}.dcHero h2{font-size:40px}.dcHero p{font-size:17px}.dcHero .row button{flex:1 1 auto}.dcHero svg{height:74px}
+  .dcNb{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+  .dcA,.dcLoin{grid-template-columns:minmax(0,1fr)}
+  #dcEv{display:grid;grid-template-columns:minmax(0,1fr);margin-inline:0!important;padding:0}#fEssai textarea{min-height:236px}
+  .dcQ button{flex:1 1 auto;text-align:center}
+  .lg{display:none}
+  html.big body.vis #btnInstall{display:none!important}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -259,6 +314,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
     <img class="logo" src="logo.jpg" alt="Logo Action 12 Aveyron" width="520" height="270">
   </div>
   <nav>
+    <a href="#decouvrir" id="navD" hidden>Découvrir<span class="lg"> le club</span></a>
     <a href="#entrainements" id="navC">Espace coureur</a>
     <a href="#bureau-accueil" id="navB" hidden>Espace bureau</a>
     <button type="button" id="btnAa" class="mini" style="margin-left:auto" aria-label="Taille du texte" title="Taille du texte">Aa</button>
@@ -292,6 +348,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       <a href="#bibliotheque" data-bt="bib"><span class="ic" aria-hidden="true">📚</span>Bibliothèque</a>
       <a href="#inscription" data-bt="insc"><span class="ic" aria-hidden="true">📝</span>Inscription</a>
       <a href="#idees" data-bt="idee"><span class="ic" aria-hidden="true">💡</span>Boîte à idées</a>
+      <a href="#decouvrir" data-bt="dec"><span class="ic" aria-hidden="true">👋</span>Découvrir le club</a>
       <a data-strava href="#" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🟠</span>Club Strava</a>
       <a href="#bureau-accueil" id="plBureau" hidden><span class="ic" aria-hidden="true">🗂️</span>Espace bureau</a>
     </div>
@@ -338,6 +395,74 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
   <div id="loading" class="notice">Chargement…</div>
   <div id="nodb" class="notice" hidden><h3>Connexion impossible</h3><p class="lead">Connectez-vous à votre compte pour remplir votre fiche. Si le problème persiste, prévenez le bureau.</p></div>
 
+  <!-- DÉCOUVRIR LE CLUB : visible sans compte. Une fois connecté, #dec est déplacé dans l'espace coureur (voir show) -->
+  <div id="vD" hidden>
+  <div id="dec" data-pane="dec">
+    <section class="dcHero">
+      <h2>Courir, et aider les autres à courir</h2>
+      <p>À Laissac, en Aveyron, Action 12 réunit coureurs et bénévoles autour du trail, du tir laser, du sport santé et des sorties en joëlette. Débutant ou habitué des ultras, il y a une séance pour vous.</p>
+      <div class="row"><button type="button" class="main" data-dcgo="dcEssai">Je viens essayer</button><button type="button" data-dcgo="dcQuiz">Quelle activité est faite pour moi ?</button><a href="#creer-compte" data-dcjoin>Créer mon compte</a></div>
+      <svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 78 70 66 130 72 210 44 260 54 330 26 390 40 450 34 540 62 620 50 690 70 770 38 820 46 900 12 960 30 1030 22 1110 52 1200 40V100H0Z" fill="rgba(136,197,58,.16)"/><path d="M0 78 70 66 130 72 210 44 260 54 330 26 390 40 450 34 540 62 620 50 690 70 770 38 820 46 900 12 960 30 1030 22 1110 52 1200 40" fill="none" stroke="#88c53a" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+    </section>
+    <dl class="dcNb">
+      <div><dt>membres, coureurs et bénévoles</dt><dd>près de 80</dd></div>
+      <div><dt>d'activités par semaine</dt><dd>6 jours</dd></div>
+      <div><dt>pour courir avec un handicap</dt><dd>4 joëlettes</dd></div>
+      <div><dt>la saison, licence comprise</dt><dd>15 €</dd></div>
+    </dl>
+
+    <section class="card">
+      <h2>Notre histoire</h2>
+      <ol class="dcT">
+        <li><h3>2001 : un trail pour des enfants malades du cœur</h3><p>Action 12 naît à Séverac-l'Église pour organiser le Tripou-Trail et soutenir l'Association Nationale des Cardiaques Congénitaux.</p></li>
+        <li><h3>Les joëlettes : le trail pour tout le monde</h3><p>Le club finance des joëlettes, ces fauteuils tout-terrain menés par des coureurs, puis fait participer des enfants et des adultes en situation de handicap à un trail : une première en France. L'aventure dure quinze ans, et le club a aujourd'hui ses propres joëlettes.</p></li>
+        <li><h3>Aujourd'hui : une école de trail et deux grands rendez-vous</h3><p>Deux salariés, Étienne et Lise, font vivre le club toute l'année. Les bénévoles, eux, font tourner la Trans Aubrac et le Laissac Biathlon Trail.</p></li>
+      </ol>
+      <div class="cdGrid" id="dcEv" style="margin:18px 0 0"></div>
+    </section>
+
+    <section class="card" id="dcQuiz">
+      <h2>Quelle activité est faite pour moi ?</h2>
+      <p class="lead">Trois questions, et l'appli vous propose une séance.</p>
+      <fieldset class="dcQ" data-dcq="age"><legend>C'est pour quelqu'un de…</legend><div></div></fieldset>
+      <fieldset class="dcQ" data-dcq="envie"><legend>Avec surtout l'envie de…</legend><div></div></fieldset>
+      <fieldset class="dcQ" data-dcq="jour"><legend>Et plutôt libre…</legend><div></div></fieldset>
+      <div id="dcRes" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>Les activités et leurs horaires</h2>
+      <p class="lead">Les séances partent de l'Espace Sport Nature, à Laissac.</p>
+      <div class="dcA" id="dcAct"></div>
+    </section>
+
+    <section class="card" id="dcEssai">
+      <h2>Je viens essayer</h2>
+      <p class="lead">Dites-nous quelle séance vous tente. Le club vous répond pour fixer la date et les conditions de l'essai.</p>
+      <form id="fEssai" class="grid">
+        <label class="full">Séance<select name="seance"></select></label>
+        <label>Prénom et nom<input name="nom" autocomplete="name" maxlength="80"></label>
+        <label>Téléphone, pour vous rappeler (facultatif)<input name="tel" type="tel" autocomplete="tel" maxlength="30"></label>
+        <label>C'est pour<select name="qui"><option value="moi">moi</option><option value="enfant">mon enfant</option><option value="autre">une autre personne</option></select></label>
+        <label>Âge de la personne (facultatif)<input name="age" type="number" inputmode="numeric" min="3" max="110"></label>
+        <label class="full">Votre message, prêt à envoyer<textarea id="dcMsg" readonly></textarea></label>
+      </form>
+      <div class="row" id="dcSend"></div>
+      <p class="msg" id="mEssai" aria-live="polite" style="margin:10px 0 0"></p>
+      <p class="names" style="margin:10px 0 0">L'appli n'enregistre rien : votre message part seulement quand vous l'envoyez.</p>
+    </section>
+
+    <section class="card">
+      <h2>Venir et adhérer</h2>
+      <div class="dcLoin">
+        <div><h3>Où nous trouver</h3><p>Espace Sport Nature, avenue de la Plaine, 12310 Laissac-Séverac l'Église.</p><p><a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Espace%20Sport%20Nature%2C%20avenue%20de%20la%20Plaine%2C%2012310%20Laissac-S%C3%A9verac%20l%27%C3%89glise">🧭 Y aller avec Maps</a></p></div>
+        <div><h3>Combien ça coûte</h3><p>15 € par personne pour la saison, licence comprise. Le club paie la plus grande partie de la licence. En échange, chacun donne un coup de main sur au moins une manifestation.</p><p><a class="maplink" target="_blank" rel="noopener" href="https://www.action12.fr/adhesion.html">Tout savoir sur l'adhésion</a></p></div>
+      </div>
+      <div class="row"><a class="paylink" href="#creer-compte" data-dcjoin>Créer mon compte et m'inscrire</a><button type="button" id="dcShare">Partager cette page</button><span class="msg" id="mDcSh"></span></div>
+    </section>
+  </div>
+  </div>
+
   <!-- ESPACE COUREUR -->
   <div id="vC" class="col" hidden>
     <div class="tabs" role="tablist">
@@ -352,6 +477,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
       <a role="tab" href="#bibliotheque" data-t="bib">Bibliothèque</a>
       <a role="tab" href="#inscription" data-t="insc">Inscription</a>
       <a role="tab" href="#idees" data-t="idee">Boîte à idées</a>
+      <a role="tab" href="#decouvrir" data-t="dec">Découvrir le club</a>
     </div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
     <div id="cdList" class="cdGrid" aria-label="Comptes à rebours des courses"></div>
@@ -729,11 +855,11 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
     </section>
     <section class="card" data-pane="inv" hidden>
       <h2>Inviter de nouveaux adhérents</h2>
-      <p class="lead">Faites scanner ce QR code avec l'appareil photo d'un téléphone : il ouvre l'appli, où la personne crée son compte et remplit sa fiche.</p>
+      <p class="lead">Faites scanner ce QR code avec l'appareil photo d'un téléphone : il ouvre la page <a href="#decouvrir" style="color:var(--lk)">Découvrir le club</a>, sans compte. La personne y voit les activités et les horaires, peut demander un essai, puis créer son compte.</p>
       <div class="poster" id="poster">
         <img src="logo.jpg" alt="Action 12" class="posterLogo">
         <h2 class="posterTitle">Rejoignez Action 12 !</h2>
-        <p class="posterSub">Scannez pour créer votre compte et vous inscrire</p>
+        <p class="posterSub">Scannez pour découvrir le club et vous inscrire</p>
         <div class="qrBox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 370" class="qr" id="qrSvg" role="img" aria-label="QR code vers l'appli Action 12"><g transform="scale(10)"><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#12353b" d="M2 2.5h7m1 0h2m3 0h3m2 0h2m2 0h3m1 0h7m-33 1h1m5 0h1m1 0h4m1 0h2m2 0h3m1 0h3m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h6m1 0h1m6 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h3m8 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m2 0h3m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m1 0h5m1 0h1m2 0h2m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m3 0h4m2 0h1m-22 1h1m2 0h1m2 0h1m2 0h1m1 0h1m1 0h6m2 0h1m2 0h3m1 0h2m-32 1h1m2 0h2m2 0h1m2 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h1m2 0h1m1 0h2m-33 1h3m2 0h2m2 0h1m2 0h1m2 0h1m2 0h1m1 0h1m4 0h1m3 0h1m2 0h1m-30 1h1m1 0h1m1 0h4m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m2 0h1m-33 1h1m1 0h2m2 0h1m2 0h4m1 0h2m1 0h1m1 0h2m1 0h1m2 0h2m5 0h1m-32 1h1m6 0h1m2 0h2m1 0h2m2 0h3m1 0h1m3 0h1m1 0h1m3 0h1m-32 1h1m4 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m5 0h2m-32 1h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h4m1 0h3m1 0h1m2 0h1m-32 1h1m1 0h5m2 0h1m1 0h1m1 0h1m7 0h1m1 0h1m1 0h2m1 0h1m2 0h2m-32 1h2m1 0h2m2 0h1m1 0h3m1 0h2m2 0h4m1 0h1m1 0h1m4 0h1m-30 1h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h2m1 0h3m4 0h2m1 0h3m-33 1h2m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m2 0h1m-28 1h2m1 0h1m1 0h3m1 0h3m1 0h2m1 0h2m1 0h6m6 0h1m-31 1h4m1 0h1m3 0h3m1 0h1m2 0h1m2 0h1m3 0h2m2 0h1m1 0h2m-33 1h7m1 0h2m2 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m2 0h1m-32 1h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h4m2 0h1m2 0h1m-33 1h1m1 0h1m1 0h3m1 0h2m1 0h2m3 0h1m2 0h1m1 0h1m1 0h7m1 0h1m-24 1h1m2 0h1m3 0h2m1 0h1m3 0h3m3 0h1m1 0h1m1 0h1m-33 1h7m2 0h1m1 0h5m5 0h1m2 0h1m1 0h1m1 0h4m-32 1h1m5 0h1m4 0h2m1 0h2m1 0h2m5 0h1m3 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h2m1 0h3m2 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m-32 1h1m1 0h3m1 0h1m4 0h1m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h2m3 0h1m-33 1h1m5 0h1m3 0h2m3 0h2m1 0h4m1 0h7m-30 1h7m4 0h1m1 0h1m5 0h1m2 0h1m1 0h6m1 0h1"/></g></svg>
 </div>
         <p class="posterUrl" id="invUrl"></p>
@@ -826,7 +952,7 @@ const msg=e=>ERR[e&&e.code]||"Une erreur est survenue, réessayez.";
 let mode="login",ready=null;const waitUser=new Promise(r=>ready=r);
 function setMode(m){mode=m;q("#authTitle").textContent=m==="login"?"Connexion":"Créer mon compte";q("#authLead").textContent=m==="login"?"Connectez-vous avec votre adresse e-mail et votre mot de passe.":"Choisissez votre adresse e-mail et un mot de passe d'au moins 6 caractères. Une famille n'a besoin que d'un compte.";
   q("#authBtn").textContent=m==="login"?"Se connecter":"Créer mon compte";q("#authSwitch").textContent=m==="login"?"Pas encore de compte ? Créer un compte":"Déjà un compte ? Se connecter";q("#pass2Lbl").hidden=m==="login";q("#rgpdLbl").hidden=m==="login";q("#mAuth").textContent=""}
-q("#authSwitch").addEventListener("click",()=>setMode(mode==="login"?"signup":"login"));
+q("#authSwitch").addEventListener("click",()=>setMode(mode==="login"?"signup":"login"));window.a12Mode=setMode;
 q("#fAuth").addEventListener("submit",async e=>{e.preventDefault();const f=e.target.elements,em=f.email.value.trim(),pw=f.pass.value;
   if(mode==="signup"&&!f.rgpdOk.checked){q("#mAuth").textContent="Merci de cocher la case sur vos données personnelles.";return}
   if(mode==="signup"&&pw!==f.pass2.value){q("#mAuth").textContent="Les deux mots de passe ne correspondent pas.";return}
@@ -837,8 +963,11 @@ q("#authForgot").addEventListener("click",async()=>{const em=q("#fAuth").element
 document.addEventListener("click",e=>{if(e.target.closest("[data-logout]"))auth.signOut().then(()=>location.reload())});
 q("#vResend").addEventListener("click",()=>auth.currentUser.sendEmailVerification().then(()=>q("#mVerify").textContent="E-mail renvoyé ✓").catch(err=>q("#mVerify").textContent=msg(err)));
 q("#vDone").addEventListener("click",async()=>{await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);location.reload()}else q("#mVerify").textContent="Adresse pas encore confirmée."});
+/* La réponse de Firebase peut arriver avant la lecture du script suivant : on la garde pour lui */
+const etat=on=>{if(window.a12Vis)window.a12Vis(on);else window.a12Att=on};
 auth.onAuthStateChanged(async u=>{q("#loading").hidden=true;
-  if(!u){q("#auth").hidden=false;q("#verify").hidden=true;return}
+  if(!u){q("#verify").hidden=true;etat(true);return}
+  etat(false);
   q("#auth").hidden=true;q("#acct").hidden=false;q("#acctMail").textContent=u.email;
   if(!u.emailVerified){q("#verify").hidden=false;q("#vMail").textContent=u.email;return}
   q("#verify").hidden=true;q("#loading").hidden=false;
@@ -868,8 +997,22 @@ let rawEv={},insc={},db=null,uid=null,isBureau=false,me={},meLoaded=false,events
 let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
-const TABS={agenda:"cal",reglages:"regl",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",accueil:"home",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+const TABS={decouvrir:"dec",agenda:"cal",reglages:"regl",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",accueil:"home",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
+let visiteur=false;
+/* Sans compte : « Découvrir le club » ou la connexion. Un appareil déjà connecté une fois arrive sur la connexion. */
+function showVis(){const h=location.hash.slice(1);let deja=false;
+  try{deja=!!localStorage.getItem("a12.deja")||Object.keys(localStorage).some(k=>k.startsWith("a12.benvu."))}catch(e){}
+  if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)deja=true;
+  const d=h==="decouvrir"||(!h&&!deja);$("#vD").hidden=!d;$("#auth").hidden=d;document.body.classList.toggle("visD",d);
+  if(h==="creer-compte")window.a12Mode("signup");else if(h==="connexion")window.a12Mode("login");
+  $("#navD").setAttribute("aria-current",d?"page":"false");$("#navC").setAttribute("aria-current",d?"false":"page");$("#heroT").textContent=d?"Action 12":"Espace adhérents"}
+window.a12Vis=on=>{visiteur=on;document.body.classList.toggle("vis",on);$("#navD").hidden=!on;$("#navC").textContent=on?"Connexion":"Espace coureur";$("#navC").href=on?"#connexion":"#entrainements";
+  if(on){showVis();return}
+  document.body.classList.remove("visD");$("#vD").hidden=true;try{localStorage.setItem("a12.deja","1")}catch(e){}
+  if(/^#(connexion|creer-compte)$/.test(location.hash))history.replaceState(null,"","#entrainements")};
 function show(){
+  if(visiteur){showVis();return}
+  if(db&&$("#dec").parentNode!==$("#vC")){$("#vC").append($("#dec"));for(const a of document.querySelectorAll("[data-dcjoin]"))a.hidden=true}
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
   const dft=b?"home":"entr";let t=TABS[b?h.slice(7):h]||dft;
@@ -2054,6 +2197,63 @@ function renderSteps(){if(!meLoaded||!$("#st1"))return;const fam=famOf(me),r=reg
   stepPrev=cur}
 $("#regCard").addEventListener("toggle",()=>{if($("#regCard").open&&!padInk&&window.regFit)window.regFit()});
 document.addEventListener("click",e=>{if(e.target.closest('#secHint a[href="#inscription"]'))$("#st1").open=true});
+/* ---------- Découvrir le club ---------- */
+/* Horaires repris de https://www.action12.fr/activites.html : à corriger ici s'ils changent. */
+/* Âges d'un créneau : k = 6-9 ans, j = 10-13, a = 14-16, g = 17 et plus. */
+const DC_TEL="09 50 25 02 29",DC_FORM="https://www.action12.fr/contact.html";
+const DC_J={lun:"lundi",mer:"mercredi",jeu:"jeudi",ven:"vendredi",sam:"samedi"};
+const DC_ACT=[
+ {id:"enf",ic:"🌲",n:"École de trail enfants",e:"nat",t:"Courir en pleine nature, par groupes d'âge.",s:[["enf1","mer","13:30","14:30","de 6 à 9 ans","k"],["enf2","mer","14:45","16:00","de 10 à 13 ans","j"]]},
+ {id:"adu",ic:"⛰️",n:"École de trail adultes",e:"nat",t:"Une séance en semaine et une sortie nature le samedi, dont la durée dépend du parcours.",s:[["adu1","mer","18:30","19:45","adultes","g"],["adu2","sam","09:00","11:30","adultes, sortie nature","g"]]},
+ {id:"bia",ic:"🎯",n:"Biathlon trail",e:"las",t:"De la course en nature et du tir de précision à la carabine laser.",s:[["bia1","lun","18:30","19:30","pour tous","jag"],["bia2","mer","16:15","17:45","de 10 à 16 ans","ja"]]},
+ {id:"las",ic:"⚡",n:"Laser run",e:"las",t:"Course à pied et tir au pistolet laser : une épreuve issue du pentathlon moderne.",s:[["las1","ven","18:00","19:30","ados et adultes","jag"]]},
+ {id:"san",ic:"💚",n:"Sport santé",e:"san",t:"Des séances encadrées et adaptées pour garder la forme ou reprendre en douceur.",s:[["san1","lun","08:00","09:00","adultes","g"],["san2","jeu","08:00","09:00","adultes","g"]]},
+ {id:"joe",ic:"🤝",n:"Joëlette et handi-trail",e:"joe",t:"Initiations, randonnées et sorties trail pour les enfants, les ados et les adultes à mobilité réduite.",q:"À la demande",s:[]},
+ {id:"nag",ic:"🏊",n:"Cours de natation",e:"nag",t:"Des stages encadrés à la piscine de Laissac : 10 séances sur deux semaines.",q:"En juillet et en août",s:[]},
+ {id:"ben",ic:"🙌",n:"Bénévole, sans licence",e:"ben",t:"On peut adhérer sans courir, pour l'ambiance et les coups de main sur nos courses.",q:"Toute l'année",s:[]}];
+const DC_Q={age:[["k","6 à 9 ans"],["j","10 à 13 ans"],["a","14 à 16 ans"],["g","17 ans ou plus"]],
+ envie:[["nat","Courir dans la nature"],["las","Courir et tirer au laser"],["san","Garder la forme en douceur"],["joe","Sortir en joëlette"],["nag","Nager cet été"],["ben","Aider, sans courir"]],
+ jour:[...Object.entries(DC_J).map(([k,v])=>[k,"le "+v]),["","peu importe"]]};
+const dcRep={};
+const dcH=s=>`${DC_J[s[1]]} de ${hF(s[2])} à ${hF(s[3])}`,dcUp=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const dcAll=DC_ACT.flatMap(a=>a.s.map(s=>({a,s})));
+const dcLi=(x,nom)=>`<li><span><b>${esc(nom?x.a.n:dcUp(dcH(x.s)))}</b><small>${esc(nom?dcUp(dcH(x.s))+", "+x.s[4]:dcUp(x.s[4]))}</small></span><button type="button" class="mini" data-dctry="${x.s[0]}" aria-label="Essayer : ${esc(x.a.n+", "+dcH(x.s))}">Essayer</button></li>`;
+const dcLiA=a=>`<li><span><b>${esc(a.q)}</b></span><button type="button" class="mini" data-dctry="${a.id}" aria-label="Demander : ${esc(a.n)}">Demander</button></li>`;
+function dcInit(){
+  $("#dcAct").innerHTML=DC_ACT.map(a=>`<article><h3><span aria-hidden="true">${a.ic}</span> ${esc(a.n)}</h3><p>${esc(a.t)}</p><ul class="dcS">${a.s.length?a.s.map(s=>dcLi({a,s})).join(""):dcLiA(a)}</ul></article>`).join("");
+  $("#dcEv").innerHTML=CD_DEF.slice(0,2).filter(c=>c.date>=today()).map(cdCard).join("");
+  for(const f of document.querySelectorAll(".dcQ"))f.querySelector("div").innerHTML=DC_Q[f.dataset.dcq].map(([v,l])=>`<button type="button" data-dcv="${v}" aria-pressed="false">${esc(l)}</button>`).join("");
+  $("#fEssai").elements.seance.innerHTML='<option value="">Je ne sais pas encore, conseillez-moi</option>'+DC_ACT.map(a=>a.s.length?`<optgroup label="${esc(a.n)}">${a.s.map(s=>`<option value="${s[0]}">${esc(dcUp(dcH(s))+" ("+s[4]+")")}</option>`).join("")}</optgroup>`:`<option value="${a.id}">${esc(a.n)}</option>`).join("");
+  $("#dcSend").innerHTML=`<a class="paylink" id="dcSendF" target="_blank" rel="noopener" href="${DC_FORM}">Copier et ouvrir le formulaire du club</a><a class="paylink" style="background:var(--card);color:var(--ink);border:1px solid var(--line)" href="tel:${DC_TEL.replace(/ /g,"")}">Appeler le ${DC_TEL}</a>`;
+  dcMsg()}
+function dcRes(){const r=dcRep,box=$("#dcRes"),sp=["joe","nag","ben"].includes(r.envie);
+  $('.dcQ[data-dcq="jour"]').hidden=sp;
+  if(!r.age||!r.envie||(!sp&&r.jour===undefined)){box.hidden=true;return}
+  let h="",note="";
+  if(sp){const a=DC_ACT.find(x=>x.e===r.envie);h=`<h3>${esc(a.n)}</h3><p style="margin:4px 0 0">${esc(a.t)}</p><ul class="dcS">${dcLiA(a)}</ul>`}
+  else{const pour=dcAll.filter(x=>x.s[5].includes(r.age)),bon=pour.filter(x=>x.a.e===r.envie),jr=x=>!r.jour||x.s[1]===r.jour;
+    let L=bon.filter(jr);const autre=pour.filter(x=>x.a.e!==r.envie&&r.jour&&x.s[1]===r.jour);
+    if(!bon.length){L=pour.filter(jr);if(!L.length)L=pour;
+      note=r.envie==="san"?"Le Sport santé s'adresse aux adultes. À cet âge, voici ce que le club propose :":r.envie==="las"?"Avant 10 ans, demandez au club si le tir laser est possible. En attendant, voici la séance de cet âge :":"Le club n'affiche pas de créneau trail à cet âge. Demandez-lui conseil, ou essayez :"}
+    else if(!L.length){L=bon;note=`Pas de séance de ce type le ${DC_J[r.jour]}. ${bon.length>1?"Voici les créneaux":"Voici le créneau"} qui correspond${bon.length>1?"ent":""} à votre envie :`}
+    h=`<h3>${L.length>1?"Ces séances sont faites pour vous":"Cette séance est faite pour vous"}</h3>${note?`<p style="margin:4px 0 0">${esc(note)}</p>`:""}<ul class="dcS">${L.map(x=>dcLi(x,1)).join("")}</ul>`;
+    if(bon.length&&autre.length&&note)h+=`<p class="names" style="margin:12px 0 0">Le ${DC_J[r.jour]}, il y a aussi :</p><ul class="dcS">${autre.map(x=>dcLi(x,1)).join("")}</ul>`}
+  box.innerHTML=h;box.hidden=false}
+function dcMsg(){const f=$("#fEssai").elements,v=f.seance.value,x=dcAll.find(x=>x.s[0]===v),a=DC_ACT.find(a=>a.id===v),nom=f.nom.value.trim(),tel=f.tel.value.trim(),age=+f.age.value,q=f.qui.value,ans=age?plu(age,"an"):"";
+  const quoi=x?`venir essayer une séance : ${x.a.n}, le ${dcH(x.s)}`:v==="ben"?"rejoindre le club comme bénévole, sans licence":a?`avoir des renseignements sur l'activité « ${a.n} »`:"venir essayer une séance, et j'aimerais votre conseil pour choisir";
+  const pour=q==="enfant"?`C'est pour mon enfant${ans?" de "+ans:""}.`:q==="autre"?`C'est pour une autre personne${ans?" de "+ans:""}.`:ans?`J'ai ${ans}.`:"";
+  $("#dcMsg").value=["Bonjour,","",(nom?`Je m'appelle ${nom} et je voudrais `:"Je voudrais ")+quoi+"."+(pour?" "+pour:""),x||!a?"Pouvez-vous me dire quelle date vous convient, les conditions de l'essai et ce qu'il faut apporter ?":"Pouvez-vous me dire comment ça se passe ?",...(tel?["Mon téléphone : "+tel]:[]),"","Merci !"].join("\n");$("#mEssai").textContent=""}
+function dcGo(id){const e=$("#"+id);e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}
+$("#dec").addEventListener("click",e=>{let b;
+  if(b=e.target.closest("[data-dcgo]"))dcGo(b.dataset.dcgo);
+  else if(b=e.target.closest("[data-dcv]")){const f=b.closest(".dcQ");dcRep[f.dataset.dcq]=b.dataset.dcv;for(const o of f.querySelectorAll("button"))o.setAttribute("aria-pressed",o===b);dcRes()}
+  else if(b=e.target.closest("[data-dctry]")){$("#fEssai").elements.seance.value=b.dataset.dctry;dcMsg();dcGo("dcEssai")}
+  else if(e.target.closest("#dcSendF")){const t=$("#dcMsg");t.focus({preventScroll:true});t.select();t.setSelectionRange(0,t.value.length);let ok=false;try{ok=document.execCommand("copy")}catch(x){}
+    if(ok)$("#mEssai").textContent="Message copié ✓ Collez-le dans la case « Message » du formulaire.";else{e.preventDefault();$("#mEssai").innerHTML=`Copiez le message ci-dessus, puis <a class="maplink" target="_blank" rel="noopener" href="${DC_FORM}">ouvrez le formulaire du club</a>.`}}
+  else if(e.target.closest("#dcShare")){const url=location.origin+location.pathname+"#decouvrir",m=$("#mDcSh"),cp=()=>{if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>m.textContent="Lien copié ✓",()=>m.textContent=url);else m.textContent=url};
+    if(navigator.share)navigator.share({title:"Action 12, club de trail en Aveyron",text:"Viens découvrir le club Action 12 : activités, jours et horaires.",url}).catch(x=>{if(x&&x.name!=="AbortError")cp()});else cp()}});
+$("#fEssai").addEventListener("input",dcMsg);$("#fEssai").addEventListener("submit",e=>e.preventDefault());
+dcInit();dcRes();if("a12Att" in window)a12Vis(window.a12Att);
 /* ---------- Démarrage ---------- */
 const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du temps… patientez ou rechargez la page plus tard."},10000);
 (async()=>{
@@ -2093,7 +2293,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
 /* ---------- Inviter (QR code) ---------- */
 (function(){
   const url=location.origin+location.pathname;const $q=s=>document.querySelector(s);
-  const msg="Bonjour ! Pour t'inscrire au club Action 12 (cotisation 15 €, licence payée par le club), crée ton compte ici : "+url;
+  const msg="Bonjour ! Viens découvrir le club Action 12 : l'histoire, les activités, les jours et les horaires sont ici : "+url+"#decouvrir\nPour t'inscrire (15 € la saison, licence payée par le club), crée ton compte depuis cette page.";
   $q("#invUrl").textContent=url.replace(/^https?:\/\//,"");$q("#invMsg").value=msg;$q("#invWa").href="https://wa.me/?text="+encodeURIComponent(msg);
   const copy=(t,el)=>{const done=()=>el.textContent="Copié ✓";if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{$q("#invMsg").select();el.textContent="Sélectionnez et copiez le texte."});else el.textContent=t};
   $q("#invCopy").addEventListener("click",()=>copy(url,$q("#mInv")));
