@@ -54,7 +54,7 @@ input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Barlow,s
 textarea{min-height:70px}
 :focus-visible{outline:3px solid var(--bib);outline-offset:2px}
 button{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--lime);border-color:var(--lime);color:#12353b}
+button.main,.mini.main{background:var(--lime);border-color:var(--lime);color:#12353b}
 button[disabled]{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 .poster{max-width:420px;margin:12px auto;background:#f4eddb;color:#12353b;border-radius:16px;padding:20px;text-align:center}
@@ -252,11 +252,23 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
   .calTog{display:flex}.calTog a{flex:1}
 }
 /* Découvrir le club */
-.dcHero{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#12353b,#1b4a4c 70%,#24553f);padding:30px 28px 104px;margin-bottom:22px}
+.dcHero{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#12353b,#1b4a4c 70%,#24553f);padding:30px 28px 0;margin-bottom:22px}
 .dcHero h2{font-size:clamp(38px,6.4vw,64px);line-height:.98;max-width:15ch;margin:0 0 14px;color:#f4eddb}
 .dcHero p{max-width:54ch;margin:0;font-size:18px;color:#dfe6d8}
 .dcHero .row{position:relative;z-index:1;margin-top:20px}
-.dcHero svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:92px;display:block}
+.dcP{margin-top:26px;border-top:1px solid rgba(244,237,219,.16);padding-top:18px}
+.dcPh{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.dcPb{display:flex;flex-wrap:wrap;gap:6px}
+.dcPb button{min-height:40px;padding:6px 14px;font-size:15px;background:rgba(14,42,47,.55)}
+.dcPb button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#12353b}
+.dcHero #dcPc{font-size:16px;margin-top:8px;max-width:none}
+.dcPg{position:relative;margin:30px -28px 0}#dcPl{margin-inline:-28px}
+.dcPg svg{display:block;width:100%;height:158px}
+#dcPf{fill:#2f6a45}#dcPt{fill:none;stroke:#88c53a;stroke-width:3;stroke-linejoin:round}
+#dcPm{position:absolute;transform:translate(-50%,-100%);font-size:14px;font-weight:600;color:#f4eddb;padding-bottom:4px;white-space:nowrap}
+#dcPl{position:relative;height:34px;background:#2f6a45;margin-top:-1px}
+#dcPl span{position:absolute;top:4px;transform:translateX(-50%);font-size:14px;font-weight:600;color:#f4eddb;white-space:nowrap}
+#dcPl span:first-child{left:14px;transform:none}#dcPl span:last-child{right:14px;transform:none}
 .dcNb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin:0 0 20px;padding:0 6px}
 .dcNb div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .dcNb dd{margin:0;font:800 clamp(34px,5vw,46px)/1 "Barlow Condensed",Barlow,sans-serif;color:var(--lime)}
@@ -292,13 +304,13 @@ body.visD #btnInstall{display:none!important}
   .dcT li:not(:last-child)::after{left:28px;right:-20px;top:12px;bottom:auto;border-left:0;border-top:2px dashed var(--line)}
 }
 @media(max-width:760px){
-  .dcHero{padding:22px 18px 88px}.dcHero h2{font-size:40px}.dcHero p{font-size:17px}.dcHero .row button{flex:1 1 auto}.dcHero svg{height:74px}
+  .dcHero{padding:22px 18px 0}.dcPg,#dcPl{margin-inline:-18px}.dcPb{width:100%}.dcPb button{flex:1 1 auto;padding:6px 8px}#dcPm,#dcPl span{font-size:13px}.dcHero h2{font-size:40px}.dcHero p{font-size:17px}.dcHero .row button{flex:1 1 auto}.dcPg svg{height:122px}
   .dcNb{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
   .dcA,.dcLoin{grid-template-columns:minmax(0,1fr)}
   #dcEv{display:grid;grid-template-columns:minmax(0,1fr);margin-inline:0!important;padding:0}#fEssai textarea{min-height:236px}
   .dcQ button{flex:1 1 auto;text-align:center}
   .lg{display:none}
-  html.big body.vis #btnInstall{display:none!important}
+  html.big body.vis #btnInstall,html.big body.lim #btnInstall,body.lim #navC{display:none!important}
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -316,7 +328,7 @@ body.visD #btnInstall{display:none!important}
   <nav>
     <a href="#decouvrir" id="navD" hidden>Découvrir<span class="lg"> le club</span></a>
     <a href="#entrainements" id="navC">Espace coureur</a>
-    <a href="#bureau-accueil" id="navB" hidden>Espace bureau</a>
+    <a href="#bureau-accueil" id="navB" hidden>Espace bureau <span class="tag warn" id="navBNb" hidden></span></a>
     <button type="button" id="btnAa" class="mini" style="margin-left:auto" aria-label="Taille du texte" title="Taille du texte">Aa</button>
     <button type="button" id="btnInstall" class="mini" hidden style="background:#88c53a;color:#12353b;border-color:transparent">Installer l'appli</button>
     <span id="acct" hidden style="margin-left:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="acctMail" style="font-size:14px;opacity:.85"></span><button type="button" data-logout class="mini" style="background:rgba(0,0,0,.25);color:#f4eddb;border-color:transparent">Se déconnecter</button></span>
@@ -334,7 +346,7 @@ body.visD #btnInstall{display:none!important}
   <a href="#bureau-entrainements" data-bt="entr"><span class="ic" aria-hidden="true">🏃</span>Entraîn.</a>
   <a href="#bureau-benevolat" data-bt="ben"><span class="ic" aria-hidden="true">🤝</span>Bénévolat</a>
   <a href="#bureau-courses" data-bt="course"><span class="ic" aria-hidden="true">🏅</span>Courses</a>
-  <a href="#bureau-inscription" data-bt="insc"><span class="ic" aria-hidden="true">👥</span>Inscription</a>
+  <a href="#bureau-inscription" data-bt="insc"><span class="ic" aria-hidden="true">👥</span>Inscription<span class="dot" id="bnInscNb" hidden></span></a>
   <button type="button" id="bnPlusB" aria-haspopup="dialog" aria-expanded="false"><span class="ic" aria-hidden="true">☰</span>Plus<span class="dot" id="bnPlusBNb" hidden></span></button>
 </nav>
 <div id="plusSheet" hidden role="dialog" aria-modal="true" aria-label="Plus d'onglets">
@@ -402,7 +414,11 @@ body.visD #btnInstall{display:none!important}
       <h2>Courir, et aider les autres à courir</h2>
       <p>À Laissac, en Aveyron, Action 12 réunit coureurs et bénévoles autour du trail, du tir laser, du sport santé et des sorties en joëlette. Débutant ou habitué des ultras, il y a une séance pour vous.</p>
       <div class="row"><button type="button" class="main" data-dcgo="dcEssai">Je viens essayer</button><button type="button" data-dcgo="dcQuiz">Quelle activité est faite pour moi ?</button><a href="#creer-compte" data-dcjoin>Créer mon compte</a></div>
-      <svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 78 70 66 130 72 210 44 260 54 330 26 390 40 450 34 540 62 620 50 690 70 770 38 820 46 900 12 960 30 1030 22 1110 52 1200 40V100H0Z" fill="rgba(136,197,58,.16)"/><path d="M0 78 70 66 130 72 210 44 260 54 330 26 390 40 450 34 540 62 620 50 690 70 770 38 820 46 900 12 960 30 1030 22 1110 52 1200 40" fill="none" stroke="#88c53a" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      <div class="dcP">
+        <div class="dcPh"><h3>Notre course : la Trans Aubrac</h3><div class="dcPb" role="group" aria-label="Choisir une distance"></div></div>
+        <p id="dcPc"></p>
+        <div class="dcPg"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" id="dcPs"><path id="dcPf"/><path id="dcPt" vector-effect="non-scaling-stroke"/></svg><span id="dcPm"></span></div><div id="dcPl"></div>
+      </div>
     </section>
     <dl class="dcNb">
       <div><dt>membres, coureurs et bénévoles</dt><dd>près de 80</dd></div>
@@ -479,6 +495,7 @@ body.visD #btnInstall{display:none!important}
       <a role="tab" href="#idees" data-t="idee">Boîte à idées</a>
       <a role="tab" href="#decouvrir" data-t="dec">Découvrir le club</a>
     </div>
+    <div id="attBox" class="benHero" role="status" style="margin-top:0" hidden></div>
     <div id="annonce" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden><b>Annonce du bureau</b> <span class="names" id="annDate"></span><p id="annBody" style="margin:4px 0 0;white-space:pre-line"></p></div>
     <div id="cdList" class="cdGrid" aria-label="Comptes à rebours des courses"></div>
     <p id="hint" class="notice" style="padding:14px 16px;margin:0 0 16px" hidden>Première visite ? Commencez par l'onglet <a href="#inscription">Inscription</a> : 4 étapes, quelques minutes.</p>
@@ -690,7 +707,7 @@ body.visD #btnInstall{display:none!important}
       <a role="tab" href="#bureau-benevolat" data-t="ben">Bénévolat</a>
       <a role="tab" href="#bureau-bibliotheque" data-t="bib">Bibliothèque</a>
       <a role="tab" href="#bureau-sondages" data-t="sond">Sondages</a>
-      <a role="tab" href="#bureau-inscription" data-t="insc">Inscription</a>
+      <a role="tab" href="#bureau-inscription" data-t="insc">Inscription&nbsp;<span class="tag warn" id="inscNb" hidden></span></a>
       <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
       <a role="tab" href="#bureau-challenge" data-t="chal">Challenge</a>
       <a role="tab" href="#bureau-weekend" data-t="we">Week-end</a>
@@ -701,6 +718,8 @@ body.visD #btnInstall{display:none!important}
     </div>
 
     <div data-pane="home">
+    <section class="card" id="accCard" hidden style="border:2px solid var(--lime)"><h2 id="accT"></h2><p class="lead">Ces personnes ont créé un compte et rempli leur fiche. Tant que vous n'avez pas accepté, elles ne voient que leur inscription et la page « Découvrir le club ».</p><div id="accList"></div><div class="row" id="accAllRow" hidden><button type="button" id="accAll">Accepter tout le monde</button></div></section>
+    <span class="msg addMsg" id="mAcc" role="status"></span>
     <div class="kpis" id="kpis"></div>
     <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur.</p><textarea id="annTxt" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
     <section class="card" id="annivCard"><h3>🎂 Anniversaires de la semaine <span class="names" id="annivLbl"></span></h3><div id="annivList"></div><span class="msg" id="mAnniv"></span></section>
@@ -950,7 +969,7 @@ const q=s=>document.querySelector(s);
 const ERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"E-mail ou mot de passe incorrect.","auth/user-not-found":"Aucun compte avec cette adresse.","auth/email-already-in-use":"Un compte existe déjà avec cette adresse : connectez-vous.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/invalid-email":"Adresse e-mail invalide.","auth/too-many-requests":"Trop de tentatives, réessayez dans quelques minutes.","auth/network-request-failed":"Pas de connexion internet."};
 const msg=e=>ERR[e&&e.code]||"Une erreur est survenue, réessayez.";
 let mode="login",ready=null;const waitUser=new Promise(r=>ready=r);
-function setMode(m){mode=m;q("#authTitle").textContent=m==="login"?"Connexion":"Créer mon compte";q("#authLead").textContent=m==="login"?"Connectez-vous avec votre adresse e-mail et votre mot de passe.":"Choisissez votre adresse e-mail et un mot de passe d'au moins 6 caractères. Une famille n'a besoin que d'un compte.";
+function setMode(m){mode=m;q("#authTitle").textContent=m==="login"?"Connexion":"Créer mon compte";q("#authLead").textContent=m==="login"?"Connectez-vous avec votre adresse e-mail et votre mot de passe.":"Choisissez votre adresse e-mail et un mot de passe d'au moins 6 caractères. Une famille n'a besoin que d'un compte. Le bureau accepte ensuite votre demande.";
   q("#authBtn").textContent=m==="login"?"Se connecter":"Créer mon compte";q("#authSwitch").textContent=m==="login"?"Pas encore de compte ? Créer un compte":"Déjà un compte ? Se connecter";q("#pass2Lbl").hidden=m==="login";q("#rgpdLbl").hidden=m==="login";q("#mAuth").textContent=""}
 q("#authSwitch").addEventListener("click",()=>setMode(mode==="login"?"signup":"login"));window.a12Mode=setMode;
 q("#fAuth").addEventListener("submit",async e=>{e.preventDefault();const f=e.target.elements,em=f.email.value.trim(),pw=f.pass.value;
@@ -975,11 +994,13 @@ auth.onAuthStateChanged(async u=>{q("#loading").hidden=true;
   try{const me=await fs.collection("adherents").doc(u.uid).get();if(!me.exists){const old=await fs.collection("anciens").where("email","==",u.email.toLowerCase()).limit(1).get();
     if(!old.empty){const d=old.docs[0];await fs.collection("adherents").doc(u.uid).set(d.data().fiche||{});await d.ref.delete()}}}catch(err){console.warn(err)}
   let bureau=false;try{await fs.collection("config").doc("bureau").get();bureau=true}catch(e){bureau=false}
-  ready({u,bureau})});
+  /* config/club n'est lisible que par un compte accepté par le bureau */
+  let membre=bureau;if(!bureau)try{await fs.collection("config").doc("club").get();membre=true}catch(e){membre=!e||e.code!=="permission-denied"}
+  ready({u,bureau,membre})});
 const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?"text/csv":/\.json$/.test(filename)?"application/json":/\.ics$/.test(filename)?"text/calendar":"text/plain"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{status:"saved"}}};
-window.claude={use:async n=>{if(n==="downloads")return dl;if(n==="assets")return null;const{u,bureau}=await waitUser;
-  if(n==="db")return fs;if(n==="user")return{id:async()=>u.uid,canEdit:async()=>bureau,isOwner:async()=>false};return null}};
+window.claude={use:async n=>{if(n==="downloads")return dl;if(n==="assets")return null;const{u,bureau,membre}=await waitUser;
+  if(n==="db")return fs;if(n==="user")return{id:async()=>u.uid,canEdit:async()=>bureau,accepte:async()=>membre,isOwner:async()=>false};return null}};
 }
 </script>
 <script>
@@ -998,7 +1019,9 @@ let bureauMails=[];const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 let saving=Promise.resolve();
 
 const TABS={decouvrir:"dec",agenda:"cal",reglages:"regl",sondages:"sond",idees:"idee",calendrier:"cal",challenge:"chal",bilan:"ag",bibliotheque:"bib",weekend:"we",accueil:"home",sorties:"sortie",inviter:"inv",statistiques:"stats",photos:"photos",entrainements:"entr",courses:"course",covoiturage:"cov",benevolat:"ben",inscription:"insc"};
-let visiteur=false;
+let visiteur=false,isMembre=true;
+/* Compte pas encore accepté : seulement Inscription et Découvrir le club */
+const LIM=["insc","dec"];
 /* Sans compte : « Découvrir le club » ou la connexion. Un appareil déjà connecté une fois arrive sur la connexion. */
 function showVis(){const h=location.hash.slice(1);let deja=false;
   try{deja=!!localStorage.getItem("a12.deja")||Object.keys(localStorage).some(k=>k.startsWith("a12.benvu."))}catch(e){}
@@ -1015,7 +1038,8 @@ function show(){
   if(db&&$("#dec").parentNode!==$("#vC")){$("#vC").append($("#dec"));for(const a of document.querySelectorAll("[data-dcjoin]"))a.hidden=true}
   const h=location.hash.slice(1);
   const b=h.startsWith("bureau")&&isBureau, v=b?"B":"C";
-  const dft=b?"home":"entr";let t=TABS[b?h.slice(7):h]||dft;
+  const lim=!!db&&!isMembre,dft=b?"home":lim?"insc":"entr";let t=TABS[b?h.slice(7):h]||dft;if(lim&&!LIM.includes(t))t=dft;
+  for(const a of document.querySelectorAll("#vC>.tabs a"))a.hidden=lim&&!LIM.includes(a.dataset.t);
   $("#vC").hidden=v!=="C"||!db;$("#vB").hidden=v!=="B"||!db;
   $("#navC").setAttribute("aria-current",v==="C"?"page":"false");
   $("#navB").setAttribute("aria-current",v==="B"?"page":"false");
@@ -1024,7 +1048,7 @@ function show(){
   for(const s of root.querySelectorAll("[data-pane]"))s.hidden=s.dataset.pane!==t;
   if(!b){const li=h==="agenda";$("#calMois").hidden=li;$("#calListe").hidden=!li;for(const a of document.querySelectorAll("#calTog a"))a.setAttribute("aria-current",(a.dataset.cv==="liste")===li);
     $("#cdList").hidden=t!=="entr"&&t!=="course"}
-  document.body.classList.toggle("hasBnav",!!db);document.body.classList.toggle("inB",b&&!!db);$("#heroT").textContent=b?"Espace bureau":"Espace adhérents";
+  document.body.classList.toggle("hasBnav",!!db&&!lim);document.body.classList.toggle("lim",lim);document.body.classList.toggle("inB",b&&!!db);$("#heroT").textContent=b?"Espace bureau":"Espace adhérents";
   for(const a of document.querySelectorAll("#bnav [data-bt],#plusGrid [data-bt]"))a.setAttribute("aria-current",!b&&a.dataset.bt===t);
   for(const a of document.querySelectorAll("#bnavB [data-bt],#plusGridB [data-bt]"))a.setAttribute("aria-current",b&&a.dataset.bt===t);
   $("#bnPlus").setAttribute("aria-current",!b&&!["entr","ben","course","sortie"].includes(t));$("#bnPlusB").setAttribute("aria-current",b&&!["entr","ben","course","insc"].includes(t));
@@ -1160,7 +1184,7 @@ function renderC(){
   {const ss=seasonStart(),t=today(),ps=people();const txt=ps.map(p=>{const bv=p.o.benevolat||{},ds=bens.filter(b=>bv[b.id]&&b.date>=ss);const a=ds.filter(b=>b.date<t).length,f=ds.length-a;
     return`${ps.length>1?esc(p.n)+" : ":""}<b>${a}</b> journée${a>1?"s":""} donnée${a>1?"s":""}${f?`, ${f} prévue${f>1?"s":""}`:""}`}).join("<br>");
    $("#benCount").innerHTML=meLoaded?`<div class="fam"><h3>Ma saison de bénévolat</h3><p style="margin:4px 0 0">${txt}</p></div>`:""}
-  $("#hint").hidden=!meLoaded||!!(me.prenom&&me.nom);
+  $("#hint").hidden=!isMembre||!meLoaded||!!(me.prenom&&me.nom);renderAtt();
   const bn=upcoming(bens),ps=people(),multi=ps.length>1;
   $("#lBen").innerHTML=bn.length?bn.map(x=>{const P=pendBen[x.id]||{};let dirty=false,has=false;
     const po=Array.isArray(x.postes)?x.postes:[],oth=posteCounts(x.id,true),mine={};for(const p of ps){const bv=p.o.benevolat||{},cur=p.k in P?P[p.k]:bv[x.id];if(typeof cur==="string")mine[cur]=(mine[cur]||0)+1}
@@ -1635,7 +1659,7 @@ var annivMsg={};
 function renderAnniv(){const el=$("#annivList");if(!el||!isBureau)return;const t=pd(today()),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
   $("#annivLbl").textContent="(du "+days[0].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" au "+days[6].toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+")";
   const l=[];for(const p of parts){if(p.anniv!==true)continue;const n=pd(p.naissance);if(!n)continue;const d=days.find(x=>x.getMonth()===n.getMonth()&&x.getDate()===n.getDate());if(d)l.push({p,d,age:d.getFullYear()-n.getFullYear()})}
-  l.sort((a,b)=>a.d-b.d);annivMsg={};for(const e of[$("#homeNb"),$("#plHomeNb")]){e.hidden=!l.length;e.textContent="🎂 "+l.length}
+  l.sort((a,b)=>a.d-b.d);annivMsg={};annN=l.length;homeNb();
   el.innerHTML=l.length?l.map(({p,d,age},i)=>{const pr=(p.prenom||"").trim()||fullName(p),jour=iso(d)===today()?"aujourd'hui":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     const msg=`🎂 Joyeux anniversaire ${pr} ! Toute l'équipe d'Action 12 te souhaite une belle journée${age<18?" et plein de belles foulées":" et encore plein de kilomètres de bonheur"} 🏃‍♂️💚`;annivMsg[i]=msg;
     let tel=String(p.tel||"").replace(/[^\d+]/g,"");if(tel.startsWith("0"))tel="33"+tel.slice(1);tel=tel.replace(/^\+/,"");
@@ -2015,7 +2039,7 @@ $("#tbAdh").addEventListener("toggle",e=>{const k=e.target.dataset.adhk;if(k)adh
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();try{renderStrava();renderCd()}catch(e){}renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();
+  flatten();try{renderStrava();renderCd()}catch(e){}renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();renderAcc();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(h=>regOf(h)).length;$("#regStat").textContent=`Signé par ${n} foyer${n>1?"s":""} sur ${adhs.length} cette saison.`;const f=$("#fRegUrl");if(f&&document.activeElement!==f.elements.url)f.elements.url.value=cfg.reglementUrl||REG_DEF}{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
@@ -2027,7 +2051,7 @@ function renderB(){
   $("#kpis").innerHTML=[[parts.length,`adhérents (${plu(adhs.length,"foyer")})`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${plu(vAdh.length,"confirmé","confirmés")})`],[`${nCert}/${parts.length}`,"certificats valides"],[`${adhs.filter(h=>regOf(h)).length}/${adhs.length}`,"règlements signés (foyers)"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
   $("#tAdh").classList.toggle("adhN",adhNar.matches);$("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
     const cot=regTag(a)+" "+(!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:v.recu?`<span class="tag ok">${PRIX*a.nFoyer} € reçus</span>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`));
-    const tags=`${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}`,plus=`${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Naissance : ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}`,contact=`${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div>`,bur=`${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button>`;
+    const att=a.titulaire&&accAtt(adhs.find(h=>h.id===a.id)),tags=`${att?' <span class="tag warn">Accès à accepter</span>':""}${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}`,plus=`${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Naissance : ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}`,contact=`${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div>`,bur=`${att?`<button type="button" class="mini main" data-acc="${esc(a.id)}">Accepter</button> `:""}${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button>`;
     if(adhNar.matches){const h=a.titulaire?a:adhs.find(z=>z.id===a.hid)||{},cd=pd(a.certificat),cok=cd?(cd.setFullYear(cd.getFullYear()+1),cd>=new Date()?1:0):-1,pill=(k,l)=>`<span class="${k>0?"ok":k?"no":"warn"}">${k>0?"✓":k?"✕":"!"} ${l}</span>`;
       return`<tr><td colspan="5"><details class="adhL" data-adhk="${esc(a.key)}" ${adhOpen.has(a.key)?"open":""}><summary><span><b>${esc(fullName(a))}</b>${tags}<span class="pst">${pill(cok,"Certificat")}${pill(recuOk(vid)?1:a.paye?0:-1,"Cotisation")}${pill((a.titulaire?regOf(h):regCovers(h,a.mid))?1:-1,"Règlement")}</span></span></summary><div class="adhD">${plus?`<div>${plus}</div>`:""}${a.email||a.tel?`<div><small>Contact</small>${contact}</div>`:""}<div><small>Certificat</small>${certTag(a.certificat)}</div><div><small>Cotisation et règlement</small>${cot}</div><div>${bur}</div></div></details></td></tr>`}
     return`<tr><td><b>${esc(fullName(a))}</b>${tags}${plus}</td><td>${contact}</td><td>${certTag(a.certificat)}</td><td>${cot}</td><td>${bur}</td></tr>`}).join(""):parts.length?'<tr><td colspan="5" class="msg">Personne ne correspond à cette recherche.</td></tr>':'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
@@ -2113,7 +2137,7 @@ function impPlan(){const{d,cur,mails,same,all,on}=imp,R=c=>impRows(d,c),has=(c,i
   if(!same)put("fiches","anciens",R("adherents").filter(x=>mailOf(x.data)&&!mails.has(mailOf(x.data))&&(all||!has("anciens",x.id))).map(x=>({id:x.id,data:{email:mailOf(x.data),fiche:x.data}})));
   const adh=same?R("adherents").filter(x=>has("adherents",x.id)?all:!mails.has(mailOf(x.data))):[],back=new Set(on.has("fiches")?adh.map(x=>x.id):[]),bm=new Set(adh.map(x=>mailOf(x.data)));
   if(same){put("fiches","adherents",adh);const who=id=>has("adherents",id)||back.has(id);
-    for(const[g,c]of[["fiches","validations"],["fiches","inscrits"],["sort","sortiesPart"],["cov","voitures"],["cov","passagers"]])put(g,c,R(c).filter(x=>who(x.id)&&(all||!has(c,x.id))));
+    for(const[g,c]of[["fiches","validations"],["fiches","inscrits"],["sort","sortiesPart"],["cov","voitures"],["cov","passagers"]])put(g,c,R(c).filter(x=>who(x.id)&&(all||!has(c,x.id))).map(x=>c==="validations"&&((valids[x.id]||{}).accepte===true||!(d.config||{}).accesLe)?{...x,data:{...x.data,accepte:true}}:x));
     put("fiches","anciens",R("anciens").filter(x=>!has("anciens",x.id)&&!mails.has(mailOf(x.data))&&!bm.has(mailOf(x.data))));
     for(const[g,c]of[["evts","pointage"],["sort","sorties"],["sond","sondages"],["bib","biblio"],["idees","idees"]])put(g,c,R(c).filter(x=>all||!has(c,x.id)));
     put("sond","sondVotes",R("sondVotes").filter(x=>!has("sondVotes",x.id)));
@@ -2197,6 +2221,40 @@ function renderSteps(){if(!meLoaded||!$("#st1"))return;const fam=famOf(me),r=reg
   stepPrev=cur}
 $("#regCard").addEventListener("toggle",()=>{if($("#regCard").open&&!padInk&&window.regFit)window.regFit()});
 document.addEventListener("click",e=>{if(e.target.closest('#secHint a[href="#inscription"]'))$("#st1").open=true});
+/* ---------- Accès : le bureau accepte chaque nouveau compte ---------- */
+/* L'accord est validations/{uid}.accepte. Les règles Firebase bloquent les données du club tant qu'il manque. */
+let annN=0,accN=0,accOnce=false;const accLu={};
+const PUB=["saison","saisonDebut","sections","secBureau","reglementUrl"];
+function homeNb(){const t=[accN?"👤 "+accN:"",annN?"🎂 "+annN:""].filter(Boolean).join(" ");for(const e of[$("#homeNb"),$("#plHomeNb")]){e.hidden=!t;e.textContent=t}
+  for(const e of[$("#navBNb"),$("#bnInscNb"),$("#inscNb")]){e.hidden=!accN;e.textContent=accN}
+  $("#bnavB [data-bt=insc]").setAttribute("aria-label","Inscription"+(accN?" : "+plu(accN,"demande d'accès","demandes d'accès"):""))}
+const accAtt=h=>!!h&&!!(accLu.valids&&accLu.cfg&&cfg.accesLe)&&(valids[h.id]||{}).accepte!==true&&!bureauMails.includes(String(h.email||"").trim().toLowerCase());
+function accSet(id){return db.collection("validations").doc(id).set({accepte:true,accepteLe:today()},{merge:true})}
+/* Fait par le bureau, à l'ouverture : 1. la première fois, tous les adhérents déjà inscrits sont acceptés d'office ;
+   2. les réglages utiles à l'inscription sont recopiés dans config/public, lisible par un compte pas encore accepté. */
+async function accSync(){
+  if(!isBureau||!accLu.cfg||!accLu.adhs||!accLu.valids)return;
+  if(!cfg.accesLe&&!accOnce){accOnce=true;
+    try{await Promise.all(adhs.filter(a=>(valids[a.id]||{}).accepte!==true).map(a=>accSet(a.id)));await db.collection("config").doc("club").set({accesLe:new Date().toISOString()},{merge:true})}
+    catch(e){console.error(e);accOnce=false}}
+  const p={};for(const k of PUB)if(cfg[k]!==undefined)p[k]=cfg[k];const j=JSON.stringify(p);if(accLu.pub===j)return;accLu.pub=j;
+  try{const s=await db.collection("config").doc("public").get(),o=s.exists?s.data():{},c={};for(const k of PUB)if(o[k]!==undefined)c[k]=o[k];
+    if(!s.exists||JSON.stringify(c)!==j)await db.collection("config").doc("public").set(p)}catch(e){accLu.pub=""}}
+function renderAcc(){const l=adhs.filter(accAtt);accN=l.length;homeNb();$("#accCard").hidden=!l.length;if(!l.length)return;
+  $("#accT").textContent=plu(l.length,"demande d'accès","demandes d'accès");$("#accAllRow").hidden=l.length<2;
+  $("#accList").innerHTML=l.map(a=>{const f=famOf(a),n=a.prenom||a.nom?fullName(a):"";
+    return`<div class="ev" style="grid-template-columns:minmax(0,1fr)"><div><h3>${esc(n||a.email||"Fiche sans nom")}</h3><p>${[n&&a.email?esc(a.email):"",a.tel?`<a class="maplink" href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:"",secReq(a).length?esc(secReq(a).join(", ")):"",f.length?"Famille : "+esc(f.map(fullName).join(", ")):""].filter(Boolean).join("<br>")||"Aucun contact dans la fiche."}</p><div class="row" style="margin-top:0"><button type="button" class="main" data-acc="${esc(a.id)}">Accepter</button><button type="button" data-rm-adh="${esc(a.id)}">Refuser et effacer la fiche</button></div></div></div>`}).join("")}
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-acc],#accAll");if(!b)return;
+  const l=b.id==="accAll"?adhs.filter(accAtt):adhs.filter(a=>a.id===b.dataset.acc);b.disabled=true;
+  try{await Promise.all(l.map(a=>accSet(a.id)));$("#mAcc").textContent=(l.length>1?plu(l.length,"compte accepté","comptes acceptés"):(l[0]&&(l[0].prenom||l[0].nom)?fullName(l[0]):"Ce compte")+" a maintenant accès à tout")+" ✓"}
+  catch(err){console.error(err);b.disabled=false;$("#mAcc").textContent="Échec, réessayez."}});
+/* Côté coureur : message d'attente, puis ouverture dès l'accord */
+function renderAtt(){const b=$("#attBox");b.hidden=isMembre||!meLoaded;if(b.hidden)return;
+  b.innerHTML=me.prenom&&me.nom?`<h3>Votre demande est chez le bureau</h3><p style="margin:0">Dès qu'il l'accepte, les entraînements, les courses, le bénévolat et le reste s'ouvrent ici. Vous pouvez déjà terminer votre inscription.</p>`
+   :`<h3>Bienvenue ! Commencez par votre fiche</h3><p style="margin:0">Remplissez-la dans l'onglet <a href="#inscription" style="color:var(--lk)">Inscription</a> : c'est votre demande au bureau. Dès qu'il l'accepte, les entraînements, les courses et le bénévolat s'ouvrent ici.</p>`}
+function accOuvre(){let deja=false;try{deja=!!sessionStorage.getItem("a12.acc");sessionStorage.setItem("a12.acc","1")}catch(e){deja=true}
+  if(!deja){location.reload();return}
+  $("#attBox").innerHTML='<h3>Le bureau a accepté votre compte</h3><p style="margin:0">Fermez puis rouvrez l\'appli pour voir les entraînements, les courses et le bénévolat.</p>'}
 /* ---------- Découvrir le club ---------- */
 /* Horaires repris de https://www.action12.fr/activites.html : à corriger ici s'ils changent. */
 /* Âges d'un créneau : k = 6-9 ans, j = 10-13, a = 14-16, g = 17 et plus. */
@@ -2219,7 +2277,15 @@ const dcH=s=>`${DC_J[s[1]]} de ${hF(s[2])} à ${hF(s[3])}`,dcUp=t=>t.charAt(0).t
 const dcAll=DC_ACT.flatMap(a=>a.s.map(s=>({a,s})));
 const dcLi=(x,nom)=>`<li><span><b>${esc(nom?x.a.n:dcUp(dcH(x.s)))}</b><small>${esc(nom?dcUp(dcH(x.s))+", "+x.s[4]:dcUp(x.s[4]))}</small></span><button type="button" class="mini" data-dctry="${x.s[0]}" aria-label="Essayer : ${esc(x.a.n+", "+dcH(x.s))}">Essayer</button></li>`;
 const dcLiA=a=>`<li><span><b>${esc(a.q)}</b></span><button type="button" class="mini" data-dctry="${a.id}" aria-label="Demander : ${esc(a.n)}">Demander</button></li>`;
-function dcInit(){
+/* Profils relevés sur les images officielles de trans-aubrac.fr. Même échelle pour tous : 300 m en bas, 1 450 m en haut.
+   [distance, texte, lieux [nom, % du parcours], courbe] */
+const DC_TA=[["105 km","Ultra Trans Aubrac : 107,5 km et 3 400 m de montée, de la vallée du Lot au plateau de l'Aubrac.",[["Bertholène",0],["Laguiole",50.6],["Saint-Geniez-d'Olt",100]],"0 72.4 3 71.5 9 76.6 13 76.7 22 75.3 25 75.8 34 73.8 41 74.3 47 70.4 56 68.1 61 70.3 68 77.1 71 78.5 74 77.7 77 75.1 80 75.6 86 71.2 91 69.6 97 66.2 99 67.2 106 73.7 115 77.9 127 75.9 134 70.1 142 69.0 149 62.5 153 57.6 165 57.0 172 59.2 176 64.4 182 69.1 185 74.1 190 77.4 201 94.4 205 95.7 207 94.9 210 91.8 213 93.4 214 93.1 220 88.4 225 87.3 227 87.3 232 92.0 239 90.3 242 88.4 246 81.9 256 72.2 259 71.5 262 73.3 264 73.5 271 65.2 278 59.6 281 57.9 283 58.9 289 66.7 295 74.8 298 81.4 300 83.4 302 82.5 306 78.3 310 74.5 316 73.5 318 72.4 320 70.3 324 63.8 325 63.8 329 67.7 330 68.0 334 63.0 337 58.3 342 56.2 344 56.5 348 60.4 352 62.0 356 65.7 358 66.2 367 59.4 372 62.3 375 61.5 380 56.8 384 55.5 387 56.2 392 54.1 394 50.8 395 50.3 397 51.1 402 49.5 405 51.1 412 48.2 417 50.7 428 46.3 433 46.0 437 43.9 443 42.7 454 47.3 462 45.2 472 45.2 477 44.3 480 42.1 489 38.5 497 40.5 502 37.9 507 38.5 515 35.8 521 35.3 527 32.5 533 27.7 545 24.4 548 22.6 551 22.5 556 24.1 559 23.5 565 19.7 570 17.6 576 13.1 589 12.3 595 9.9 600 11.8 606 12.8 609 14.2 614 12.1 622 12.3 626 7.9 628 6.5 640 8.7 644 7.4 650 8.2 655 11.0 662 11.3 664 10.5 674 2.9 678 1.9 683 5.5 688 10.5 689 10.8 694 8.9 698 9.4 702 12.0 704 12.0 711 7.4 716 6.8 719 9.0 722 8.1 724 8.6 726 11.1 729 13.1 734 13.3 741 18.3 745 18.6 750 21.4 752 21.2 761 15.0 765 14.5 768 13.1 774 13.1 784 8.2 791 9.2 796 11.6 802 12.8 819 25.4 822 25.1 825 27.4 832 29.2 836 32.7 838 33.8 842 39.0 847 40.3 849 39.6 853 34.8 858 30.7 866 31.6 875 38.0 878 42.4 882 46.4 887 53.4 888 54.2 891 51.1 894 50.0 897 50.5 900 53.9 901 54.2 903 52.8 908 47.3 910 45.5 918 45.5 920 46.0 922 49.4 929 65.2 930 66.6 931 66.9 932 65.9 940 57.5 947 58.6 951 61.7 954 66.9 955 67.7 962 69.1 964 70.4 966 72.8 972 81.6 974 84.0 977 83.5 980 85.0 983 84.5 986 88.2 990 89.7 992 89.8 997 87.9 1000 87.9"],["75 km","Trail du Mazuc : 77 km et 2 300 m de montée, par les burons et les plateaux de l'Aubrac.",[["Laguiole",0],["Saint-Chély",41.3],["Saint-Geniez-d'Olt",100]],"0 38.2 8 35.7 20 34.7 28 31.3 35 27.5 45 25.3 49 25.2 58 22.3 70 24.3 75 22.5 80 19.2 86 18.5 96 13.0 109 12.8 116 11.9 120 10.7 136 12.7 140 14.0 147 11.9 159 12.4 161 11.0 166 4.9 169 3.9 183 9.7 188 8.8 196 10.3 202 15.3 208 15.9 226 24.3 231 27.2 238 28.7 243 31.8 255 27.2 260 22.2 267 20.7 273 15.5 279 13.3 284 15.1 287 14.8 288 15.3 292 19.7 297 22.0 302 22.0 312 19.1 314 19.4 334 28.4 344 35.4 349 37.5 357 42.8 359 43.0 363 41.1 379 39.3 390 42.4 398 49.5 404 55.6 406 56.2 416 54.9 423 50.7 427 49.8 431 47.2 435 42.3 443 39.1 448 34.8 458 28.9 461 28.1 469 22.8 479 19.7 492 18.6 494 19.5 500 24.7 502 25.8 514 22.8 527 16.7 539 9.8 547 10.9 553 9.1 557 8.8 568 12.1 577 8.4 582 7.0 588 7.5 591 9.0 596 8.1 600 10.6 605 13.0 613 12.8 622 18.2 629 18.6 634 21.1 637 21.3 640 20.5 653 14.3 658 14.2 663 12.8 668 13.6 684 8.1 696 9.1 705 11.9 708 11.9 713 13.3 736 24.9 748 28.1 751 29.9 755 29.5 760 32.6 763 33.3 768 38.4 770 39.4 780 39.3 787 33.9 794 30.2 806 32.0 815 36.8 820 41.5 828 46.6 836 55.0 837 55.0 841 50.9 847 50.0 849 50.6 853 54.3 855 54.7 858 53.8 864 47.8 867 45.7 872 44.9 880 46.0 884 47.8 885 49.1 894 64.6 898 67.4 900 66.8 905 63.2 911 57.6 913 57.1 918 58.0 927 61.1 932 67.2 942 68.9 947 70.6 953 76.6 959 82.7 961 83.9 966 84.0 984 89.5 994 89.7 997 87.3 1000 87.3"],["50 km","Trail du Capuchadou : 52,5 km et 1 300 m de montée, la traversée de l'Aubrac.",[["Laguiole",0],["Saint-Geniez-d'Olt",100]],"0 38.4 10 35.9 25 35.4 32 34.3 50 27.7 59 27.0 65 25.2 71 25.2 77 24.1 82 22.3 99 24.4 108 22.3 114 19.6 122 18.6 130 16.3 133 14.1 136 13.1 144 13.6 165 12.1 174 9.4 184 12.0 197 12.6 205 14.4 208 13.9 211 12.3 218 11.6 225 12.8 232 12.6 234 11.8 242 5.5 246 3.5 261 9.0 268 8.9 274 7.3 279 8.4 287 8.4 292 10.2 298 11.3 314 10.8 333 3.4 343 1.9 346 2.6 349 5.0 355 5.8 360 9.9 364 11.1 375 8.9 383 9.5 390 11.8 396 12.3 412 7.6 421 7.1 424 7.6 427 9.0 432 7.9 435 10.0 447 13.3 457 12.9 462 14.5 470 18.3 481 18.8 489 21.4 495 20.9 502 17.9 514 14.4 521 14.5 526 13.1 535 13.6 551 10.3 556 8.2 559 8.2 573 9.2 586 12.1 593 12.3 607 16.7 610 18.6 619 21.8 626 23.3 629 25.2 643 27.7 646 29.0 648 28.5 652 30.1 656 29.8 662 32.5 668 33.8 677 39.3 684 40.5 693 39.2 701 34.1 711 30.3 727 31.9 741 37.1 755 45.5 758 46.3 769 55.4 772 55.0 776 51.6 786 50.2 788 50.7 795 55.2 801 53.7 810 47.7 815 45.3 832 45.3 837 47.3 838 48.6 841 54.5 843 56.9 852 65.1 856 67.7 858 67.5 869 62.2 875 57.6 886 57.9 898 61.3 902 66.0 904 67.2 923 69.6 925 70.6 942 83.4 960 85.6 978 89.8 991 89.8 997 87.4 1000 87.4"],["13 km","Trail d'Olt et d'Aubrac : 13 km et 540 m de montée, en boucle autour de Saint-Geniez-d'Olt.",[["Saint-Geniez-d'Olt",0],["Arrivée",100]],"0 88.6 3 87.8 5 88.6 29 89.7 39 89.0 44 87.8 74 87.1 94 83.6 120 81.1 126 78.8 146 77.0 152 77.2 164 75.3 196 72.6 235 74.9 278 82.3 304 83.9 317 81.4 346 72.7 359 70.2 374 68.0 404 66.1 417 66.6 443 63.7 459 63.2 471 61.1 484 57.0 512 58.1 530 57.6 541 59.0 554 59.0 565 60.7 580 61.1 600 66.6 618 68.0 629 67.7 637 68.7 653 68.2 688 69.4 711 72.1 738 77.1 744 79.4 750 79.8 756 81.9 767 83.7 793 84.8 803 84.5 820 86.0 854 86.7 858 87.8 865 87.4 908 89.7 975 89.5 978 88.6 980 89.3 1000 88.2"],["7 km","Randonnée bleue : 7 km et 230 m de montée, sans chronomètre, pour une bonne cause.",[["Saint-Geniez-d'Olt",0],["Arrivée",100]],"0 88.6 39 88.9 58 89.8 87 88.0 137 87.2 160 85.4 172 83.4 175 83.8 199 81.8 212 81.9 227 79.0 238 78.9 268 76.2 283 76.2 292 75.3 309 75.5 336 72.8 380 71.6 392 70.4 432 73.4 470 77.4 485 79.9 512 81.4 529 83.8 538 83.2 550 83.8 557 83.1 581 84.3 698 85.6 707 86.8 712 86.3 719 87.3 736 87.3 748 88.4 751 87.8 762 89.1 796 89.8 931 89.6 946 88.6 971 88.9 978 87.6 980 88.4 1000 87.9"]];
+function dcProfil(i){const[,txt,L,c]=DC_TA[i],pts=c.split(" ").map(Number);let k=1;for(let j=1;j<pts.length;j+=2)if(pts[j]<pts[k])k=j;
+  $("#dcPt").setAttribute("d","M"+c);$("#dcPf").setAttribute("d","M"+c+" 1000 100 0 100Z");$("#dcPc").textContent=txt;$("#dcPs").setAttribute("aria-label","Profil du parcours. "+txt);
+  const M=$("#dcPm");M.textContent=(Math.round((1450-pts[k]*11.5)/10)*10).toLocaleString("fr-FR")+" m";M.style.left=Math.min(92,Math.max(8,pts[k-1]/10))+"%";M.style.top=pts[k]+"%";
+  $("#dcPl").innerHTML=L.map(([n,x])=>`<span${x&&x<100?` style="left:${x}%"`:""}>${esc(n)}</span>`).join("");
+  $(".dcPb").innerHTML=DC_TA.map((t,j)=>`<button type="button" data-dcp="${j}" aria-pressed="${j===i}">${t[0]}</button>`).join("")}
+function dcInit(){dcProfil(0);
   $("#dcAct").innerHTML=DC_ACT.map(a=>`<article><h3><span aria-hidden="true">${a.ic}</span> ${esc(a.n)}</h3><p>${esc(a.t)}</p><ul class="dcS">${a.s.length?a.s.map(s=>dcLi({a,s})).join(""):dcLiA(a)}</ul></article>`).join("");
   $("#dcEv").innerHTML=CD_DEF.slice(0,2).filter(c=>c.date>=today()).map(cdCard).join("");
   for(const f of document.querySelectorAll(".dcQ"))f.querySelector("div").innerHTML=DC_Q[f.dataset.dcq].map(([v,l])=>`<button type="button" data-dcv="${v}" aria-pressed="false">${esc(l)}</button>`).join("");
@@ -2246,6 +2312,7 @@ function dcMsg(){const f=$("#fEssai").elements,v=f.seance.value,x=dcAll.find(x=>
 function dcGo(id){const e=$("#"+id);e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}
 $("#dec").addEventListener("click",e=>{let b;
   if(b=e.target.closest("[data-dcgo]"))dcGo(b.dataset.dcgo);
+  else if(b=e.target.closest("[data-dcp]")){const i=+b.dataset.dcp;dcProfil(i);$(`[data-dcp="${i}"]`).focus({preventScroll:true})}
   else if(b=e.target.closest("[data-dcv]")){const f=b.closest(".dcQ");dcRep[f.dataset.dcq]=b.dataset.dcv;for(const o of f.querySelectorAll("button"))o.setAttribute("aria-pressed",o===b);dcRes()}
   else if(b=e.target.closest("[data-dctry]")){$("#fEssai").elements.seance.value=b.dataset.dctry;dcMsg();dcGo("dcEssai")}
   else if(e.target.closest("#dcSendF")){const t=$("#dcMsg");t.focus({preventScroll:true});t.select();t.setSelectionRange(0,t.value.length);let ok=false;try{ok=document.execCommand("copy")}catch(x){}
@@ -2261,13 +2328,14 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   clearTimeout(timer);$("#loading").hidden=true;
   if(!d||!user){$("#nodb").hidden=false;return}
   db=d;uid=await user.id();
-  isBureau=!!(await user.canEdit());
+  isBureau=!!(await user.canEdit());isMembre=isBureau||!!(await user.accepte());
   $("#navB").hidden=!isBureau;show();
   db.collection("adherents").doc(uid).onSnapshot(s=>{
     if(s.metadata?.fromCache&&!s.exists&&!meLoaded)return;
     me=s.exists?{...s.data()}:{};meLoaded=true;fillForms();renderC();
   },e=>{console.error(e);meLoaded=true;fillForms();renderC()});
-  db.collection("validations").doc(uid).onSnapshot(s=>{myVal=s.exists?s.data():{};secStateUpd();renderC()},()=>{});
+  db.collection("validations").doc(uid).onSnapshot(s=>{myVal=s.exists?s.data():{};secStateUpd();renderC();if(!isMembre&&myVal.accepte===true)accOuvre()},()=>{});
+  if(!isMembre){db.collection("config").doc("public").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();if(meLoaded)fillForms();renderC()},()=>{});renderC();return}
   db.collection("evenements").onSnapshot(s=>{rawEv={};for(const x of s.docs)rawEv[x.id]={...x.data(),id:x.id};events=Object.values(rawEv).map(occ);renderC();renderB()},console.error);
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
@@ -2277,14 +2345,14 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("sondVotes").onSnapshot(s=>{sVotes={};for(const x of s.docs)sVotes[x.id]=x.data();renderSond()},console.error);
   db.collection("biblio").onSnapshot(s=>{biblio=s.docs.map(x=>({...x.data(),id:x.id}));renderBib()},console.error);
   db.collection("sortiesPart").onSnapshot(s=>{sPart={};for(const x of s.docs)sPart[x.id]=x.data();renderSort();renderChal();if(isBureau)renderChalB()},console.error);
-  db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();{const f=$("#fClubMail");if(f&&document.activeElement!==f.elements.email)f.elements.email.value=cfg.emailClub||""}{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
+  db.collection("config").doc("club").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};accLu.cfg=true;accSync();fillGrpSel();{const f=$("#fClubMail");if(f&&document.activeElement!==f.elements.email)f.elements.email.value=cfg.emailClub||""}{const f=$("#fGrp");if(f&&document.activeElement!==f.elements.groupes)f.elements.groupes.value=groupes().join(", ")}renderC();renderB();if(typeof cfg.prixKm==="number")prixKm=cfg.prixKm;renderAnn();renderCov();renderCovB()},console.error);
   db.collection("inscrits").onSnapshot(s=>{insc={};for(const x of s.docs)insc[x.id]=x.data();renderC();renderB()},console.error);
   db.collection("benevolat").onSnapshot(s=>{bens=s.docs.map(x=>({...x.data(),id:x.id}));renderC();renderB()},console.error);
   if(isBureau){
-    db.collection("adherents").onSnapshot(s=>{adhs=s.docs.map(x=>({...x.data(),id:x.id}));renderB()},console.error);
+    db.collection("adherents").onSnapshot(s=>{adhs=s.docs.map(x=>({...x.data(),id:x.id}));accLu.adhs=true;accSync();renderB()},console.error);
     db.collection("config").doc("bureau").onSnapshot(s=>{bureauMails=((s.exists&&s.data().emails)||[]).map(x=>String(x).toLowerCase());renderB()},console.error);
     db.collection("idees").onSnapshot(s=>{idees=s.docs.map(x=>({...x.data(),id:x.id}));renderIdees()},console.error);
-    db.collection("validations").onSnapshot(s=>{valids={};for(const x of s.docs)valids[x.id]=x.data();renderB()},console.error);
+    db.collection("validations").onSnapshot(s=>{valids={};for(const x of s.docs)valids[x.id]=x.data();accLu.valids=true;accSync();renderB()},console.error);
   }
   renderC();renderB();
 })();
