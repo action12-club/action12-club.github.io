@@ -470,7 +470,7 @@ body.visD #btnInstall{display:none!important}
 
     <section class="card" id="dcEssai">
       <h2>Je viens essayer</h2>
-      <p class="lead">Dites-nous quelle séance vous tente. Le club vous répond pour fixer la date et les conditions de l'essai.</p>
+      <p class="lead"><b>L'essai est gratuit.</b> Dites-nous quelle séance vous tente : le club vous répond pour fixer la date.</p>
       <form id="fEssai" class="grid">
         <label class="full">Séance<select name="seance"></select></label>
         <label>Prénom et nom<input name="nom" autocomplete="name" maxlength="80"></label>
@@ -488,7 +488,7 @@ body.visD #btnInstall{display:none!important}
       <h2>Venir et adhérer</h2>
       <div class="dcLoin">
         <div><h3>Où nous trouver</h3><p>Espace Sport Nature, avenue de la Plaine, 12310 Laissac-Séverac l'Église.</p><p><a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Espace%20Sport%20Nature%2C%20avenue%20de%20la%20Plaine%2C%2012310%20Laissac-S%C3%A9verac%20l%27%C3%89glise">🧭 Y aller avec Maps</a></p></div>
-        <div><h3>Combien ça coûte</h3><p>15 € par personne pour la saison, licence comprise. Le club paie la plus grande partie de la licence. En échange, chacun donne un coup de main sur au moins une manifestation.</p><p><a class="maplink" target="_blank" rel="noopener" href="https://www.action12.fr/adhesion.html">Tout savoir sur l'adhésion</a></p></div>
+        <div><h3>Combien ça coûte</h3><p>15 € par personne pour la saison, licence comprise. Le club paie la plus grande partie de la licence. En échange, chacun donne un coup de main sur au moins une manifestation. L'adhésion se fait en ligne sur <a class="maplink" target="_blank" rel="noopener" href="https://www.action12.net/event/devenir-adherent-benevole-a-action-12">Action12.net</a>.</p><p><a class="maplink" target="_blank" rel="noopener" href="https://www.action12.fr/adhesion.html">Tout savoir sur l'adhésion</a></p></div>
       </div>
       <div class="row"><a class="paylink" href="#creer-compte" data-dcjoin>Créer mon compte et m'inscrire</a><button type="button" id="dcShare">Partager cette page</button><span class="msg" id="mDcSh"></span></div>
     </section>
@@ -699,12 +699,12 @@ body.visD #btnInstall{display:none!important}
     </div></details>
 
     <details class="stepC" id="st4"><summary><span class="stepN">4</span><h2>Ma cotisation</h2><span class="tag" id="stg4"></span></summary><div class="stepB">
-      <p class="lead">Saison <span id="cotSaison"></span>. Une cotisation unique de <b>15 € par personne</b>. <span id="cotTotal"></span> Le paiement se fait uniquement en ligne sur HelloAsso, puis le bureau confirme la réception.</p>
+      <p class="lead">Saison <span id="cotSaison"></span>. Une cotisation unique de <b>15 € par personne</b>. <span id="cotTotal"></span> L'adhésion et le paiement se font en ligne sur Action12.net, puis le bureau confirme la réception.</p>
       <p class="notice" style="padding:14px 16px;margin:0 0 16px"><b>Votre licence est payée par l'association.</b> En retour, le club compte sur vous pour donner un peu de votre temps lors des journées de bénévolat.</p>
-      <p class="row" style="margin:0 0 16px"><a class="paylink" href="https://www.helloasso.com/associations/action-12/boutiques/maillot-enfant-action-12" target="_blank" rel="noopener">Payer en ligne sur HelloAsso</a><span class="msg">Puis revenez ici cocher « J'ai payé » avec la date du paiement.</span></p>
+      <p class="row" style="margin:0 0 16px"><a class="paylink" href="https://www.action12.net/event/devenir-adherent-benevole-a-action-12" target="_blank" rel="noopener">Adhérer et payer sur Action12.net</a><span class="msg">Puis revenez ici cocher « J'ai payé » avec la date du paiement.</span></p>
       <form id="fCot" class="grid">
         <label>Formule<select name="formule" id="selFormule"></select></label>
-        <label>Mode de paiement<input value="HelloAsso (en ligne)" readonly tabindex="-1"></label>
+        <label>Mode de paiement<input value="Action12.net (en ligne)" readonly tabindex="-1"></label>
         <label>Date du paiement<input name="datePaiement" type="date"></label>
         <label class="check" style="align-self:end"><input type="checkbox" name="paye"> J'ai payé</label>
                 <div class="row full"><button class="main" type="submit">Enregistrer</button><span class="msg" id="mCot"></span></div>
@@ -1133,7 +1133,7 @@ function save(patch,msgEl){
 }
 function formData(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:(el.type==="number"?Number(el.value):el.value.trim())}return o}
 $("#fInfos").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.sections=[...$("#secMe").querySelectorAll("input[data-sec]:checked")].map(c=>c.value);d.groupe="";if(d.rgpd&&!me.rgpdLe)d.rgpdLe=today();save(d,$("#mInfos"));fillForms();renderC()});
-$("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.mode="HelloAsso";d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
+$("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.mode="Action12.net";d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
 
 const upcoming=list=>list.filter(x=>(x.date||"")>=today()).sort((a,b)=>(a.date+(a.heure||"")).localeCompare(b.date+(b.heure||"")));
 const dateBox=s=>{const d=pd(s);return d?`<div class="date">${d.getDate()}<small>${esc(d.toLocaleDateString("fr-FR",{month:"short"}))}</small><small>${d.getFullYear()}</small></div>`:'<div class="date">?</div>'};
@@ -2356,7 +2356,7 @@ function benVide(x){const n=v=>parts.filter(a=>(a.benevolat||{})[x.id]===v).leng
 function renderTodo(){const c=$("#todoCard");if(!isBureau||!accLu.adhs||!accLu.valids||!accLu.cfg){c.hidden=true;return}c.hidden=false;
   const R=[],row=(k,ic,t,b)=>R.push(`<details class="td" data-td="${k}" ${tdOpen.has(k)?"open":""}><summary><span aria-hidden="true">${ic}</span><span>${esc(t)}</span></summary><div class="tdB">${b}</div></details>`),li=(g,d)=>`<div class="tdL"><span>${g}</span>${d||""}</div>`;
   const co=adhs.filter(a=>payeOk(a)&&!recuOk(a.id));
-  if(co.length)row("cot","💶",plu(co.length,"cotisation à confirmer","cotisations à confirmer"),'<p class="names">Ces foyers ont indiqué avoir payé. Vérifiez sur HelloAsso, puis confirmez.</p>'+co.map(a=>li(`<b>${esc(fullName(a))}</b> · ${PRIX*(1+famOf(a).length)} €${a.datePaiement?` <span class="names">le ${esc(fmt(a.datePaiement))}</span>`:""}`,`<button type="button" class="mini main" data-tdpaye="${esc(a.id)}">Paiement reçu</button>`)).join(""));
+  if(co.length)row("cot","💶",plu(co.length,"cotisation à confirmer","cotisations à confirmer"),'<p class="names">Ces foyers ont indiqué avoir payé. Vérifiez sur Action12.net, puis confirmez.</p>'+co.map(a=>li(`<b>${esc(fullName(a))}</b> · ${PRIX*(1+famOf(a).length)} €${a.datePaiement?` <span class="names">le ${esc(fmt(a.datePaiement))}</span>`:""}`,`<button type="button" class="mini main" data-tdpaye="${esc(a.id)}">Paiement reçu</button>`)).join(""));
   const ce=parts.filter(certKo);
   if(ce.length)row("cert","🩺",plu(ce.length,"certificat à mettre à jour","certificats à mettre à jour"),'<p class="names">La date manque dans la fiche ou elle a plus d\'un an.</p>'+ce.map(a=>li(`<b>${esc(fullName(a))}</b>${a.titulaire?"":` <span class="names">(famille de ${esc(a.foyer)})</span>`}`,certTag(a.certificat))).join("")+`<div class="row"><button type="button" data-tdcert>Leur écrire</button></div>`);
   const be=upcoming(bens).map(x=>({x,v:benVide(x)})).filter(o=>o.v.k||o.v.lib),nb=be.reduce((t,o)=>t+o.v.k,0),nl=be.reduce((t,o)=>t+o.v.lib,0);
@@ -2414,7 +2414,7 @@ function accOuvre(){let deja=false;try{deja=!!sessionStorage.getItem("a12.acc");
 /* ---------- Découvrir le club ---------- */
 /* Horaires repris de https://www.action12.fr/activites.html : à corriger ici s'ils changent. */
 /* Âges d'un créneau : k = 6-9 ans, j = 10-13, a = 14-16, g = 17 et plus. */
-const DC_TEL="09 50 25 02 29",DC_FORM="https://www.action12.fr/contact.html";
+const DC_TEL="09 50 25 02 29",DC_FORM="https://www.action12.fr/contact.html",DC_MAIL="action12@action12.fr";
 const DC_J={lun:"lundi",mer:"mercredi",jeu:"jeudi",ven:"vendredi",sam:"samedi"};
 const DC_ACT=[
  {id:"enf",ic:"🌲",n:"École de trail enfants",e:"nat",t:"Courir en pleine nature, par groupes d'âge.",s:[["enf1","mer","13:30","14:30","de 6 à 9 ans","k"],["enf2","mer","14:45","16:00","de 10 à 13 ans","j"]]},
@@ -2446,7 +2446,7 @@ function dcInit(){dcProfil(0);
   $("#dcEv").innerHTML=CD_DEF.slice(0,2).filter(c=>c.date>=today()).map(cdCard).join("");
   for(const f of document.querySelectorAll(".dcQ"))f.querySelector("div").innerHTML=DC_Q[f.dataset.dcq].map(([v,l])=>`<button type="button" data-dcv="${v}" aria-pressed="false">${esc(l)}</button>`).join("");
   $("#fEssai").elements.seance.innerHTML='<option value="">Je ne sais pas encore, conseillez-moi</option>'+DC_ACT.map(a=>a.s.length?`<optgroup label="${esc(a.n)}">${a.s.map(s=>`<option value="${s[0]}">${esc(dcUp(dcH(s))+" ("+s[4]+")")}</option>`).join("")}</optgroup>`:`<option value="${a.id}">${esc(a.n)}</option>`).join("");
-  $("#dcSend").innerHTML=`<a class="paylink" id="dcSendF" target="_blank" rel="noopener" href="${DC_FORM}">Copier et ouvrir le formulaire du club</a><a class="paylink" style="background:var(--card);color:var(--ink);border:1px solid var(--line)" href="tel:${DC_TEL.replace(/ /g,"")}">Appeler le ${DC_TEL}</a>`;
+  {const alt='class="paylink" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"';$("#dcSend").innerHTML=`<a class="paylink" id="dcSendM" href="mailto:${DC_MAIL}">Envoyer par e-mail</a><a ${alt} id="dcSendF" target="_blank" rel="noopener" href="${DC_FORM}">Copier et ouvrir le formulaire du club</a><a ${alt} href="tel:${DC_TEL.replace(/ /g,"")}">Appeler le ${DC_TEL}</a>`}
   dcMsg()}
 function dcRes(){const r=dcRep,box=$("#dcRes"),sp=["joe","nag","ben"].includes(r.envie);
   $('.dcQ[data-dcq="jour"]').hidden=sp;
@@ -2464,7 +2464,8 @@ function dcRes(){const r=dcRep,box=$("#dcRes"),sp=["joe","nag","ben"].includes(r
 function dcMsg(){const f=$("#fEssai").elements,v=f.seance.value,x=dcAll.find(x=>x.s[0]===v),a=DC_ACT.find(a=>a.id===v),nom=f.nom.value.trim(),tel=f.tel.value.trim(),age=+f.age.value,q=f.qui.value,ans=age?plu(age,"an"):"";
   const quoi=x?`venir essayer une séance : ${x.a.n}, le ${dcH(x.s)}`:v==="ben"?"rejoindre le club comme bénévole, sans licence":a?`avoir des renseignements sur l'activité « ${a.n} »`:"venir essayer une séance, et j'aimerais votre conseil pour choisir";
   const pour=q==="enfant"?`C'est pour mon enfant${ans?" de "+ans:""}.`:q==="autre"?`C'est pour une autre personne${ans?" de "+ans:""}.`:ans?`J'ai ${ans}.`:"";
-  $("#dcMsg").value=["Bonjour,","",(nom?`Je m'appelle ${nom} et je voudrais `:"Je voudrais ")+quoi+"."+(pour?" "+pour:""),x||!a?"Pouvez-vous me dire quelle date vous convient, les conditions de l'essai et ce qu'il faut apporter ?":"Pouvez-vous me dire comment ça se passe ?",...(tel?["Mon téléphone : "+tel]:[]),"","Merci !"].join("\n");$("#mEssai").textContent=""}
+  $("#dcMsg").value=["Bonjour,","",(nom?`Je m'appelle ${nom} et je voudrais `:"Je voudrais ")+quoi+"."+(pour?" "+pour:""),x||!a?"Pouvez-vous me dire quelle date vous convient et ce qu'il faut apporter ?":"Pouvez-vous me dire comment ça se passe ?",...(tel?["Mon téléphone : "+tel]:[]),"","Merci !"].join("\n");$("#mEssai").textContent="";
+  $("#dcSendM").href=`mailto:${DC_MAIL}?subject=${encodeURIComponent(x?"Séance d'essai : "+x.a.n:a?"Renseignements : "+a.n:"Séance d'essai")}&body=${encodeURIComponent($("#dcMsg").value.replace(/\n/g,"\r\n"))}`}
 function dcGo(id){const e=$("#"+id);e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}
 $("#dec").addEventListener("click",e=>{let b;
   if(b=e.target.closest("[data-dcgo]"))dcGo(b.dataset.dcgo);
@@ -2517,7 +2518,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
 /* ---------- Inviter (QR code) ---------- */
 (function(){
   const url=location.origin+location.pathname;const $q=s=>document.querySelector(s);
-  const msg="Bonjour ! Viens découvrir le club Action 12 : l'histoire, les activités, les jours et les horaires sont ici : "+url+"#decouvrir\nPour t'inscrire (15 € la saison, licence payée par le club), crée ton compte depuis cette page.";
+  const msg="Bonjour ! Viens découvrir le club Action 12 : l'histoire, les activités, les jours et les horaires sont ici : "+url+"#decouvrir\nL'essai est gratuit. Pour nous rejoindre (15 € la saison, licence comprise), crée ton compte depuis cette page : l'appli te guide jusqu'à l'adhésion sur Action12.net.";
   $q("#invUrl").textContent=url.replace(/^https?:\/\//,"");$q("#invMsg").value=msg;$q("#invWa").href="https://wa.me/?text="+encodeURIComponent(msg);
   const copy=(t,el)=>{const done=()=>el.textContent="Copié ✓";if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{$q("#invMsg").select();el.textContent="Sélectionnez et copiez le texte."});else el.textContent=t};
   $q("#invCopy").addEventListener("click",()=>copy(url,$q("#mInv")));
