@@ -155,7 +155,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   nav{margin-top:8px;gap:4px;align-items:flex-end}
   nav a{padding:8px 12px;min-height:38px;font-size:14px}
   nav .mini{font-size:13px;padding:6px 10px}
-  body.hasBnav #vC>.tabs,body.hasBnav #vB>.tabs,body.hasBnav:not(.inB) #navC,body.inB #navB,body.hasBnav #acct{display:none!important}
+  body.hasBnav #vC>.tabs,body.hasBnav #vB>.tabs,body.hasBnav #vB>.cats,body.hasBnav:not(.inB) #navC,body.inB #navB,body.hasBnav #acct{display:none!important}
   body.hasBnav{--bb:calc(84px + env(safe-area-inset-bottom))}
   body.hasBnav main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
   body.hasBnav:not(.inB) #bnav,body.inB #bnavB{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;grid-template-columns:repeat(5,minmax(0,1fr));background:#12353b;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
@@ -225,6 +225,16 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 .evX .date,.evX h3{text-decoration:line-through;color:var(--mute)}
 .calC.x{background:none;box-shadow:inset 0 0 0 1px var(--mute);color:var(--mute);text-decoration:line-through}.calRow .x,.agRow .x{text-decoration:line-through;color:var(--mute)}
 /* Tableau « À faire » du bureau */
+/* Onglets du bureau par catégories (ordinateur ; sur téléphone, la barre du bas les remplace) */
+.cats{display:flex;gap:4px 26px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.cats a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 2px;margin-bottom:-1px;border-bottom:4px solid transparent;border-radius:0;background:none;color:var(--mute);font:800 22px/1.1 "Barlow Condensed",Barlow,sans-serif;text-decoration:none}
+.cats a:hover{color:var(--ink)}.cats a[aria-current=true]{color:var(--ink);border-bottom-color:var(--lime)}
+.cats .tag{font-family:Barlow,sans-serif}
+/* Accueil du bureau : la semaine et l'état de l'annonce */
+.agRow .tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:none;max-width:50%}.agRow .t span{line-height:1.35}
+@media(max-width:760px){#weekList .agRow{flex-wrap:wrap;gap:6px 10px}#weekList .t{flex:1 1 calc(100% - 22px)}#weekList .tags{max-width:none;margin-left:22px;justify-content:flex-start}}
+#annEtat{margin:0 0 10px}#annEtat .tag{margin-right:6px}
+#annFinL{display:block;max-width:260px;margin-top:10px}
 .td{border-top:1px solid var(--line)}
 .td>summary{display:flex;gap:12px;align-items:center;min-height:56px;padding:6px 0;cursor:pointer;list-style:none;font-weight:600}
 .td>summary::-webkit-details-marker{display:none}
@@ -718,23 +728,30 @@ body.visD #btnInstall{display:none!important}
 
   <!-- ESPACE BUREAU -->
   <div id="vB" hidden>
+    <nav class="cats" aria-label="Catégories de l'espace bureau">
+      <a href="#bureau-accueil" data-c="home">Accueil <span class="tag warn" id="catHomeNb" hidden></span></a>
+      <a href="#bureau-entrainements" data-c="act">Activités</a>
+      <a href="#bureau-inscription" data-c="adh">Adhérents <span class="tag warn" id="catInscNb" hidden></span></a>
+      <a href="#bureau-challenge" data-c="vie">Vie du club <span class="tag warn" id="catIdeeNb" hidden></span></a>
+      <a href="#bureau-statistiques" data-c="ges">Gestion</a>
+    </nav>
     <div class="tabs" role="tablist">
-      <a role="tab" href="#bureau-accueil" data-t="home">Accueil <span id="homeNb" class="tag warn" hidden></span></a>
-      <a role="tab" href="#bureau-entrainements" data-t="entr">Entraînements</a>
-      <a role="tab" href="#bureau-courses" data-t="course">Courses</a>
-      <a role="tab" href="#bureau-sorties" data-t="sortie">Sorties</a>
-      <a role="tab" href="#bureau-covoiturage" data-t="cov">Covoiturage</a>
-      <a role="tab" href="#bureau-benevolat" data-t="ben">Bénévolat</a>
-      <a role="tab" href="#bureau-bibliotheque" data-t="bib">Bibliothèque</a>
-      <a role="tab" href="#bureau-sondages" data-t="sond">Sondages</a>
-      <a role="tab" href="#bureau-inscription" data-t="insc">Inscription&nbsp;<span class="tag warn" id="inscNb" hidden></span></a>
-      <a role="tab" href="#bureau-statistiques" data-t="stats">Statistiques</a>
-      <a role="tab" href="#bureau-challenge" data-t="chal">Challenge</a>
-      <a role="tab" href="#bureau-weekend" data-t="we">Week-end</a>
-      <a role="tab" href="#bureau-bilan" data-t="ag">Bilan AG</a>
-      <a role="tab" href="#bureau-inviter" data-t="inv">Inviter</a>
-      <a role="tab" href="#bureau-idees" data-t="idee">Boîte à idées <span id="ideeNb" class="tag warn" hidden></span></a>
-      <a role="tab" href="#bureau-reglages" data-t="regl">Réglages</a>
+      <a role="tab" href="#bureau-accueil" data-c="home" data-t="home">Accueil <span id="homeNb" class="tag warn" hidden></span></a>
+      <a role="tab" href="#bureau-entrainements" data-c="act" data-t="entr">Entraînements</a>
+      <a role="tab" href="#bureau-courses" data-c="act" data-t="course">Courses</a>
+      <a role="tab" href="#bureau-sorties" data-c="act" data-t="sortie">Sorties</a>
+      <a role="tab" href="#bureau-benevolat" data-c="act" data-t="ben">Bénévolat</a>
+      <a role="tab" href="#bureau-covoiturage" data-c="act" data-t="cov">Covoiturage</a>
+      <a role="tab" href="#bureau-inscription" data-c="adh" data-t="insc">Inscription&nbsp;<span class="tag warn" id="inscNb" hidden></span></a>
+      <a role="tab" href="#bureau-inviter" data-c="adh" data-t="inv">Inviter</a>
+      <a role="tab" href="#bureau-challenge" data-c="vie" data-t="chal">Challenge</a>
+      <a role="tab" href="#bureau-sondages" data-c="vie" data-t="sond">Sondages</a>
+      <a role="tab" href="#bureau-bibliotheque" data-c="vie" data-t="bib">Bibliothèque</a>
+      <a role="tab" href="#bureau-idees" data-c="vie" data-t="idee">Boîte à idées <span id="ideeNb" class="tag warn" hidden></span></a>
+      <a role="tab" href="#bureau-weekend" data-c="vie" data-t="we">Week-end</a>
+      <a role="tab" href="#bureau-statistiques" data-c="ges" data-t="stats">Statistiques</a>
+      <a role="tab" href="#bureau-bilan" data-c="ges" data-t="ag">Bilan AG</a>
+      <a role="tab" href="#bureau-reglages" data-c="ges" data-t="regl">Réglages</a>
     </div>
 
     <div data-pane="home">
@@ -742,8 +759,9 @@ body.visD #btnInstall{display:none!important}
       <details class="td" id="accCard" open hidden><summary><span aria-hidden="true">👤</span><span id="accT"></span></summary><div class="tdB"><p class="names">Ces personnes ont créé un compte et rempli leur fiche. Tant que vous n'avez pas accepté, elles ne voient que leur inscription et la page « Découvrir le club ».</p><div id="accList"></div><div class="row" id="accAllRow" hidden><button type="button" id="accAll">Accepter tout le monde</button></div></div></details>
       <div id="todoList"></div></section>
     <span class="msg addMsg" id="mAcc" role="status"></span>
+    <section class="card" id="weekCard" hidden><h2>Cette semaine au club</h2><p class="names" id="weekLbl" style="margin:4px 0 0"></p><div id="weekList"></div></section>
     <div class="kpis" id="kpis"></div>
-    <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur.</p><textarea id="annTxt" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
+    <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur. Il disparaît tout seul après la date de fin.</p><p id="annEtat" class="names" role="status"></p><textarea id="annTxt" aria-label="Texte de l'annonce" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><label id="annFinL">Afficher jusqu'au (inclus)<input type="date" id="annFin"></label><p class="names" style="margin:4px 0 0">Laissez la date vide pour une annonce sans fin.</p><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
     <section class="card" id="annivCard"><h3>🎂 Anniversaires de la semaine <span class="names" id="annivLbl"></span></h3><div id="annivList"></div><span class="msg" id="mAnniv"></span></section>
     </div>
 
@@ -1091,6 +1109,8 @@ function show(){
   $("#navB").setAttribute("aria-current",v==="B"?"page":"false");
   const root=b?$("#vB"):$("#vC");if(!root.querySelector(`[data-pane="${t}"]`))t=dft;
   for(const a of root.querySelectorAll(".tabs a"))a.setAttribute("aria-selected",a.dataset.t===t);
+  if(b){const g=root.querySelector(`.tabs [data-t="${t}"]`).dataset.c;root.querySelector(".tabs").hidden=g==="home";
+    for(const a of root.querySelectorAll(".tabs a"))a.hidden=a.dataset.c!==g;for(const a of root.querySelectorAll(".cats a"))a.setAttribute("aria-current",a.dataset.c===g)}
   for(const s of root.querySelectorAll("[data-pane]"))s.hidden=s.dataset.pane!==t;
   if(!b){const li=h==="agenda";$("#calMois").hidden=li;$("#calListe").hidden=!li;for(const a of document.querySelectorAll("#calTog a"))a.setAttribute("aria-current",(a.dataset.cv==="liste")===li);
     $("#cdList").hidden=t!=="entr"&&t!=="course"}
@@ -1403,7 +1423,7 @@ const sortBtn=x=>`<button type="button" class="icsL" data-sedit="${esc(x.id)}">M
 const sortTrace=x=>x.gpx?`${trkSvg(x.gpx.prev)}<p class="names" style="margin:0 0 6px">${esc(String(x.gpx.km).replace(".",","))} km${x.gpx.dplus?" · "+esc(x.gpx.dplus)+" m D+":""} · <button type="button" class="mini" data-gpxdl="${esc(x.id)}">Télécharger la trace GPX</button></p>`:"";
 function renderSortB(list){$("#bSort").innerHTML=list.map(x=>`<div class="ev">${dateBox(x.date,x.fin)}<div><h3>${esc(x.titre)}</h3>${sortQui(x)}<p>${evMeta(x)}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}${mapLink(x)}${sortTrace(x)}${sortNoms(sortWho(x))}
     <div class="evAct"><button type="button" class="icsL" data-inv="s:${esc(x.id)}">Inviter par e-mail</button>${sortBtn(x)}</div></div></div>`).join("")||'<p class="msg">Aucune sortie prévue.</p>'}
-function renderSort(){if(!uid)return;const list=upcoming(sorties);if(isBureau)renderSortB(list);
+function renderSort(){if(!uid)return;const list=upcoming(sorties);if(isBureau){renderSortB(list);renderWeek()}
   $("#lSort").innerHTML=list.map(x=>{const who=sortWho(x);
     const mine=x.owner===uid,inIt=who.some(w=>w.u===uid),tu=/^https:\/\//.test(String(x.traceUrl||""))?x.traceUrl:"";
     return`<div class="ev">${dateBox(x.date,x.fin)}<div><h3>${esc(x.titre)}</h3>${sortQui(x)}<p>${evMeta(x)}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}${mapLink(x)}
@@ -1728,7 +1748,7 @@ var idees=[];
 $("#fIdee").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,t=f.elements.texte.value.trim();if(!t)return;const anon=f.elements.anonyme.checked,b=f.querySelector("button[type=submit]");
   const d={texte:t.slice(0,3000),cat:f.elements.cat.value,le:new Date().toISOString(),lu:false,nom:anon?"":myName(),email:anon?"":($("#acctMail").textContent||"").trim(),uid:anon?"":uid};
   b.disabled=true;try{await db.collection("idees").doc(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set(d);f.reset();$("#mIdee").textContent="Merci ! Votre message est bien arrivé au bureau ✓"}catch(err){console.error(err);$("#mIdee").textContent="Échec de l'envoi, réessayez."}b.disabled=false});
-function renderIdees(){try{renderTodo()}catch(e){console.error(e)}const el=$("#lIdee");if(!el||!isBureau)return;const nb=idees.filter(x=>!x.lu).length,tg=$("#ideeNb");for(const e of[tg,$("#plIdeeNb"),$("#bnPlusBNb")]){e.hidden=!nb;e.textContent=nb}
+function renderIdees(){try{renderTodo()}catch(e){console.error(e)}const el=$("#lIdee");if(!el||!isBureau)return;const nb=idees.filter(x=>!x.lu).length,tg=$("#ideeNb");for(const e of[tg,$("#plIdeeNb"),$("#bnPlusBNb"),$("#catIdeeNb")]){e.hidden=!nb;e.textContent=nb}
   const l=idees.filter(x=>$("#ideeAll").checked||!x.lu).sort((a,b)=>String(b.le).localeCompare(String(a.le)));
   el.innerHTML=l.length?l.map(x=>`<div class="fam" style="margin:0 0 10px"><div class="row" style="margin-top:0;justify-content:space-between"><b>${esc(x.cat||"Idée")}${x.lu?' <span class="tag ok">Traité</span>':' <span class="tag warn">Nouveau</span>'}</b><span class="names">${esc(fmt(String(x.le||"").slice(0,10)))}</span></div>
     <p style="white-space:pre-line;margin:6px 0">${esc(x.texte)}</p><p class="names" style="margin:0">${x.nom?"De "+esc(x.nom):"Message anonyme"}</p>
@@ -1834,7 +1854,9 @@ for(const bt of[$("#bnPlus"),$("#bnPlusB")])bt.addEventListener("click",()=>{con
 $("#plusClose").addEventListener("click",plusClose);
 $("#plusSheet").addEventListener("click",e=>{if(e.target.id==="plusSheet"||e.target.closest("a"))plusClose()});
 $("#plInstall").addEventListener("click",()=>{plusClose();$("#btnInstall").click()});
-addEventListener("keydown",e=>{if(e.key==="Escape")plusClose()});
+/* Échap ferme la fenêtre du dessus (l'aide à l'installation gère la sienne, en bas du fichier) */
+addEventListener("keydown",e=>{if(e.key!=="Escape"||e.isComposing||$("#instHelp").style.display==="flex")return;
+  if(!$("#plusSheet").hidden)plusClose();else if(!$("#relBox").hidden)$("#relBox").hidden=true;else $("#csvBox").hidden=true});
 function renderHome(){if(!meLoaded)return;const sd=(typeof sondages!=="undefined"?sondages:[]).filter(x=>sondOpen(x)&&!sVotes[x.id+"_"+uid]);
   const sn=$("#plSondNb"),pn=$("#bnPlusNb");sn.hidden=pn.hidden=!sd.length;sn.textContent=pn.textContent=sd.length;renderNb()}
 /* Pastilles : entraînements et courses sans réponse, journées de bénévolat pas encore vues (mémorisées sur l'appareil) */
@@ -2154,7 +2176,7 @@ $("#tbAdh").addEventListener("toggle",e=>{const k=e.target.dataset.adhk;if(k)adh
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();try{renderStrava();renderCd()}catch(e){}renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();renderAcc();renderTodo();
+  flatten();try{renderStrava();renderCd()}catch(e){}renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();renderAcc();renderTodo();renderWeek();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(h=>regOf(h)).length;$("#regStat").textContent=`Signé par ${n} foyer${n>1?"s":""} sur ${adhs.length} cette saison.`;const f=$("#fRegUrl");if(f&&document.activeElement!==f.elements.url)f.elements.url.value=cfg.reglementUrl||REG_DEF}{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
@@ -2299,11 +2321,19 @@ $("#btnBackup").addEventListener("click",async()=>{const b=$("#btnBackup"),m=$("
   if(ko.length>Object.keys(SAUV).length){m.textContent="Sauvegarde impossible : vérifiez votre connexion et réessayez.";return}
   if(ko.length)all.incomplete=ko;
   getCsv("sauvegarde-action12-"+today()+(ko.length?"-incomplete":"")+".json",JSON.stringify(all,null,1),t=>m.textContent=t+(ko.length?" Attention, il manque : "+ko.map(c=>SAUVN[c]).join(", ")+". Réessayez.":" "+plu(n,"élément enregistré","éléments enregistrés")+"."))});
-function renderAnn(){const a=cfg.annonce||{},t=(a.texte||"").trim();$("#annonce").hidden=!t;$("#annBody").textContent=t;$("#annDate").textContent=a.le?"· "+fmt(a.le):"";
-  if(document.activeElement!==$("#annTxt"))$("#annTxt").value=a.texte||""}
-function pubAnn(texte){db.collection("config").doc("club").set({...cfg,prixKm,annonce:{texte,le:today()}}).then(()=>$("#mAnn").textContent=texte?"Annonce publiée ✓":"Annonce effacée ✓").catch(()=>$("#mAnn").textContent="Échec, réessayez.")}
-$("#annPub").addEventListener("click",()=>pubAnn($("#annTxt").value.trim()));
-$("#annDel").addEventListener("click",()=>{$("#annTxt").value="";pubAnn("")});
+/* Annonce : config/club.annonce = {texte, le, fin}. « fin » (facultatif) est le dernier jour d'affichage. */
+const annVive=a=>!!(a&&(a.texte||"").trim())&&!(a.fin&&a.fin<today());
+let annDirty=false,annJour=today();
+function renderAnn(){const a=cfg.annonce||{},t=(a.texte||"").trim(),v=annVive(a);$("#annonce").hidden=!v;$("#annBody").textContent=t;$("#annDate").textContent=a.le?"· "+fmt(a.le):"";
+  $("#annEtat").innerHTML=!t?"Aucune annonce en ligne.":v?`<span class="tag ok">En ligne</span>${a.le?"depuis le "+esc(fmt(a.le)):""}${a.fin?", jusqu'au "+esc(fmt(a.fin))+" inclus":", sans date de fin"}.`:`<span class="tag">Terminée</span>depuis le ${esc(fmt(a.fin))} au soir : les adhérents ne la voient plus.`;
+  if(!annDirty){$("#annTxt").value=a.texte||"";$("#annFin").value=t?a.fin||"":dPlus(today(),7)}}
+function pubAnn(texte,fin){const o=cfg.annonce||{},le=annVive(o)&&o.le&&(o.texte||"").trim()===texte?o.le:today();annDirty=false;
+  db.collection("config").doc("club").set({...cfg,prixKm,annonce:texte?{texte,le,fin:fin||""}:{texte:"",le:today()}}).then(()=>$("#mAnn").textContent=texte?"Annonce publiée ✓":"Annonce effacée ✓").catch(()=>{annDirty=true;$("#mAnn").textContent="Échec, réessayez."})}
+for(const k of["#annTxt","#annFin"])$(k).addEventListener("input",()=>{annDirty=true;$("#mAnn").textContent=""});
+$("#annPub").addEventListener("click",()=>{const t=$("#annTxt").value.trim(),f=$("#annFin").value;if(t&&f&&f<today()){$("#mAnn").textContent="La date de fin est déjà passée : choisissez une date à venir ou videz-la.";return}pubAnn(t,f)});
+$("#annDel").addEventListener("click",()=>pubAnn(""));
+/* Page restée ouverte la nuit : l'annonce et la semaine suivent le nouveau jour */
+setInterval(()=>{if(annJour===today()||!db)return;annJour=today();renderAnn();renderWeek()},60000);
 $("#btnCsv").addEventListener("click",()=>{
   flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","taille","droitImage","rgpdLe","sections","mode","datePaiement","paye"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -2418,12 +2448,28 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-tdpa
   if(!e.target.closest("button[data-tdcert]"))return;flatten();
   relOpen({titre:"Certificats à mettre à jour",sub:"Votre certificat médical",tg:parts.filter(certKo),L:["Bonjour,","","Dans l'appli du club, la date de votre certificat médical ou de votre PPS (ou celle d'un membre de votre famille) manque ou a plus d'un an.","","Merci de la mettre à jour dans votre fiche, onglet Inscription :",appUrl()+"#inscription","","Sportivement,","Le bureau d'Action 12"]})});
 
+/* ---------- Accueil du bureau : les 7 prochains jours, avec les inscrits ---------- */
+function weekItems(a,b){const t=today(),L=[],nOui=id=>parts.filter(p=>(p.presences||{})[id]==="oui").length,
+    add=(d,type,x,href,sub,tags,ann)=>L.push({d,type,h:x.heure||"",titre:x.titre||CALT[type],href:"#bureau-"+href,sub:sub.filter(Boolean).join(" · "),tags,ann}),tag=(c,v)=>`<span class="tag ${c}">${esc(v)}</span>`,nTag=(n,un,pl)=>tag(n?"ok":"",n?plu(n,un,pl):"Aucun "+un);
+  for(const x of Object.values(rawEv)){if(cat(x)==="entr"){for(const s of seances(x,a,b)){const n=nOui(s.id);
+        add(s.date,"entr",s.x,"entrainements",[s.dep&&(s.date!==s.prevu?"Séance déplacée":"Horaire ou lieu changé"),hF(s.x.heure),s.x.lieu,x.groupe===x.titre?"":x.groupe],s.ann?tag("no","Annulée"):nTag(n,"inscrit"),s.ann)}}
+    else if(x.date>=a&&x.date<=b){const max=+x.placesMax||0,n=nOui(x.id);add(x.date,"course",x,"courses",["Course",hF(x.heure),x.lieu],max?tag(n?"ok":"",`${n} / ${plu(max,"inscrit")}`):nTag(n,"inscrit"))}}
+  for(const x of sorties)if(x.date&&x.date<=b&&dFin(x)>=a)add(x.date<a?a:x.date,"sortie",x.date<a?{...x,heure:""}:x,"sorties",[x.club?"Sortie du club":"Sortie proposée par "+(x.ownerNom||"un adhérent"),nbJ(x)>1?duAu(x):"",x.date<a?"":hF(x.heure),x.lieu],nTag(sortWho(x).reduce((n,w)=>n+(+w.n||1),0),"inscrit"));
+  for(const x of bens)if(x.date>=a&&x.date<=b){const v=benVide(x);add(x.date,"ben",x,"benevolat",["Bénévolat",hF(x.heure),x.lieu],nTag(parts.filter(p=>(p.benevolat||{})[x.id]).length,"bénévole")+(v.k?" "+tag("warn","Il en manque "+v.k):""))}
+  return L.sort((p,q)=>p.d.localeCompare(q.d)||p.h.localeCompare(q.h))}
+function renderWeek(){const c=$("#weekCard");if(!isBureau||!accLu.adhs){c.hidden=true;return}c.hidden=false;flatten();
+  const t=today(),fin=dPlus(t,6),dem=dPlus(t,1);let L=weekItems(t,fin),last="",h="";$("#weekLbl").textContent=`Du ${jL(t)} au ${jL(fin)}`;
+  if(!L.length){h='<p class="msg">Rien de prévu dans les 7 prochains jours.</p>';const p=weekItems(dPlus(t,7),dPlus(t,90)).filter(i=>!i.ann)[0];if(p){L=[p];h='<p class="msg">Rien de prévu dans les 7 prochains jours. Prochain rendez-vous :</p>'}}
+  for(const i of L){if(i.d!==last){last=i.d;h+=`<div class="agDay${i.d===t?" today":""}">${i.d===t?"Aujourd'hui":i.d===dem?"Demain":esc(jL(i.d))}</div>`}
+    h+=`<a class="agRow" href="${i.href}"><span class="calDot c-${i.type}"></span><span class="t"><b${i.ann?' class="x"':""}>${esc(i.titre)}</b><span>${esc(i.sub)}</span></span><span class="tags">${i.tags}</span></a>`}
+  $("#weekList").innerHTML=h}
+
 /* ---------- Accès : le bureau accepte chaque nouveau compte ---------- */
 /* L'accord est validations/{uid}.accepte. Les règles Firebase bloquent les données du club tant qu'il manque. */
 let annN=0,accN=0,accOnce=false;const accLu={};
 const PUB=["saison","saisonDebut","sections","secBureau","reglementUrl"];
-function homeNb(){const t=[accN?"👤 "+accN:"",annN?"🎂 "+annN:""].filter(Boolean).join(" ");for(const e of[$("#homeNb"),$("#plHomeNb")]){e.hidden=!t;e.textContent=t}
-  for(const e of[$("#navBNb"),$("#bnInscNb"),$("#inscNb")]){e.hidden=!accN;e.textContent=accN}
+function homeNb(){const t=[accN?"👤 "+accN:"",annN?"🎂 "+annN:""].filter(Boolean).join(" ");for(const e of[$("#homeNb"),$("#plHomeNb"),$("#catHomeNb")]){e.hidden=!t;e.textContent=t}
+  for(const e of[$("#navBNb"),$("#bnInscNb"),$("#inscNb"),$("#catInscNb")]){e.hidden=!accN;e.textContent=accN}
   $("#bnavB [data-bt=insc]").setAttribute("aria-label","Inscription"+(accN?" : "+plu(accN,"demande d'accès","demandes d'accès"):""))}
 const accAtt=h=>!!h&&!!(accLu.valids&&accLu.cfg&&cfg.accesLe)&&(valids[h.id]||{}).accepte!==true&&!bureauMails.includes(String(h.email||"").trim().toLowerCase());
 function accSet(id){return db.collection("validations").doc(id).set({accepte:true,accepteLe:today()},{merge:true})}
@@ -2584,7 +2630,7 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
   if(standalone||!b)return;b.hidden=false;
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
   const H=document.getElementById("instHelp"),T=document.getElementById("instTxt");H.style.display="none";
-  document.getElementById("instOk").addEventListener("click",()=>{H.style.display="none"});H.addEventListener("click",e=>{if(e.target===H)H.style.display="none"});
+  document.getElementById("instOk").addEventListener("click",()=>{H.style.display="none"});H.addEventListener("click",e=>{if(e.target===H)H.style.display="none"});addEventListener("keydown",e=>{if(e.key==="Escape")H.style.display="none"});
   const steps=l=>"<ol style=\"padding-left:20px;line-height:1.6\">"+l.map(x=>"<li>"+x+"</li>").join("")+"</ol>";
   b.addEventListener("click",async()=>{if(dp){dp.prompt();const c=await dp.userChoice;dp=null;if(c&&c.outcome==="accepted")b.hidden=true;return}
     T.innerHTML=ios?(crios||firefox?"<p>Sur iPhone, l'installation se fait depuis <b>Safari</b>. Ouvrez cette page dans Safari, puis :</p>":"")+steps(["Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut), en bas de l'écran.","Faites défiler et choisissez <b>« Sur l'écran d'accueil »</b>.","Touchez <b>Ajouter</b> : l'icône Action 12 apparaît avec vos applis."])
