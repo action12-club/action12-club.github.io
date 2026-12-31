@@ -231,6 +231,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 .td>summary::after{content:"▾";margin-left:auto;color:var(--mute)}.td[open]>summary::after{content:"▴"}
 .tdB{padding:0 0 14px}.tdB>p{margin:0 0 8px}
 .tdL{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0}.tdL+.tdL{border-top:1px dashed var(--line)}
+.date.dr{font-size:23px;white-space:nowrap}
 .tdL>span:first-child{flex:1 1 200px;min-width:0}
 .addMsg{display:block;min-height:0;margin:0 0 6px}.addMsg:empty{display:none}
 .foldC{border-top:1px solid var(--line);margin-top:18px}.foldC+.foldC{margin-top:0}
@@ -571,14 +572,15 @@ body.visD #btnInstall{display:none!important}
 
     <section class="card" data-pane="sortie" hidden>
       <h2>Sorties</h2>
-      <p class="lead">Vous partez courir ? Proposez votre sortie à tout le club.</p>
+      <p class="lead">Vous partez courir ? Proposez votre sortie à tout le club, pour une journée ou un week-end.</p>
       <div class="row" style="margin-top:0"><button type="button" class="main" id="sortNew">Proposer une sortie</button></div>
       <form id="fSortie" class="grid fam" hidden style="margin-top:12px">
         <label class="full">Titre<input name="titre" required placeholder="Ex. Tour du Puech de Buzeins"></label>
         <label>Date<input name="date" type="date" required></label>
+        <label>Dernier jour (seulement pour un week-end ou un séjour)<input name="fin" type="date"></label>
         <label>Heure de départ<input name="heure" type="time"></label>
         <label>Lieu de rendez-vous<input name="lieu" placeholder="Ex. Parking de l'église, Laissac"></label>
-        <label>Distance, dénivelé, allure<input name="details" placeholder="Ex. 15 km, 400 m D+, allure tranquille"></label>
+        <label class="full">Distance, dénivelé, allure<input name="details" placeholder="Ex. 15 km, 400 m D+, allure tranquille"></label>
         <label class="full">Point GPS ou lien Google Maps du rendez-vous<input name="gps" placeholder="Ex. 44.3832, 2.8211 ou https://maps.app.goo.gl/…"></label>
         <div class="row full" style="margin-top:-6px"><button type="button" class="mini" data-s="here">📍 Je suis au point de rendez-vous : prendre ma position</button><span class="msg" data-s="gps"></span></div>
         <label class="full">Description<textarea name="desc" placeholder="Parcours, niveau, ravitaillement…"></textarea></label>
@@ -1146,14 +1148,19 @@ function formData(f){const o={};for(const el of f.elements){if(!el.name)continue
 $("#fInfos").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.sections=[...$("#secMe").querySelectorAll("input[data-sec]:checked")].map(c=>c.value);d.groupe="";if(d.rgpd&&!me.rgpdLe)d.rgpdLe=today();save(d,$("#mInfos"));fillForms();renderC()});
 $("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.mode="Action12.net";d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
 
-const upcoming=list=>list.filter(x=>(x.date||"")>=today()).sort((a,b)=>(a.date+(a.heure||"")).localeCompare(b.date+(b.heure||"")));
-const dateBox=s=>{const d=pd(s);return d?`<div class="date">${d.getDate()}<small>${esc(d.toLocaleDateString("fr-FR",{month:"short"}))}</small><small>${d.getFullYear()}</small></div>`:'<div class="date">?</div>'};
+/* Sorties de plusieurs jours : fin = dernier jour (vide pour un seul jour) */
+const dFin=x=>x.fin&&x.date&&x.fin>x.date?x.fin:x.date||"",nbJ=x=>x.date?nJ(x.date,dFin(x))+1:1;
+const duAu=x=>{const a=pd(x.date),b=pd(dFin(x)),m=x.date.slice(0,7)===dFin(x).slice(0,7),f=(d,o)=>d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",...o}).replace(/ 1(?= |$)/," 1er");return`du ${f(a,m?{}:{month:"long"})} au ${f(b,{month:"long"})}`};
+const upcoming=list=>list.filter(x=>dFin(x)>=today()).sort((a,b)=>(a.date+(a.heure||"")).localeCompare(b.date+(b.heure||"")));
+const dateBox=(s,f)=>{const d=pd(s),e=d&&f&&f>s?pd(f):null,mo=v=>esc(v.toLocaleDateString("fr-FR",{month:"short"}));
+  if(e)return s.slice(0,7)===f.slice(0,7)?`<div class="date dr">${d.getDate()}-${e.getDate()}<small>${mo(d)}</small><small>${d.getFullYear()}</small></div>`:`<div class="date">${d.getDate()}<small>${mo(d)}</small><small>au ${e.getDate()} ${mo(e)}</small></div>`;
+  return d?`<div class="date">${d.getDate()}<small>${esc(d.toLocaleDateString("fr-FR",{month:"short"}))}</small><small>${d.getFullYear()}</small></div>`:'<div class="date">?</div>'};
 const hF=h=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(h||""));return m?+m[1]+"\u00a0h"+(m[2]!=="00"?"\u00a0"+m[2]:""):String(h||"")};
 const poH=q=>q.debut?(q.fin?"de "+hF(q.debut)+" à "+hF(q.fin):hF(q.debut)):"";
 const plu=(n,a,b)=>n+" "+(n>1?b||a+"s":a);
 const sTit=t=>/^\s*sortie(?![a-zà-ÿ])/i.test(t||"")?String(t):"Sortie · "+t;
 const cat=x=>x.cat||(x.type==="Course"?"course":"entr");
-/* La section « Biatrail » est séparée en deux (30 déc.). Les anciennes données sont traduites à la lecture :
+/* La section « Biatrail » est séparée en deux (30 déc.). Les anciennes données sont traduites à la lecture :
    une personne de 17 ans ou plus garde le lundi soir, les autres ont les deux ; une séance suit son jour. */
 const BIA="Biatrail",BIA_A="Biatrail ados",BIA_L="Biatrail lundi soir";
 const biaL=(l,o)=>{if(!l.includes(BIA))return l;const n=pd(o&&o.naissance),t=new Date(),ad=!!n&&new Date(n.getFullYear()+17,n.getMonth(),n.getDate())<=t;return[...new Set(l.flatMap(v=>v!==BIA?[v]:ad?[BIA_L]:[BIA_A,BIA_L]))]};
@@ -1205,7 +1212,7 @@ function chgHtml(x,bur){const back=s=>bur?` <button type="button" class="mini" d
   else{for(const s of A)(by[s.motif]=by[s.motif]||[]).push(s);for(const[m,l]of Object.entries(by))o.push(`<p class="chgN ann">⛔ <b>${l.length>1?"Séances annulées":"Séance annulée"}</b> : ${esc(l.map(s=>jL(s.date)).join(", "))}${esc(mot(m))}</p>`)}
   for(const s of(x.avis||[]).filter(s=>s.dep))o.push(`<p class="chgN">🔁 ${esc(depTxt(s))}${back(s)}</p>`);
   return o.join("")}
-const evMeta=x=>[x.hebdo&&!x.dep?"Chaque "+JOURS[pd(x.debut||x.date).getDay()]:"",hF(x.heure),x.lieu,x.cat==="entr"?"":x.details].filter(Boolean).map(esc).join(" · ");
+const evMeta=x=>[x.hebdo&&!x.dep?"Chaque "+JOURS[pd(x.debut||x.date).getDay()]:"",nbJ(x)>1?"D"+duAu(x).slice(1)+` (${nbJ(x)} jours)`:"",nbJ(x)>1&&x.heure?"départ à "+hF(x.heure):hF(x.heure),x.lieu,x.cat==="entr"?"":x.details].filter(Boolean).map(esc).join(" · ");
 function gpsLL(g){g=String(g||"").trim();if(!g)return null;const n=v=>Number(String(v).replace(",","."));let m;
   if(m=g.match(/(\d{1,2})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(?:([\d.,]+)\s*["”″]?)?\s*([NS])[\s,;]*(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(?:([\d.,]+)\s*["”″]?)?\s*([EOW])/i)){
     const la=(+m[1]+m[2]/60+n(m[3]||0)/3600)*(/s/i.test(m[4])?-1:1),lo=(+m[5]+m[6]/60+n(m[7]||0)/3600)*(/w|o/i.test(m[8])?-1:1);return[la.toFixed(6),lo.toFixed(6)]}
@@ -1230,12 +1237,12 @@ function capaLine(x){const c=capa(x);if(!c.max&&!x.limite)return"";
   return`<p class="names" style="margin:0 0 6px">${c.max?`${c.n} / ${c.max} places prises`:""}${c.max&&x.limite?" · ":""}${x.limite?`inscriptions jusqu'au ${esc(fmt(x.limite))}`:""} ${c.late?'<span class="tag no">Inscriptions closes</span>':c.full?'<span class="tag no">Complet</span>':""}</p>`}
 const icsBtn=(k,id)=>`<button type="button" class="icsL" data-ics="${k}:${esc(id)}">Ajouter à mon agenda</button>`;
 const icsEsc=v=>String(v||"").replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
-function icsFor(x){const d=String(x.date).replace(/-/g,"");let st,en;
-  if(x.heure){const[h,m]=x.heure.split(":").map(Number),t=new Date(pd(x.date));t.setHours(h,m);const t2=new Date(t.getTime()+2*36e5);
+function icsFor(x){const d=String(x.date).replace(/-/g,"");let st,en;const pj=nbJ(x)>1;
+  if(x.heure&&!pj){const[h,m]=x.heure.split(":").map(Number),t=new Date(pd(x.date));t.setHours(h,m);const t2=new Date(t.getTime()+2*36e5);
     const f=v=>v.getFullYear()+String(v.getMonth()+1).padStart(2,"0")+String(v.getDate()).padStart(2,"0")+"T"+String(v.getHours()).padStart(2,"0")+String(v.getMinutes()).padStart(2,"0")+"00";
     st="DTSTART;TZID=Europe/Paris:"+f(t);en="DTEND;TZID=Europe/Paris:"+f(t2)}
-  else{const t=new Date(pd(x.date));t.setDate(t.getDate()+1);st="DTSTART;VALUE=DATE:"+d;en="DTEND;VALUE=DATE:"+t.getFullYear()+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0")}
-  const desc=[x.details,x.site&&"Site : "+x.site,gpsUrl(x)&&"Itinéraire : "+gpsUrl(x)].filter(Boolean).join("\n");
+  else{const t=new Date(pd(dFin(x)));t.setDate(t.getDate()+1);st="DTSTART;VALUE=DATE:"+d;en="DTEND;VALUE=DATE:"+t.getFullYear()+String(t.getMonth()+1).padStart(2,"0")+String(t.getDate()).padStart(2,"0")}
+  const desc=[pj&&x.heure&&"Départ à "+hF(x.heure),x.details,x.site&&"Site : "+x.site,gpsUrl(x)&&"Itinéraire : "+gpsUrl(x)].filter(Boolean).join("\n");
   return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Action 12//Adherents//FR","BEGIN:VEVENT","UID:"+x.id+"@action12","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",st,en,"SUMMARY:"+icsEsc("Action 12 · "+x.titre),x.lieu?"LOCATION:"+icsEsc(x.lieu):"",desc?"DESCRIPTION:"+icsEsc(desc):"","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-ics]");if(!b)return;const[k,...r]=b.dataset.ics.split(":"),id=r.join(":");
   const x=k==="b"?bens.find(v=>v.id===id):k==="s"?(o=>o&&{...o,titre:sTit(o.titre)})(sorties.find(v=>v.id===id)):events.find(v=>v.id===id);if(!x)return;const old=b.textContent;
@@ -1333,7 +1340,7 @@ function openInvite(kind,id,raw){flatten();relOpt={};let x,tg,lien,L=[];const jo
     if(x.note)L.push("","📝 "+x.note);
     L.push("",c?"Dites-nous si vous y allez (et sur quelle distance) dans l'appli du club :":"Merci d'indiquer si vous venez dans l'appli du club :",lien)}
   else if(kind==="s"){x=raw||sorties.find(v=>v.id===id);if(!x)return;tg=parts.slice();lien=appUrl()+"#sorties";
-    L.push("Bonjour à tous,","",`🌄 ${x.club?"Le club vous propose une sortie":"Une sortie est proposée"} : « ${x.titre} »`,`📅 ${jour(x.date)}${x.heure?" à "+hF(x.heure):""}`);if(x.lieu)L.push("📍 "+x.lieu);if(x.details)L.push("🏃 "+x.details);
+    L.push("Bonjour à tous,","",`🌄 ${x.club?"Le club vous propose une sortie":"Une sortie est proposée"} : « ${x.titre} »`,nbJ(x)>1?`📅 ${duAu(x)}${x.heure?", départ à "+hF(x.heure):""}`:`📅 ${jour(x.date)}${x.heure?" à "+hF(x.heure):""}`);if(x.lieu)L.push("📍 "+x.lieu);if(x.details)L.push("🏃 "+x.details);
     if(x.gpx)L.push(`📏 Trace : ${String(x.gpx.km).replace(".",",")} km${x.gpx.dplus?", "+x.gpx.dplus+" m D+":""}`);if(/^https:\/\//.test(String(x.traceUrl||"")))L.push("🔗 Parcours : "+x.traceUrl);if(gpsUrl(x))L.push("🗺️ Itinéraire : "+gpsUrl(x));
     if(x.desc)L.push("","📝 "+x.desc);
     L.push("","Dites-nous si vous venez dans l'appli du club :",lien)}
@@ -1394,12 +1401,12 @@ const sortNoms=who=>{const nb=who.reduce((a,w)=>a+(+w.n||1),0);return`<p class="
 const sortQui=x=>x.club?'<p style="margin:0 0 4px"><span class="tag tt">Sortie du club</span></p>':`<p class="names" style="margin:0 0 4px">Proposée par ${esc(x.ownerNom||"un adhérent")}</p>`;
 const sortBtn=x=>`<button type="button" class="icsL" data-sedit="${esc(x.id)}">Modifier</button><button type="button" class="icsL del" data-sdel="${esc(x.id)}">Supprimer</button>`;
 const sortTrace=x=>x.gpx?`${trkSvg(x.gpx.prev)}<p class="names" style="margin:0 0 6px">${esc(String(x.gpx.km).replace(".",","))} km${x.gpx.dplus?" · "+esc(x.gpx.dplus)+" m D+":""} · <button type="button" class="mini" data-gpxdl="${esc(x.id)}">Télécharger la trace GPX</button></p>`:"";
-function renderSortB(list){$("#bSort").innerHTML=list.map(x=>`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3>${sortQui(x)}<p>${evMeta(x)}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}${mapLink(x)}${sortTrace(x)}${sortNoms(sortWho(x))}
+function renderSortB(list){$("#bSort").innerHTML=list.map(x=>`<div class="ev">${dateBox(x.date,x.fin)}<div><h3>${esc(x.titre)}</h3>${sortQui(x)}<p>${evMeta(x)}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}${mapLink(x)}${sortTrace(x)}${sortNoms(sortWho(x))}
     <div class="evAct"><button type="button" class="icsL" data-inv="s:${esc(x.id)}">Inviter par e-mail</button>${sortBtn(x)}</div></div></div>`).join("")||'<p class="msg">Aucune sortie prévue.</p>'}
 function renderSort(){if(!uid)return;const list=upcoming(sorties);if(isBureau)renderSortB(list);
   $("#lSort").innerHTML=list.map(x=>{const who=sortWho(x);
     const mine=x.owner===uid,inIt=who.some(w=>w.u===uid),tu=/^https:\/\//.test(String(x.traceUrl||""))?x.traceUrl:"";
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3>${sortQui(x)}<p>${evMeta(x)}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}${mapLink(x)}
+    return`<div class="ev">${dateBox(x.date,x.fin)}<div><h3>${esc(x.titre)}</h3>${sortQui(x)}<p>${evMeta(x)}</p>${x.desc?`<p style="white-space:pre-line">${esc(x.desc)}</p>`:""}${mapLink(x)}
     ${sortTrace(x)}
     ${tu?`<p style="margin:0 0 8px"><a class="maplink" href="${esc(tu)}" target="_blank" rel="noopener">Voir la trace en ligne</a></p>`:""}
     ${sortNoms(who)}
@@ -1409,7 +1416,7 @@ function renderSort(){if(!uid)return;const list=upcoming(sorties);if(isBureau)re
 const fSC=$("#fSortie"),fSB=$("#fSortieB");fSB.innerHTML=fSC.innerHTML;
 const sortSt=new Map([[fSC,{edit:"",gpx:null}],[fSB,{edit:"",gpx:null}]]),sIn=(f,k)=>f.querySelector(`[data-s="${k}"]`);
 function sortReset(f,x){const S=sortSt.get(f);f.reset();S.gpx=null;S.edit=x?x.id:"";sIn(f,"gpx").textContent=x&&x.gpx?`Trace actuelle : ${x.gpx.nom} (${x.gpx.km} km). Choisissez un fichier pour la remplacer.`:"";sIn(f,"gps").textContent=sIn(f,"msg").textContent="";
-  if(x)for(const el of f.elements)if(el.name&&el.type!=="file")el.value=x[el.name]??"";f.elements.date.min=x?"":today();
+  if(x)for(const el of f.elements)if(el.name&&el.type!=="file")el.value=x[el.name]??"";f.elements.date.min=x?"":today();S.jour=x?x.date:"";f.elements.fin.min=x?x.date:today();
   f.querySelector("button[type=submit]").textContent=x?"Enregistrer les modifications":"Publier la sortie";if(f===fSB)f.querySelector("[data-cancel]").hidden=!x}
 function openSortForm(f,x){sortReset(f,x);if(f===fSB)openAdd(f);else{f.hidden=false;$("#sortNew").hidden=true}f.scrollIntoView({behavior:"smooth",block:"start"})}
 function closeSortForm(f,txt){sortReset(f,null);if(f===fSB)foldAdd(f,txt);else{f.hidden=true;$("#sortNew").hidden=false}}
@@ -1418,13 +1425,16 @@ for(const f of [fSC,fSB]){const S=sortSt.get(f);sortReset(f,null);
   f.querySelector("[data-cancel]").addEventListener("click",()=>closeSortForm(f));
   sIn(f,"here").addEventListener("click",()=>{const m=sIn(f,"gps");if(!navigator.geolocation){m.textContent="Position indisponible sur cet appareil.";return}m.textContent="Recherche de la position…";
     navigator.geolocation.getCurrentPosition(p=>{f.elements.gps.value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);m.textContent="Position ajoutée ✓"},()=>{m.textContent="Position refusée ou introuvable."},{enableHighAccuracy:true,timeout:15000})});
+  /* Changer le premier jour décale le dernier d'autant : la durée est gardée */
+  f.elements.date.addEventListener("change",()=>{const d=f.elements.date.value,z=f.elements.fin;if(!d||d<"2000")return;if(z.value&&S.jour)z.value=dPlus(z.value,nJ(S.jour,d));if(z.value&&z.value<d)z.value="";z.min=d;S.jour=d});
   f.elements.gpxFile.addEventListener("change",async e=>{const fl=e.target.files[0];S.gpx=null;if(!fl)return;
     try{if(fl.size>25e6)throw new Error("Fichier trop gros (25 Mo maximum)");const g=parseGpx(await(fl.text?fl.text():new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsText(fl)})),fl.name);
       if(g.gpx.length>900000)throw new Error("Trace trop détaillée");S.gpx=g;sIn(f,"gpx").innerHTML=`Trace lue : <b>${esc(String(g.km).replace(".",","))} km</b>${g.dplus?", "+g.dplus+" m D+":""}`+trkSvg(g.prev)}
     catch(err){S.gpx=null;e.target.value="";sIn(f,"gpx").textContent=err.message||"Fichier GPX illisible"}});
   f.addEventListener("submit",async e=>{e.preventDefault();if(!uid)return;const v=f.elements,m=sIn(f,"msg"),b=f.querySelector("button[type=submit]"),g=S.gpx;
+    if(v.fin.value&&v.fin.value<v.date.value){m.textContent="Le dernier jour est avant le premier.";return}
     const old=S.edit?sorties.find(x=>x.id===S.edit)||{}:{},id=S.edit||newId(),club=old.id?!!old.club:f===fSB;
-    const d={...old,id,titre:v.titre.value.trim(),date:v.date.value,heure:v.heure.value,lieu:v.lieu.value.trim(),details:v.details.value.trim(),gps:v.gps.value.trim(),desc:v.desc.value.trim(),traceUrl:v.traceUrl.value.trim(),
+    const d={...old,id,titre:v.titre.value.trim(),date:v.date.value,fin:v.fin.value>v.date.value?v.fin.value:"",heure:v.heure.value,lieu:v.lieu.value.trim(),details:v.details.value.trim(),gps:v.gps.value.trim(),desc:v.desc.value.trim(),traceUrl:v.traceUrl.value.trim(),
       owner:club?"":old.owner||uid,ownerNom:club?"Action 12":old.ownerNom||myName(),cree:old.cree||new Date().toISOString()};
     if(club)d.club=true;if(g)d.gpx={nom:g.nom,km:g.km,dplus:g.dplus,prev:g.prev};
     m.textContent="Envoi…";b.disabled=true;
@@ -1451,7 +1461,7 @@ function weData(){flatten();const{a,b}=weRange(),inR=d=>d>=a&&d<=b,res=[];
   const courses=Object.values(rawEv).filter(x=>cat(x)==="course"&&inR(x.date)).sort((x,y)=>x.date.localeCompare(y.date)).map(x=>{const runners=parts.filter(p=>(p.presences||{})[x.id]==="oui");
     const rs=runners.map(p=>({p,r:(p.resultats||{})[x.id]||null,f:(p.formats||{})[x.id]||""}));return{x,rs}});
   const perso=[];for(const p of parts)for(const c of Object.values(p.perso||{}))if(inR(c.date))perso.push({p,c});
-  const so=sorties.filter(x=>inR(x.date)).map(x=>{const who=Object.values(sPart).filter(d=>(d.s||{})[x.id]);return{x,n:who.reduce((t,d)=>t+(+d.s[x.id]||1),0),who}});
+  const so=sorties.filter(x=>x.date&&x.date<=b&&dFin(x)>=a).map(x=>{const who=Object.values(sPart).filter(d=>(d.s||{})[x.id]);return{x,n:who.reduce((t,d)=>t+(+d.s[x.id]||1),0),who}});
   const ids=new Set();for(const p of parts)for(const k of Object.keys(p.presences||{}))ids.add(k);
   const entr=[];for(const id of ids){if(annule(id))continue;const[tid,d]=id.split("@");const raw=rawEv[tid];if(!raw||cat(raw)!=="entr")continue;const date=d||raw.date;if(!inR(date))continue;entr.push({id,x:raw,date,n:parts.filter(p=>(p.presences||{})[id]==="oui").length})}
   for(const s of entrUn())if(inR(s.date)&&!entr.some(e=>e.id===s.id))entr.push({id:s.id,x:s.x,date:s.date,n:parts.filter(p=>(p.presences||{})[s.id]==="oui").length});
@@ -1477,7 +1487,7 @@ function weText(D){const{sat,sun}=weRange(),noms=$("#weNoms").value!=="none",L=[
   if(D.perso.length){L.push("");L.push("🌍 Ailleurs sur les routes et les sentiers :");
     for(const{p,c}of D.perso)L.push(`• ${noms?nomF(p)+" sur ":""}${c.titre}${c.distance?" ("+c.distance+")":""}${c.lieu?" à "+c.lieu:""}${c.temps?" en "+c.temps:""}${c.place?", "+rang(+c.place):""}`)}
   for(const{x,n}of D.so){L.push("");const tr=x.gpx?` ${String(x.gpx.km).replace(".",",")} km${x.gpx.dplus?" et "+x.gpx.dplus+" m de dénivelé":""}`:(x.details?" "+x.details:"");
-    L.push(`🌄 Sortie « ${x.titre} »${x.lieu?" au départ de "+x.lieu:""}, ${jour(x.date)} : `+(n?pick([`${n} coureur${n>1?"s":""} ${n>1?"ont":"a"} répondu présent${n>1?"s":""}`,`${n} participant${n>1?"s":""} au rendez-vous`],4):"une belle balade")+(tr?`, au menu${tr}`:"")+(noms&&x.ownerNom&&!x.club?`. Merci à ${x.ownerNom.split(" ")[0]} pour l'organisation !`:"."))}
+    L.push(`🌄 Sortie « ${x.titre} »${x.lieu?" au départ de "+x.lieu:""}, ${nbJ(x)>1?duAu(x):jour(x.date)} : `+(n?pick([`${n} coureur${n>1?"s":""} ${n>1?"ont":"a"} répondu présent${n>1?"s":""}`,`${n} participant${n>1?"s":""} au rendez-vous`],4):"une belle balade")+(tr?`, au menu${tr}`:"")+(noms&&x.ownerNom&&!x.club?`. Merci à ${x.ownerNom.split(" ")[0]} pour l'organisation !`:"."))}
   const E=D.entr.filter(e=>e.n);if(E.length){L.push("");L.push("💪 Entraînements : "+E.map(e=>`${e.x.titre}${(t=>t&&!e.x.titre.toLowerCase().includes(t.toLowerCase())?" ("+t+")":"")(e.x.groupe||e.x.typeEntr)}, ${e.n} présent${e.n>1?"s":""}`).join(" · "))}
   const B=D.ben.filter(b=>b.n);if(B.length){L.push("");L.push("🙌 Merci aux bénévoles : "+B.map(b=>`${b.n} sur « ${b.x.titre} »`).join(", ")+". Sans vous, rien ne serait possible !")}
   const nx=upcoming(covEv()).filter(x=>x.date>iso(sun))[0];if(nx){L.push("");L.push(`📅 Prochain rendez-vous : ${nx.titre}, ${jour(nx.date)}${nx.heure?" à "+hF(nx.heure):""}${nx.lieu?" ("+nx.lieu+")":""}.`)}
@@ -1491,7 +1501,7 @@ function renderWE(){if(!isBureau)return;const{a,b,sat,sun}=weRange(),D=weData();
   $("#weKpi").innerHTML=[[nbC,"coureurs en course"],[D.so.reduce((t,s)=>t+s.n,0),"en sortie"],[D.entr.reduce((t,e)=>t+e.n,0),"présences à l'entraînement"],[D.ben.reduce((t,x)=>t+x.n,0),"bénévoles"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join("");
   const blk=[];for(const{x,rs}of D.courses)blk.push(`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${rs.length?`<div class="scroll"><table><thead><tr><th>Coureur</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.sort((p,q)=>toSec(p.r&&p.r.temps)-toSec(q.r&&q.r.temps)).map(r=>`<tr><td>${esc(fullName(r.p))}</td><td>${esc(r.f)}</td><td class="n">${esc(r.r&&r.r.temps||"—")}</td><td class="n">${esc(r.r&&r.r.place||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<p class="names">Aucun coureur inscrit.</p>'}</div></div>`);
   if(D.perso.length)blk.push(`<h3 style="margin-top:12px">Courses hors club</h3><ul>${D.perso.map(({p,c})=>`<li>${esc(fullName(p))} · ${esc(c.titre)}${c.distance?" · "+esc(c.distance):""}${c.temps?" · "+esc(c.temps):""}${c.place?" · "+esc(rang(+c.place)):""}</li>`).join("")}</ul>`);
-  for(const{x,n,who}of D.so)blk.push(`<div class="ev">${dateBox(x.date)}<div><h3>${esc(sTit(x.titre))}</h3><p>${evMeta(x)}</p>${x.gpx?trkSvg(x.gpx.prev):""}<p class="names">${n} participant${n>1?"s":""}${who.length?" : "+esc(who.map(d=>d.nom).join(", ")):""}</p></div></div>`);
+  for(const{x,n,who}of D.so)blk.push(`<div class="ev">${dateBox(x.date,x.fin)}<div><h3>${esc(sTit(x.titre))}</h3><p>${evMeta(x)}</p>${x.gpx?trkSvg(x.gpx.prev):""}<p class="names">${n} participant${n>1?"s":""}${who.length?" : "+esc(who.map(d=>d.nom).join(", ")):""}</p></div></div>`);
   if(D.entr.length)blk.push(`<h3 style="margin-top:12px">Entraînements</h3><ul>${D.entr.map(e=>`<li>${esc(fmt(e.date))} · ${esc(e.x.titre)}${(e.x.groupe||e.x.typeEntr)?" ("+esc(e.x.groupe||e.x.typeEntr)+")":""} · ${e.n} présent${e.n>1?"s":""}</li>`).join("")}</ul>`);
   if(D.ben.length)blk.push(`<h3 style="margin-top:12px">Bénévolat</h3><ul>${D.ben.map(x=>`<li>${esc(x.x.titre)} · ${x.n} bénévole${x.n>1?"s":""}</li>`).join("")}</ul>`);
   $("#weBody").innerHTML=blk.join("")||'<p class="msg">Rien d\'enregistré ce week-end.</p>';
@@ -1637,10 +1647,11 @@ $("#chalHide").addEventListener("click",()=>{const c={...cfg};delete c.challenge
 /* ---------- Calendrier ---------- */
 var calOff=0;
 var CALT={entr:"Entraînement",course:"Course",sortie:"Sortie",ben:"Bénévolat"};
-function calItems(a,b){const L=[],add=(date,type,titre,href,h,id,s)=>{if(date&&date>=a&&date<=b)L.push({date,type,titre:titre||CALT[type],href,h:h||"",id,ann:!!s&&s.ann,dep:!!s&&!!s.dep})},ps=people();
+function calItems(a,b){const L=[],add=(date,type,titre,href,h,id,s)=>{if(date&&date>=a&&date<=b)L.push({date,type,titre:titre||CALT[type],href,h:h||"",id,ann:!!s&&s.ann,dep:!!s&&!!s.dep,j:s&&s.j||""})},ps=people();
   for(const x of Object.values(rawEv)){const c=cat(x)==="course"?"course":"entr";if(c==="entr"&&!ps.some(p=>inGrp(x,p.o)))continue;const href=c==="course"?"#courses":"#entrainements";
     if(c==="entr")for(const s of seances(x,a,b))add(s.date,c,x.titre,href,s.x.heure,s.id,s);else add(x.date,c,x.titre,href,x.heure,x.id)}
-  for(const x of sorties)add(x.date,"sortie",x.titre,"#sorties",x.heure,x.id);
+  for(const x of sorties){const n=nbJ(x);if(n<2){add(x.date,"sortie",x.titre,"#sorties",x.heure,x.id);continue}
+    for(let d=x.date<a?a:x.date,z=dFin(x)<b?dFin(x):b;d<=z;d=dPlus(d,1)){const i=nJ(x.date,d)+1;add(d,"sortie",x.titre,"#sorties",i>1?"":x.heure,x.id,{j:`jour ${i} sur ${n}`})}}
   for(const x of bens)add(x.date,"ben",x.titre,"#benevolat",x.heure,x.id);
   return L.sort((p,q)=>p.date.localeCompare(q.date)||p.h.localeCompare(q.h))}
 function renderCal(){const el=$("#calGrid");if(!el)return;const now=pd(today()),m=new Date(now.getFullYear(),now.getMonth()+calOff,1),last=new Date(m.getFullYear(),m.getMonth()+1,0);
@@ -1651,7 +1662,7 @@ function renderCal(){const el=$("#calGrid");if(!el)return;const now=pd(today()),
   for(let d=1;d<=last.getDate();d++){const ds=iso(new Date(m.getFullYear(),m.getMonth(),d));
     h+=`<div class="calD${ds===today()?" calT":""}"><b>${d}</b>${(by[ds]||[]).map(it=>`<a class="calC c-${it.type}${it.ann?" x":""}" href="${it.href}" title="${esc((it.ann?"Annulé, ":it.dep?"Déplacé, ":"")+CALT[it.type]+" : "+it.titre)}">${esc(it.titre)}</a>`).join("")}</div>`}
   el.innerHTML=h;
-  $("#calList").innerHTML=items.length?items.map(it=>`<a class="calRow" href="${it.href}"><span class="calDot c-${it.type}"></span><span><b>${esc(pd(it.date).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}))}${it.h?" · "+esc(hF(it.h)):""}</b> <span${it.ann?' class="x"':""}>${esc(it.titre)}</span> <span class="names">${CALT[it.type]}</span>${it.ann?' <span class="tag no">Annulé</span>':it.dep?' <span class="tag warn">Déplacé</span>':""}</span></a>`).join(""):'<p class="msg">Rien de prévu ce mois-ci.</p>'}
+  $("#calList").innerHTML=items.length?items.map(it=>`<a class="calRow" href="${it.href}"><span class="calDot c-${it.type}"></span><span><b>${esc(pd(it.date).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"}))}${it.h?" · "+esc(hF(it.h)):""}</b> <span${it.ann?' class="x"':""}>${esc(it.titre)}</span> <span class="names">${CALT[it.type]}${it.j?" · "+it.j:""}</span>${it.ann?' <span class="tag no">Annulé</span>':it.dep?' <span class="tag warn">Déplacé</span>':""}</span></a>`).join(""):'<p class="msg">Rien de prévu ce mois-ci.</p>'}
 $("#calPrev").addEventListener("click",()=>{calOff--;renderCal()});$("#calNext").addEventListener("click",()=>{calOff++;renderCal()});$("#calNow").addEventListener("click",()=>{calOff=0;renderCal()});
 
 /* ---------- Bilan de saison (AG) ---------- */
@@ -1854,7 +1865,7 @@ function renderAgenda(){const el=$("#agList");if(!el||!meLoaded)return;const t=t
   const tm=new Date(pd(t));tm.setDate(tm.getDate()+1);const dem=iso(tm);
   const items=calItems(t,iso(e)).slice(0,60);let last="",h="";
   for(const it of items){if(it.date!==last){last=it.date;h+=`<div class="agDay${it.date===t?" today":""}">${it.date===t?"Aujourd'hui":it.date===dem?"Demain":esc(pd(it.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</div>`}
-    h+=`<a class="agRow" href="${it.href}"><span class="calDot c-${it.type}"></span><span class="t"><b${it.ann?' class="x"':""}>${esc(it.titre)}</b><span>${it.dep?"Déplacé · ":""}${esc(CALT[it.type]||"")}${it.h?" · "+esc(hF(it.h)):""}</span></span>${agStatus(it)}</a>`}
+    h+=`<a class="agRow" href="${it.href}"><span class="calDot c-${it.type}"></span><span class="t"><b${it.ann?' class="x"':""}>${esc(it.titre)}</b><span>${it.dep?"Déplacé · ":""}${esc(CALT[it.type]||"")}${it.j?" · "+it.j:""}${it.h?" · "+esc(hF(it.h)):""}</span></span>${agStatus(it)}</a>`}
   el.innerHTML=h||'<p class="msg">Aucun rendez-vous dans les 6 prochaines semaines.</p>';
   $("#agInst").parentElement.hidden=!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)&&/src=agenda/.test(location.search)}
 /* ---------- Règlement intérieur : signature électronique ---------- */
@@ -2025,7 +2036,7 @@ function renderCov(){if(!uid)return;
     const my=((cars[uid]||{}).offres||{})[x.id];
     const form=covOpen===x.id?`<div class="fam grid" data-form="${esc(x.id)}"><label>Km aller-retour<input data-f="km" type="number" min="0" value="${esc(my?.km||"")}"></label><label>Places passagers<input data-f="places" type="number" min="1" value="${esc(my?.places||3)}"></label><label>Lieu de départ<input data-f="depart" value="${esc(my?.depart||"")}"></label><label>Heure de départ<input data-f="heure" type="time" value="${esc(my?.heure||"")}"></label><div class="row full" style="margin-top:0"><button type="button" class="main" data-cact="save" data-ev="${esc(x.id)}">Valider ma voiture</button><button type="button" data-cact="cancel">Annuler</button></div></div>`
       :(!iDrive&&!myT?`<button type="button" data-cact="offer" data-ev="${esc(x.id)}">Je propose ma voiture</button>`:"");
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${carsH}${form}</div></div>`}).join("");
+    return`<div class="ev">${dateBox(x.date,x.fin)}<div><h3>${esc(x.titre)}</h3><p>${evMeta(x)}</p>${carsH}${form}</div></div>`}).join("");
   $("#lCov").innerHTML=ev.length?html:'<p class="msg">Aucun événement à venir.</p>';
   const qs=[...new Set(allTrips().map(t=>qKey(t.date)))].filter(q=>!(cfg.regles||{})[q]).sort();
   $("#covMine").innerHTML=qs.map(q=>{const L=ledger(q),b=L.bal[uid]||0;if(Math.abs(b)<0.005&&!L.trips.some(t=>t.duid===uid||t.pax.some(p=>p.puid===uid)))return"";
@@ -2054,7 +2065,7 @@ function renderCovB(){if(!isBureau)return;const f=$("#fPrix").elements.prixKm;if
     <p class="names">${L.trips.length} trajet${L.trips.length>1?"s":""} sur la période · statut : ${done?'<span class="tag ok">réglé</span>':'<span class="tag warn">à régler</span>'}</p>`:'<p class="msg">Aucun trajet sur cette période.</p>';
   $("#covDone").textContent=done?"Rouvrir ce trimestre":"Marquer ce trimestre comme réglé";
   $("#bCov").innerHTML=upcoming(covEv()).map(x=>{const cl=carList(x.id);if(!cl.length)return"";
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3>${cl.map(c=>`<p class="names" style="margin:4px 0"><b>${esc(c.nom)}</b> · ${(+c.o.km||0)} km · ${c.occ} occupant${c.occ>1?"s":""} · ${eur(c.part)}/pers. · passagers : ${esc(c.pax.map(p=>p.nom+(p.places>1?" ×"+p.places:"")).join(", ")||"aucun")}</p>`).join("")}</div></div>`}).join("")||'<p class="msg">Aucune voiture proposée pour le moment.</p>'}
+    return`<div class="ev">${dateBox(x.date,x.fin)}<div><h3>${esc(x.titre)}</h3>${cl.map(c=>`<p class="names" style="margin:4px 0"><b>${esc(c.nom)}</b> · ${(+c.o.km||0)} km · ${c.occ} occupant${c.occ>1?"s":""} · ${eur(c.part)}/pers. · passagers : ${esc(c.pax.map(p=>p.nom+(p.places>1?" ×"+p.places:"")).join(", ")||"aucun")}</p>`).join("")}</div></div>`}).join("")||'<p class="msg">Aucune voiture proposée pour le moment.</p>'}
 $("#covQ").addEventListener("change",e=>{covQ=e.target.value;renderCovB()});
 $("#covDone").addEventListener("click",()=>{const r={...(cfg.regles||{})};r[covQ]=!r[covQ];
   db.collection("config").doc("club").set({...cfg,prixKm,regles:r}).then(()=>$("#mCovB").textContent=r[covQ]?"Trimestre marqué comme réglé ✓":"Trimestre rouvert").catch(()=>$("#mCovB").textContent="Échec, réessayez.")});
