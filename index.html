@@ -233,6 +233,7 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 /* Accueil du bureau : la semaine et l'état de l'annonce */
 .agRow .tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:none;max-width:50%}.agRow .t span{line-height:1.35}
 @media(max-width:760px){#weekList .agRow{flex-wrap:wrap;gap:6px 10px}#weekList .t{flex:1 1 calc(100% - 22px)}#weekList .tags{max-width:none;margin-left:22px;justify-content:flex-start}}
+#weekGo{margin-top:14px}#weekGo .btn{background:var(--card);border:1px solid var(--lime);color:var(--ink)}
 #annEtat{margin:0 0 10px}#annEtat .tag{margin-right:6px}
 #annFinL{display:block;max-width:260px;margin-top:10px}
 .td{border-top:1px solid var(--line)}
@@ -759,7 +760,8 @@ body.visD #btnInstall{display:none!important}
       <details class="td" id="accCard" open hidden><summary><span aria-hidden="true">👤</span><span id="accT"></span></summary><div class="tdB"><p class="names">Ces personnes ont créé un compte et rempli leur fiche. Tant que vous n'avez pas accepté, elles ne voient que leur inscription et la page « Découvrir le club ».</p><div id="accList"></div><div class="row" id="accAllRow" hidden><button type="button" id="accAll">Accepter tout le monde</button></div></div></details>
       <div id="todoList"></div></section>
     <span class="msg addMsg" id="mAcc" role="status"></span>
-    <section class="card" id="weekCard" hidden><h2>Cette semaine au club</h2><p class="names" id="weekLbl" style="margin:4px 0 0"></p><div id="weekList"></div></section>
+    <section class="card" id="weekCard" hidden><h2>Cette semaine au club</h2><p class="names" id="weekLbl" style="margin:4px 0 0"></p><div id="weekList"></div>
+      <div class="row" id="weekGo"><a class="btn" href="#bureau-entrainements" data-goadd="fNewEntr">+ Entraînement</a><a class="btn" href="#bureau-courses" data-goadd="fNewCourse">+ Course</a><a class="btn" href="#bureau-weekend">Résumé du week-end</a></div></section>
     <div class="kpis" id="kpis"></div>
     <section class="card"><h3>Annonce aux adhérents</h3><p class="lead" style="margin:4px 0 8px">Ce texte s'affiche en haut de l'espace coureur. Il disparaît tout seul après la date de fin.</p><p id="annEtat" class="names" role="status"></p><textarea id="annTxt" aria-label="Texte de l'annonce" placeholder="Ex. Entraînement de mardi déplacé au stade de Laissac."></textarea><label id="annFinL">Afficher jusqu'au (inclus)<input type="date" id="annFin"></label><p class="names" style="margin:4px 0 0">Laissez la date vide pour une annonce sans fin.</p><div class="row"><button type="button" class="main" id="annPub">Publier l'annonce</button><button type="button" id="annDel">Effacer</button><span class="msg" id="mAnn"></span></div></section>
     <section class="card" id="annivCard"><h3>🎂 Anniversaires de la semaine <span class="names" id="annivLbl"></span></h3><div id="annivList"></div><span class="msg" id="mAnniv"></span></section>
@@ -1097,6 +1099,9 @@ window.a12Vis=on=>{visiteur=on;document.body.classList.toggle("vis",on);$("#navD
   if(on){showVis();return}
   document.body.classList.remove("visD");$("#vD").hidden=true;try{localStorage.setItem("a12.deja","1")}catch(e){}
   if(/^#(connexion|creer-compte)$/.test(location.hash))history.replaceState(null,"","#entrainements")};
+/* Onglets du bureau : ce qui est caché n'est calculé qu'à l'ouverture de l'onglet (lazyB(onglet, rendu)). */
+let paneB="";const lazyP=new Map();
+function lazyB(k,f){if(paneB===k)f();else lazyP.set(k,f)}
 function show(){
   if(visiteur){showVis();return}
   if(db&&$("#dec").parentNode!==$("#vC")){$("#vC").append($("#dec"));for(const a of document.querySelectorAll("[data-dcjoin]"))a.hidden=true}
@@ -1112,6 +1117,7 @@ function show(){
   if(b){const g=root.querySelector(`.tabs [data-t="${t}"]`).dataset.c;root.querySelector(".tabs").hidden=g==="home";
     for(const a of root.querySelectorAll(".tabs a"))a.hidden=a.dataset.c!==g;for(const a of root.querySelectorAll(".cats a"))a.setAttribute("aria-current",a.dataset.c===g)}
   for(const s of root.querySelectorAll("[data-pane]"))s.hidden=s.dataset.pane!==t;
+  paneB=b?t:"";{const f=lazyP.get(paneB);if(f){lazyP.delete(paneB);f()}}
   if(!b){const li=h==="agenda";$("#calMois").hidden=li;$("#calListe").hidden=!li;for(const a of document.querySelectorAll("#calTog a"))a.setAttribute("aria-current",(a.dataset.cv==="liste")===li);
     $("#cdList").hidden=t!=="entr"&&t!=="course"}
   document.body.classList.toggle("hasBnav",!!db&&!lim);document.body.classList.toggle("lim",lim);document.body.classList.toggle("inB",b&&!!db);$("#heroT").textContent=b?"Espace bureau":"Espace adhérents";
@@ -1893,7 +1899,7 @@ function renderAgenda(){const el=$("#agList");if(!el||!meLoaded)return;const t=t
 /* ---------- Règlement intérieur : signature électronique ---------- */
 var REG_DEF="https://www.action12.fr/wa_res/files/Reglement_interieur_2026-2027.pdf?t=37823560_224f_4e89_bc46_9b0d8eb946e1";
 var regUrl=()=>/^https:\/\//.test(String(cfg.reglementUrl||""))?cfg.reglementUrl:REG_DEF;
-var regOf=h=>{const r=h&&h.reglement;return r&&r.saison===curS()&&r.sig?r:null};
+var regOf=h=>{const r=h&&h.reglement;return r&&r.saison===curS()&&/^data:image\/png;base64,[\w+/=]+$/.test(String(r.sig||""))?r:null};
 var regCovers=(h,mid)=>{const r=regOf(h);return!!r&&(!mid||(r.membres||[]).some(m=>m.mid===mid))};
 var padInk=false;
 (function(){const c=$("#regPad");if(!c)return;let ctx=null,down=false,last=null;
@@ -2176,7 +2182,7 @@ $("#tbAdh").addEventListener("toggle",e=>{const k=e.target.dataset.adhk;if(k)adh
 function renderB(){
   if(!isBureau)return;
   renderCovB();
-  flatten();try{renderStrava();renderCd()}catch(e){}renderStats();renderWE();renderBureauList();renderSecB();renderChalB();renderAG();renderSondB();renderAnniv();renderAcc();renderTodo();renderWeek();
+  flatten();try{renderStrava();renderCd()}catch(e){}lazyB("stats",renderStats);lazyB("we",renderWE);renderBureauList();renderSecB();lazyB("chal",renderChalB);lazyB("ag",renderAG);renderSondB();renderAnniv();renderAcc();renderTodo();renderWeek();
   const q=$("#q").value.toLowerCase();
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(h=>regOf(h)).length;$("#regStat").textContent=`Signé par ${n} foyer${n>1?"s":""} sur ${adhs.length} cette saison.`;const f=$("#fRegUrl");if(f&&document.activeElement!==f.elements.url)f.elements.url.value=cfg.reglementUrl||REG_DEF}{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
@@ -2197,9 +2203,9 @@ function renderB(){
     return`<div class="ev${x.ann?" evX":""}">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${chgHtml(x,1)}${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}
     <div class="row" style="margin-top:0"><button type="button" class="tag ok tagbtn" data-pl="${esc(x.id)}|oui" aria-pressed="${op==="oui"}">${g.oui.length} présent${g.oui.length>1?"s":""} ▾</button><button type="button" class="tag no tagbtn" data-pl="${esc(x.id)}|non" aria-pressed="${op==="non"}">${g.non.length} absent${g.non.length>1?"s":""} ▾</button><button type="button" class="tag tagbtn" data-pl="${esc(x.id)}|sans" aria-pressed="${op==="sans"}">${g.sans.length} sans réponse ▾</button>${x.date>=today()&&!x.ann&&tg.length-g.oui.length-g.non.length>0?`<button type="button" class="mini" data-rel="e:${esc(x.id)}">Relancer</button>`:""}</div>
     ${op?`<div class="fam" style="margin:6px 0"><b>${{oui:"Présents",non:"Absents",sans:"Sans réponse"}[op]} (${g[op].length})</b><p class="names" style="margin:4px 0 0">${g[op].length?esc(g[op].sort((a,b)=>a.localeCompare(b)).join(", ")):"Personne."}</p></div>`:""}${fmtBlock(x)}<div class="row">${x.date>=today()&&!x.ann?`<button type="button" data-inv="e:${esc(x.tid||x.id)}">Inviter par e-mail</button>${c==="entr"?`<button type="button" data-chgo="${esc(x.tid||x.id)}|${esc(x.prevu||x.date)}">Annuler ou déplacer</button>`:""}`:""}<button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
-  $("#bEntr").innerHTML=evB("entr");fillChg();$("#bCourse").innerHTML=evB("course");renderPersoB();
+  $("#bEntr").innerHTML=evB("entr");fillChg();lazyB("course",()=>{$("#bCourse").innerHTML=evB("course");renderPersoB();
   $("#bRes").innerHTML=sorted(events.filter(x=>cat(x)==="course"&&x.date<today())).map(x=>{const rs=parts.filter(a=>(a.resultats||{})[x.id]).map(a=>({a,r:a.resultats[x.id]})).sort((p,q)=>toSec(p.r.temps)-toSec(q.r.temps));if(!rs.length)return"";
-    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div class="scroll"><table><thead><tr><th>Adhérent</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.map(({a,r})=>`<tr><td>${esc(fullName(a))}</td><td>${esc((a.formats||{})[x.id]||"")}</td><td class="n">${esc(r.temps||"—")}</td><td class="n">${esc(r.place||"—")}</td></tr>`).join("")}</tbody></table></div><div class="row"><button type="button" data-rescsv="${esc(x.id)}">Télécharger les résultats (CSV)</button></div></div></div>`}).join("")||'<p class="msg">Aucun résultat saisi pour le moment.</p>';
+    return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div class="scroll"><table><thead><tr><th>Adhérent</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.map(({a,r})=>`<tr><td>${esc(fullName(a))}</td><td>${esc((a.formats||{})[x.id]||"")}</td><td class="n">${esc(r.temps||"—")}</td><td class="n">${esc(r.place||"—")}</td></tr>`).join("")}</tbody></table></div><div class="row"><button type="button" data-rescsv="${esc(x.id)}">Télécharger les résultats (CSV)</button></div></div></div>`}).join("")||'<p class="msg">Aucun résultat saisi pour le moment.</p>'});
   {const ss=seasonStart(),t=today(),bs=bens.filter(b=>b.date>=ss);
    $("#tbBen").innerHTML=parts.map(a=>{const bv=a.benevolat||{},ds=bs.filter(b=>bv[b.id]);return{a,p:ds.filter(b=>b.date<t).length,f:ds.filter(b=>b.date>=t).length}}).sort((x,y)=>y.p-x.p||y.f-x.f).map(r=>`<tr><td>${esc(fullName(r.a))}</td><td class="n">${r.p}</td><td class="n">${r.f}</td></tr>`).join("")||'<tr><td colspan="3" class="msg">Aucun adhérent.</td></tr>'}
   $("#bBen").innerHTML=sorted(bens).map(x=>{const who=parts.filter(a=>(a.benevolat||{})[x.id]).map(fullName);const need=Number(x.besoin)||1;
@@ -2423,6 +2429,8 @@ document.addEventListener("click",e=>{const o=e.target.closest("button[data-chgo
 
 /* ---------- Tableau « À faire » ---------- */
 const tdOpen=new Set();
+/* Confirmation sur l'accueil : elle s'efface seule, une erreur reste affichée */
+function accMsg(t,ko){const m=$("#mAcc");m.textContent=t;if(!ko)setTimeout(()=>{if(m.textContent===t)m.textContent=""},12000)}
 $("#todoList").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.td;if(k)tdOpen[e.target.open?"add":"delete"](k)},true);
 const certKo=a=>{const d=pd(a.certificat);if(!d)return true;d.setFullYear(d.getFullYear()+1);return d<new Date()};
 /* Places encore libres d'une journée : par poste, ou au total */
@@ -2444,7 +2452,7 @@ function renderTodo(){const c=$("#todoCard");if(!isBureau||!accLu.adhs||!accLu.v
   const n=R.length+(accN?1:0);$("#todoNb").hidden=!n;$("#todoNb").textContent=n;$("#todoLead").textContent=n?"Touchez une ligne pour voir le détail.":"Tout est à jour ✓ Rien n'attend le bureau.";
   $("#todoList").innerHTML=R.join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-tdpaye]");if(b){const id=b.dataset.tdpaye,h=adhs.find(a=>a.id===id);b.disabled=true;
-    db.collection("validations").doc(id).set({...(valids[id]||{}),recu:true,saison:curS(),le:new Date().toISOString()}).then(()=>$("#mAcc").textContent=`Paiement de ${h?fullName(h):"ce foyer"} confirmé ✓ Une erreur ? Décochez « Paiement reçu » dans Inscription.`).catch(err=>{console.error(err);b.disabled=false;$("#mAcc").textContent="Échec, réessayez."});return}
+    db.collection("validations").doc(id).set({...(valids[id]||{}),recu:true,saison:curS(),le:new Date().toISOString()}).then(()=>accMsg(`Paiement de ${h?fullName(h):"ce foyer"} confirmé ✓ Une erreur ? Décochez « Paiement reçu » dans Inscription.`)).catch(err=>{console.error(err);b.disabled=false;accMsg("Échec, réessayez.",1)});return}
   if(!e.target.closest("button[data-tdcert]"))return;flatten();
   relOpen({titre:"Certificats à mettre à jour",sub:"Votre certificat médical",tg:parts.filter(certKo),L:["Bonjour,","","Dans l'appli du club, la date de votre certificat médical ou de votre PPS (ou celle d'un membre de votre famille) manque ou a plus d'un an.","","Merci de la mettre à jour dans votre fiche, onglet Inscription :",appUrl()+"#inscription","","Sportivement,","Le bureau d'Action 12"]})});
 
@@ -2457,6 +2465,7 @@ function weekItems(a,b){const t=today(),L=[],nOui=id=>parts.filter(p=>(p.presenc
   for(const x of sorties)if(x.date&&x.date<=b&&dFin(x)>=a)add(x.date<a?a:x.date,"sortie",x.date<a?{...x,heure:""}:x,"sorties",[x.club?"Sortie du club":"Sortie proposée par "+(x.ownerNom||"un adhérent"),nbJ(x)>1?duAu(x):"",x.date<a?"":hF(x.heure),x.lieu],nTag(sortWho(x).reduce((n,w)=>n+(+w.n||1),0),"inscrit"));
   for(const x of bens)if(x.date>=a&&x.date<=b){const v=benVide(x);add(x.date,"ben",x,"benevolat",["Bénévolat",hF(x.heure),x.lieu],nTag(parts.filter(p=>(p.benevolat||{})[x.id]).length,"bénévole")+(v.k?" "+tag("warn","Il en manque "+v.k):""))}
   return L.sort((p,q)=>p.d.localeCompare(q.d)||p.h.localeCompare(q.h))}
+$("#weekGo").addEventListener("click",e=>{const a=e.target.closest("[data-goadd]");if(a)openAdd($("#"+a.dataset.goadd))});
 function renderWeek(){const c=$("#weekCard");if(!isBureau||!accLu.adhs){c.hidden=true;return}c.hidden=false;flatten();
   const t=today(),fin=dPlus(t,6),dem=dPlus(t,1);let L=weekItems(t,fin),last="",h="";$("#weekLbl").textContent=`Du ${jL(t)} au ${jL(fin)}`;
   if(!L.length){h='<p class="msg">Rien de prévu dans les 7 prochains jours.</p>';const p=weekItems(dPlus(t,7),dPlus(t,90)).filter(i=>!i.ann)[0];if(p){L=[p];h='<p class="msg">Rien de prévu dans les 7 prochains jours. Prochain rendez-vous :</p>'}}
@@ -2489,8 +2498,8 @@ function renderAcc(){const l=adhs.filter(accAtt);accN=l.length;homeNb();$("#accC
     return`<div class="ev" style="grid-template-columns:minmax(0,1fr)"><div><h3>${esc(n||a.email||"Fiche sans nom")}</h3><p>${[n&&a.email?esc(a.email):"",a.tel?`<a class="maplink" href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:"",secReq(a).length?esc(secReq(a).join(", ")):"",f.length?"Famille : "+esc(f.map(fullName).join(", ")):""].filter(Boolean).join("<br>")||"Aucun contact dans la fiche."}</p><div class="row" style="margin-top:0"><button type="button" class="main" data-acc="${esc(a.id)}">Accepter</button><button type="button" data-rm-adh="${esc(a.id)}">Refuser et effacer la fiche</button></div></div></div>`}).join("")}
 document.addEventListener("click",async e=>{const b=e.target.closest("button[data-acc],#accAll");if(!b)return;
   const l=b.id==="accAll"?adhs.filter(accAtt):adhs.filter(a=>a.id===b.dataset.acc);b.disabled=true;
-  try{await Promise.all(l.map(a=>accSet(a.id)));$("#mAcc").textContent=(l.length>1?plu(l.length,"compte accepté","comptes acceptés"):(l[0]&&(l[0].prenom||l[0].nom)?fullName(l[0]):"Ce compte")+" a maintenant accès à tout")+" ✓";accMail(l)}
-  catch(err){console.error(err);b.disabled=false;$("#mAcc").textContent="Échec, réessayez."}});
+  try{await Promise.all(l.map(a=>accSet(a.id)));accMsg((l.length>1?plu(l.length,"compte accepté","comptes acceptés"):(l[0]&&(l[0].prenom||l[0].nom)?fullName(l[0]):"Ce compte")+" a maintenant accès à tout")+" ✓");accMail(l)}
+  catch(err){console.error(err);b.disabled=false;accMsg("Échec, réessayez.",1)}});
 /* E-mail tout prêt pour annoncer l'accord (Vince : par mail uniquement) */
 function accMail(l){if(!l.length)return;const un=l.length===1,p=un?String(l[0].prenom||"").trim():"",nom=un?(l[0].prenom||l[0].nom?fullName(l[0]):l[0].email||"ce compte"):plu(l.length,"personne"),mails=l.filter(a=>okMail(String(a.email||"").trim().toLowerCase())).length;
   relOpen({titre:(un?"Compte accepté · ":"Comptes acceptés · ")+nom,sub:"Votre compte est accepté",to:un,noWa:true,tg:l,
