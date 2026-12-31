@@ -225,6 +225,18 @@ a.icsL{display:inline-flex;align-items:center;font-weight:600}.icsL.del{color:va
 .evX .date,.evX h3{text-decoration:line-through;color:var(--mute)}
 .calC.x{background:none;box-shadow:inset 0 0 0 1px var(--mute);color:var(--mute);text-decoration:line-through}.calRow .x,.agRow .x{text-decoration:line-through;color:var(--mute)}
 /* Tableau « À faire » du bureau */
+/* Appel d'une séance */
+#ptBox{position:fixed;inset:auto 12px var(--bb,12px) 12px;max-width:560px;max-height:calc(100vh / var(--z,1) - var(--bb,12px) - 24px);overflow:auto;margin:auto;z-index:11;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 0}
+#ptbClose,#ptbSave{flex:none}
+#ptbList label,.ptAut label{display:flex;gap:12px;align-items:center;min-height:50px;margin:0;border-top:1px solid var(--line);font-size:16px;font-weight:600}
+#ptbList input{width:24px;height:24px;flex:none;margin:0}
+.ptAut{flex-basis:100%}.ptAut summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--lk);font-weight:600}
+#ptList .ptAut label{min-height:36px;font-size:inherit}
+.ptbF{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:12px 0 14px;background:var(--card);border-top:1px solid var(--line)}.ptbF .msg{flex-basis:100%;min-height:0}.ptbF .msg:empty{display:none}
+.ptGo{border-color:var(--lime)}
+.weWarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--warn);color:var(--warn);font-weight:600}
+.dcFb{background:var(--card)!important;border:1px solid var(--line);color:var(--ink)!important}
+#netBar{position:sticky;top:8px;z-index:8;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid #e8c477}
 /* Onglets du bureau par catégories (ordinateur ; sur téléphone, la barre du bas les remplace) */
 .cats{display:flex;gap:4px 26px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid var(--line)}
 .cats a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 2px;margin-bottom:-1px;border-bottom:4px solid transparent;border-radius:0;background:none;color:var(--mute);font:800 22px/1.1 "Barlow Condensed",Barlow,sans-serif;text-decoration:none}
@@ -433,6 +445,7 @@ body.visD #btnInstall{display:none!important}
     <p class="lead">Un lien de confirmation a été envoyé à <b id="vMail"></b>. Cliquez dessus, puis revenez ici.</p>
     <div class="row"><button type="button" class="main" id="vDone">J'ai confirmé mon adresse</button><button type="button" id="vResend">Renvoyer l'e-mail</button><button type="button" data-logout>Se déconnecter</button><span class="msg" id="mVerify"></span></div>
   </section>
+  <div id="netBar" role="status" hidden></div>
   <div id="loading" class="notice">Chargement…</div>
   <div id="nodb" class="notice" hidden><h3>Connexion impossible</h3><p class="lead">Connectez-vous à votre compte pour remplir votre fiche. Si le problème persiste, prévenez le bureau.</p></div>
 
@@ -503,7 +516,7 @@ body.visD #btnInstall{display:none!important}
         <div><h3>Où nous trouver</h3><p>Espace Sport Nature, avenue de la Plaine, 12310 Laissac-Séverac l'Église.</p><p><a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Espace%20Sport%20Nature%2C%20avenue%20de%20la%20Plaine%2C%2012310%20Laissac-S%C3%A9verac%20l%27%C3%89glise">🧭 Y aller avec Maps</a></p></div>
         <div><h3>Combien ça coûte</h3><p>15 € par personne pour la saison, licence comprise. Le club paie la plus grande partie de la licence. En échange, chacun donne un coup de main sur au moins une manifestation. L'adhésion se fait en ligne sur <a class="maplink" target="_blank" rel="noopener" href="https://www.action12.net/event/devenir-adherent-benevole-a-action-12">Action12.net</a>.</p><p><a class="maplink" target="_blank" rel="noopener" href="https://www.action12.fr/adhesion.html">Tout savoir sur l'adhésion</a></p></div>
       </div>
-      <div class="row"><a class="paylink" href="#creer-compte" data-dcjoin>Créer mon compte et m'inscrire</a><button type="button" id="dcShare">Partager cette page</button><span class="msg" id="mDcSh"></span></div>
+      <div class="row"><a class="paylink" href="#creer-compte" data-dcjoin>Créer mon compte et m'inscrire</a><button type="button" id="dcShare">Partager cette page</button><a class="btn dcFb" href="https://www.facebook.com/EcoleTrailAction12" target="_blank" rel="noopener">Notre page Facebook</a><span class="msg" id="mDcSh"></span></div>
     </section>
   </div>
   </div>
@@ -682,11 +695,13 @@ body.visD #btnInstall{display:none!important}
           <p><b>Qui les voit :</b> vous et les membres du bureau. Pour une licence, les informations nécessaires sont transmises à la fédération concernée (FFA, FFS ou FFPM). Votre nom apparaît aux autres adhérents quand vous proposez ou rejoignez un covoiturage. Rien n'est vendu ni utilisé pour de la publicité.</p>
           <p><b>Hébergement :</b> Google Firebase, sur des serveurs situés dans l'Union européenne.</p>
           <p><b>Durée :</b> pendant votre adhésion, puis au plus une saison après votre dernière cotisation. Votre fiche est ensuite supprimée.</p>
+          <p><b>Copie sur votre appareil :</b> pour marcher sans réseau, l'appli garde une copie des données que vous pouvez voir. Elle est effacée quand vous vous déconnectez.</p>
           <p><b>Certificat médical :</b> seule sa date est enregistrée, jamais le document.</p>
           <p><b>Vos droits :</b> vous pouvez consulter et corriger votre fiche ici à tout moment, et demander au bureau une copie de vos données ou leur suppression. Si vous inscrivez des membres de votre famille, merci de les informer de ces règles. En cas de désaccord, vous pouvez saisir la CNIL (cnil.fr).</p>
         </details>
         <label class="check full"><input type="checkbox" name="rgpd" required> J'ai pris connaissance de l'information sur mes données personnelles ci-dessus</label>
         <label class="check full"><input type="checkbox" name="droitImage"> J'accepte que le club publie des photos où j'apparais</label>
+        <label class="check full"><input type="checkbox" name="droitNom"> J'accepte que le club cite mon nom dans ses publications (résultats, page Facebook)</label>
         <label class="check full"><input type="checkbox" name="anniv"> 🎂 J'autorise le club à fêter mon anniversaire (le bureau voit le jour de mon anniversaire)</label>
         <div class="row full"><button class="main" type="submit">Enregistrer ma fiche</button><span class="msg" id="mInfos"></span></div>
       </form>
@@ -934,9 +949,10 @@ body.visD #btnInstall{display:none!important}
       <div id="weBody"></div>
       <h3 style="margin-top:20px">Texte pour Facebook</h3>
       <div class="row" style="margin-top:4px"><label style="display:inline-flex;gap:6px;align-items:center;margin:0">Noms<select id="weNoms" style="width:auto;margin:0"><option value="init">Prénom + initiale (Ana B.)</option><option value="full">Prénom et nom</option><option value="none">Sans noms</option></select></label><button type="button" id="weRegen">Proposer une autre version</button></div>
+      <p class="weWarn" id="weWarn" role="status" hidden></p>
       <textarea id="weTxt" rows="14" style="margin-top:8px"></textarea>
       <div class="row"><button type="button" class="main" id="weCopy">Copier le texte</button><a class="paylink" href="https://www.facebook.com/" target="_blank" rel="noopener">Ouvrir Facebook</a><span class="msg" id="mWe"></span></div>
-      <p class="names">Relisez avant de publier : vous pouvez modifier le texte librement. Ne citez que les personnes d'accord pour apparaître sur la page du club.</p>
+      <p class="names">Relisez avant de publier : vous pouvez modifier le texte librement. Les personnes sans accord dans leur fiche sont signalées en orange.</p>
     </section>
     <section class="card" data-pane="inv" hidden>
       <h2>Inviter de nouveaux adhérents</h2>
@@ -962,6 +978,8 @@ body.visD #btnInstall{display:none!important}
       <h3>Fréquentation des entraînements</h3><div id="stEntr"></div>
       <h3 style="margin-top:20px">Participants par course</h3><div id="stCourse"></div>
       <h3 style="margin-top:20px">Bénévoles par journée</h3><div id="stBen"></div>
+      <h3 style="margin-top:20px">Tailles de maillots</h3><p class="names" style="margin:2px 0 8px">Tailles choisies dans les fiches. Cochez « Maillot remis » sur la ligne de chaque adhérent, dans Inscription.</p>
+      <div class="scroll"><table><thead><tr><th>Taille</th><th style="text-align:right">Adhérents</th><th style="text-align:right">Déjà remis</th><th style="text-align:right">À remettre</th></tr></thead><tbody id="tbMai"></tbody></table></div>
       <h3 style="margin-top:20px">Assiduité par adhérent</h3><p class="names" style="margin:2px 0 8px">Entraînements et courses où la personne a répondu « Je viens », depuis le début de la saison.</p>
       <div class="scroll"><table><thead><tr><th>Adhérent</th><th>Sections</th><th style="text-align:right">Entraînements</th><th style="text-align:right">Courses</th><th style="text-align:right">Bénévolat</th></tr></thead><tbody id="tbAssid"></tbody></table></div>
       <div class="row"><button type="button" id="btnAssid">Télécharger l'assiduité (CSV)</button><span class="msg" id="mAssid"></span></div>
@@ -998,7 +1016,7 @@ body.visD #btnInstall{display:none!important}
         <h2>Inscriptions · saison <span id="bSaison"></span></h2>
         <div class="row" style="margin-top:0"><input id="q" placeholder="Rechercher un nom…" style="width:220px;margin:0"><select id="qGrp" data-grpsel data-all="Toutes les sections" style="width:auto;margin:0"></select><button id="btnCsv">Télécharger le CSV</button><span class="msg" id="mCsv"></span></div>
       </div>
-      <div class="row" style="margin:12px 0 0;gap:8px 18px"><span class="names">Afficher seulement :</span><label class="check"><input type="checkbox" id="onlyNew"> Nouveaux</label><label class="check"><input type="checkbox" id="onlyOld"> Pas réinscrits</label><label class="check"><input type="checkbox" id="onlyRgpd"> À supprimer (RGPD)</label><span class="msg" id="mDel"></span></div>
+      <div class="row" style="margin:12px 0 0;gap:8px 18px"><span class="names">Afficher seulement :</span><label class="check"><input type="checkbox" id="onlyNew"> Nouveaux</label><label class="check"><input type="checkbox" id="onlyOld"> Pas réinscrits</label><label class="check"><input type="checkbox" id="onlyLic"> À licencier</label><label class="check"><input type="checkbox" id="onlyMai"> Maillot à remettre</label><label class="check"><input type="checkbox" id="onlyRgpd"> À supprimer (RGPD)</label><span class="msg" id="mDel"></span></div>
       <div class="row" id="secPendRow" hidden style="margin-top:4px"><span class="names" id="secPend"></span><button type="button" id="secAll">Valider toutes les demandes</button></div><span class="msg" id="mSec"></span>
       <table class="stack" id="tAdh"><thead><tr><th>Nom</th><th>Contact</th><th>Certificat</th><th>Cotisation</th><th>Bureau</th></tr></thead><tbody id="tbAdh"></tbody></table>
       <div style="margin-top:22px"></div>
@@ -1013,6 +1031,12 @@ body.visD #btnInstall{display:none!important}
   <label>Message<textarea id="relMsg" rows="8"></textarea></label>
   <div class="row"><a class="paylink" id="relMail" target="_blank" rel="noopener">Envoyer un e-mail</a><a class="paylink" id="relWa" target="_blank" rel="noopener">Partager sur WhatsApp</a><button type="button" id="relCopyMsg">Copier le message</button><button type="button" id="relCopyMails">Copier les adresses</button><span class="msg" id="mRel"></span></div>
   <p class="names" id="relFoot" style="margin:6px 0 0"></p>
+</div>
+<div id="ptBox" class="card" role="dialog" aria-labelledby="ptbT" hidden>
+  <div class="row" style="margin-top:0;justify-content:space-between;flex-wrap:nowrap"><div><h3 id="ptbT" style="margin:0"></h3><p class="names" id="ptbD" style="margin:2px 0 0"></p></div><button type="button" id="ptbClose">Fermer</button></div>
+  <p class="names" style="margin:8px 0">Cochez les personnes vraiment là.</p>
+  <div id="ptbList"></div>
+  <div class="ptbF"><b id="ptbNb"></b><button type="button" class="main" id="ptbSave">Enregistrer</button><span class="msg" id="mPtb" role="status"></span></div>
 </div>
 <div id="csvBox" class="card" style="position:fixed;inset:auto 12px var(--bb,12px) 12px;max-width:900px;margin:auto;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px" hidden>
   <div class="row" style="margin-top:0;justify-content:space-between"><b id="csvName"></b><button type="button" id="csvClose">Fermer</button></div>
@@ -1032,6 +1056,31 @@ const firebaseConfig = {apiKey:"AIzaSyCB-bT67Jh68oqLp8mKO6HNpnnuq_8d1Us",authDom
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true,merge:true});auth.languageCode="fr";
 const q=s=>document.querySelector(s);
+/* ---------- Sans réseau ----------
+   Firestore garde une copie sur l'appareil (effacée à la déconnexion). Sans réseau :
+   - chacun peut répondre et le bureau peut pointer : l'écriture part toute seule au retour du réseau ;
+   - les autres modifications du bureau sont refusées, pour ne pas écraser des données plus récentes. */
+const net=window.a12Net={on:false,srv:true,pend:false,ko:false,t0:Date.now(),uid:""};
+const horsRes=()=>net.on&&(!navigator.onLine||(!net.srv&&Date.now()-net.t0>6000));
+function netBar(txt){const b=q("#netBar"),h=horsRes(),t=txt||(net.ko?"⚠️ Une modification faite sans réseau n'a pas pu être envoyée. Vérifiez vos réponses.":h?"📴 Pas de réseau : vous voyez la dernière copie enregistrée sur cet appareil."+(net.pend?" Vos modifications partiront au retour du réseau.":""):"");b.hidden=!t;b.textContent=t}
+function netPend(){if(!net.on)return;const n=net.n=(net.n||0)+1;const tm=setTimeout(()=>{if(net.n===n){net.pend=true;netBar()}},300);
+  fs.waitForPendingWrites().then(()=>{clearTimeout(tm);if(net.n===n){net.pend=false;netBar()}},()=>clearTimeout(tm))}
+if(fs.enablePersistence&&firebase.firestore.DocumentReference){net.on=true;
+  fs.enablePersistence({synchronizeTabs:true}).catch(e=>{console.warn(e);net.on=false;net.srv=true;netBar()});
+  const DR=firebase.firestore.DocumentReference.prototype,LIB=["pointage","idees"];
+  for(const m of["set","delete"]){const f=DR[m];DR[m]=function(...a){if(!net.on)return f.apply(this,a);
+    const c=this.parent.id,libre=LIB.includes(c)||(net.uid&&(this.id===net.uid||(c==="sondVotes"&&this.id.endsWith("_"+net.uid))));
+    if(!libre&&(!net.srv||!navigator.onLine)){if(horsRes()){net.txt="📴 Pas de réseau : seuls les réponses et le pointage des présents peuvent être enregistrés pour l'instant.";netBar(net.txt);setTimeout(()=>{net.txt="";netBar()},8000)}
+      return Promise.reject(Object.assign(new Error("Pas de réseau"),{code:"unavailable"}))}
+    const p=f.apply(this,a);netPend();if(!libre)return p;
+    /* L'écriture est déjà sur l'appareil : sans réponse du serveur, on n'attend pas */
+    let vu=false;return new Promise((ok,no)=>{const fin=()=>{if(!vu){vu=true;ok()}};p.then(fin,e=>{if(vu){net.ko=true;netBar()}else{vu=true;no(e)}});setTimeout(fin,horsRes()?0:6000)})}}
+  addEventListener("online",()=>netBar());addEventListener("offline",()=>netBar());setInterval(()=>netBar(net.txt),5000);netPend()}
+/* Suit l'accord avec le serveur : config/club est lue par tous les adhérents acceptés */
+function netSuivi(u){net.uid=u.uid;if(!net.on)return;net.srv=false;net.t0=Date.now();
+  fs.collection("config").doc("club").onSnapshot({includeMetadataChanges:true},s=>{const v=!s.metadata.fromCache;if(v===net.srv)return;net.srv=v;net.t0=Date.now()-6001;netBar();if(v)setTimeout(()=>dispatchEvent(new Event("a12srv")),1500)},()=>{net.srv=true;netBar()})}
+async function sortir(b){if(net.on&&net.pend&&!b.dataset.sur){b.dataset.sur="1";net.txt="⚠️ Des modifications ne sont pas encore envoyées. Retrouvez du réseau avant de vous déconnecter, ou touchez de nouveau « Se déconnecter » pour les perdre.";netBar(net.txt);scrollTo(0,0);setTimeout(()=>{delete b.dataset.sur;net.txt="";netBar()},15000);return}
+  await auth.signOut();if(net.on)try{await fs.terminate();await fs.clearPersistence()}catch(e){console.warn(e)}location.reload()}
 const ERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"E-mail ou mot de passe incorrect.","auth/user-not-found":"Aucun compte avec cette adresse.","auth/email-already-in-use":"Un compte existe déjà avec cette adresse : connectez-vous.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/invalid-email":"Adresse e-mail invalide.","auth/too-many-requests":"Trop de tentatives, réessayez dans quelques minutes.","auth/network-request-failed":"Pas de connexion internet."};
 const msg=e=>ERR[e&&e.code]||"Une erreur est survenue, réessayez.";
 let mode="login",ready=null;const waitUser=new Promise(r=>ready=r);
@@ -1045,7 +1094,7 @@ q("#fAuth").addEventListener("submit",async e=>{e.preventDefault();const f=e.tar
   try{if(mode==="login")await auth.signInWithEmailAndPassword(em,pw);else{const c=await auth.createUserWithEmailAndPassword(em,pw);await c.user.sendEmailVerification()}q("#mAuth").textContent=""}catch(err){q("#mAuth").textContent=msg(err)}});
 q("#authForgot").addEventListener("click",async()=>{const em=q("#fAuth").elements.email.value.trim();if(!em){q("#mAuth").textContent="Indiquez d'abord votre e-mail ci-dessus.";return}
   try{await auth.sendPasswordResetEmail(em);q("#mAuth").textContent="E-mail de réinitialisation envoyé ✓"}catch(err){q("#mAuth").textContent=msg(err)}});
-document.addEventListener("click",e=>{if(e.target.closest("[data-logout]"))auth.signOut().then(()=>location.reload())});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-logout]");if(b)sortir(b)});
 q("#vResend").addEventListener("click",()=>auth.currentUser.sendEmailVerification().then(()=>q("#mVerify").textContent="E-mail renvoyé ✓").catch(err=>q("#mVerify").textContent=msg(err)));
 q("#vDone").addEventListener("click",async()=>{await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);location.reload()}else q("#mVerify").textContent="Adresse pas encore confirmée."});
 /* La réponse de Firebase peut arriver avant la lecture du script suivant : on la garde pour lui */
@@ -1062,6 +1111,7 @@ auth.onAuthStateChanged(async u=>{q("#loading").hidden=true;
   let bureau=false;try{await fs.collection("config").doc("bureau").get();bureau=true}catch(e){bureau=false}
   /* config/club n'est lisible que par un compte accepté par le bureau */
   let membre=bureau;if(!bureau)try{await fs.collection("config").doc("club").get();membre=true}catch(e){membre=!e||e.code!=="permission-denied"}
+  if(membre)netSuivi(u);else net.uid=u.uid;
   ready({u,bureau,membre})});
 const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?"text/csv":/\.json$/.test(filename)?"application/json":/\.ics$/.test(filename)?"text/calendar":"text/plain"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{status:"saved"}}};
@@ -1152,7 +1202,7 @@ function fillForms(){fillGrpSel();if(!$("#secMe").contains(document.activeElemen
 const TAILLES=["","4 ans","6 ans","8 ans","10 ans","12 ans","14 ans","XS","S","M","L","XL","XXL"];
 const FAMF=[["prenom","Prénom","text"],["nom","Nom","text"],["naissance","Date de naissance","date"],["typeLicence","Type de licence","lic"],["licence","N° de licence","text"],["certificat","Certificat / PPS du","date"],["taille","Taille de maillot","taille"],["groupe","Groupe","grp"]];
 function renderFam(){
-  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<fieldset class="full secs"><legend>Sections</legend><div class="secBox">${secChecks(secReq(m),"data-secm")}</div></fieldset>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label><label class="check full"><input type="checkbox" data-n="anniv" ${m.anniv===true?"checked":""}> 🎂 Autorise le club à fêter son anniversaire</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
+  $("#famList").innerHTML=famDraft.length?famDraft.map((m,i)=>`<div class="fam" data-i="${i}"><div class="row" style="margin-top:0;justify-content:space-between"><h3>${esc(m.prenom||"Nouveau membre")}</h3><button type="button" data-rm="${i}">Retirer</button></div><div class="grid">${FAMF.map(([n,l,t])=>t==="grp"?`<fieldset class="full secs"><legend>Sections</legend><div class="secBox">${secChecks(secReq(m),"data-secm")}</div></fieldset>`:t==="taille"?`<label>${l}<select data-n="${n}">${TAILLES.map(o=>`<option value="${o}" ${(m[n]||"")===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:t==="lic"?`<label>${l}<select data-n="${n}">${["","FFA","FFS","FFPM","Adhérent"].map(o=>`<option value="${o}" ${m[n]===o?"selected":""}>${o||"— choisir —"}</option>`).join("")}</select></label>`:`<label>${l}<input data-n="${n}" type="${t}" value="${esc(m[n]||"")}"></label>`).join("")}<label class="check full"><input type="checkbox" data-n="droitImage" ${m.droitImage?"checked":""}> Accepte d'apparaître sur les photos du club</label><label class="check full"><input type="checkbox" data-n="droitNom" ${m.droitNom?"checked":""}> Accepte d'être cité dans les publications du club (résultats, page Facebook)</label><label class="check full"><input type="checkbox" data-n="anniv" ${m.anniv===true?"checked":""}> 🎂 Autorise le club à fêter son anniversaire</label></div></div>`).join(""):'<p class="msg">Aucun membre ajouté. Si vous inscrivez aussi des enfants ou un conjoint, ajoutez-les ici.</p>';
 }
 $("#famList").addEventListener("input",e=>{const el=e.target.closest("[data-n]");if(!el)return;const i=+el.closest(".fam").dataset.i;
   famDraft[i][el.dataset.n]=el.type==="checkbox"?el.checked:el.value.trim();famDirty=true;$("#mFam").textContent="Modifications non enregistrées"});
@@ -1165,11 +1215,17 @@ $("#famSave").addEventListener("click",()=>{if(!meLoaded)return;
 function save(patch,msgEl){
   if(!meLoaded)return;
   Object.assign(me,patch,{majLe:new Date().toISOString()});
-  const snapshot=JSON.parse(JSON.stringify(me));
-  saving=saving.then(()=>db.collection("adherents").doc(uid).set(snapshot)).then(()=>{
+  const snapshot=JSON.parse(JSON.stringify(me)),base=meBase;meBase=snapshot;
+  saving=saving.then(()=>db.collection("adherents").doc(uid).set(...meDiff(base,snapshot))).then(()=>{
     if(msgEl){msgEl.textContent="Enregistré ✓";msgEl.className="msg saved";}
-  }).catch(e=>{if(msgEl)msgEl.textContent="Échec de l'enregistrement, réessayez.";console.error(e)});
+  }).catch(e=>{meBase=null;if(msgEl)msgEl.textContent="Échec de l'enregistrement, réessayez.";console.error(e)});
 }
+/* Seuls les champs modifiés partent : une réponse donnée sur un téléphone resté sans réseau n'efface pas celles données ailleurs. */
+let meBase=null;const estObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v),triV=v=>Array.isArray(v)?v.map(triV):estObj(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,triV(v[k])])):v,memeV=(a,b)=>JSON.stringify(triV(a))===JSON.stringify(triV(b));
+function meDiff(a,b){const FV=window.firebase.firestore.FieldValue;if(!a||!FV)return[b];const d={};
+  for(const k in b){if(memeV(a[k],b[k]))continue;if(!estObj(a[k])||!estObj(b[k])){d[k]=b[k];continue}
+    const o=d[k]={};for(const i in b[k])if(!memeV(a[k][i],b[k][i]))o[i]=b[k][i];for(const i in a[k])if(!(i in b[k]))o[i]=FV.delete();if(!Object.keys(o).length)delete d[k]}
+  return[d,{merge:true}]}
 function formData(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:(el.type==="number"?Number(el.value):el.value.trim())}return o}
 $("#fInfos").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.sections=[...$("#secMe").querySelectorAll("input[data-sec]:checked")].map(c=>c.value);d.groupe="";if(d.rgpd&&!me.rgpdLe)d.rgpdLe=today();save(d,$("#mInfos"));fillForms();renderC()});
 $("#fCot").addEventListener("submit",e=>{e.preventDefault();const d=formData(e.target);d.mode="Action12.net";d.cotSaison=curS();d.montant=PRIX*(1+famOf(me).length);save(d,$("#mCot"))});
@@ -1496,6 +1552,9 @@ function weData(){flatten();const{a,b}=weRange(),inR=d=>d>=a&&d<=b,res=[];
 const nomF=p=>{const m=$("#weNoms").value,pr=(p.prenom||"").trim(),no=(p.nom||"").trim();return m==="full"?(pr+" "+no).trim():m==="init"?(pr+(no?" "+no[0].toUpperCase()+".":"")).trim():""};
 const pick=(l,k)=>l[(weSeed+k)%l.length];
 const rang=n=>n===1?"1er":n+"e";
+/* Personnes citées par le texte et qui n'ont pas coché « J'accepte que le club cite mon nom » */
+function weSans(D){if($("#weNoms").value==="none")return[];const L=[];for(const{rs}of D.courses)for(const r of rs)if(r.r&&(r.r.temps||r.r.place))L.push(r.p);for(const{p}of D.perso)L.push(p);
+  for(const{x}of D.so)if(x.ownerNom&&!x.club){const o=parts.find(p=>p.key===x.owner);if(o)L.push(o)}return[...new Set(L.filter(p=>p.droitNom!==true).map(fullName))]}
 function weText(D){const{sat,sun}=weRange(),noms=$("#weNoms").value!=="none",L=[],jour=d=>pd(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
   const nbC=new Set(D.courses.flatMap(c=>c.rs.map(r=>r.p.key))).size+D.perso.length;
   L.push(pick(["🏃 Retour sur le week-end de l'Action 12 !","🔥 Quel week-end pour l'Action 12 !","💚 Le week-end en vert et sarcelle !","📣 Les nouvelles du week-end à l'Action 12"],0));
@@ -1531,6 +1590,7 @@ function renderWE(){if(!isBureau)return;const{a,b,sat,sun}=weRange(),D=weData();
   if(D.entr.length)blk.push(`<h3 style="margin-top:12px">Entraînements</h3><ul>${D.entr.map(e=>`<li>${esc(fmt(e.date))} · ${esc(e.x.titre)}${(e.x.groupe||e.x.typeEntr)?" ("+esc(e.x.groupe||e.x.typeEntr)+")":""} · ${e.n} présent${e.n>1?"s":""}</li>`).join("")}</ul>`);
   if(D.ben.length)blk.push(`<h3 style="margin-top:12px">Bénévolat</h3><ul>${D.ben.map(x=>`<li>${esc(x.x.titre)} · ${x.n} bénévole${x.n>1?"s":""}</li>`).join("")}</ul>`);
   $("#weBody").innerHTML=blk.join("")||'<p class="msg">Rien d\'enregistré ce week-end.</p>';
+  {const l=weSans(D),w=$("#weWarn");w.hidden=!l.length;w.textContent=l.length?`Pas d'accord enregistré pour citer : ${l.join(", ")}. Demandez-leur, retirez leur nom du texte ou choisissez « Sans noms ».`:""}
   const t=weText(D);if(!weDirty||t===weLast){if(document.activeElement!==$("#weTxt"))$("#weTxt").value=t;weDirty=false}weLast=t}
 $("#wePrev").addEventListener("click",()=>{weOff--;weDirty=false;renderWE()});$("#weNext").addEventListener("click",()=>{if(weOff<0)weOff++;weDirty=false;renderWE()});
 $("#weNoms").addEventListener("change",()=>{weDirty=false;renderWE()});$("#weRegen").addEventListener("click",()=>{weSeed++;weDirty=false;renderWE()});
@@ -1819,16 +1879,32 @@ var ptCur="";
 function ptSessions(){const t=today(),lim=new Date(pd(t));lim.setDate(lim.getDate()-60);const a=iso(lim),L=[];
   for(const x of Object.values(rawEv))if(cat(x)==="entr"){for(const s of seances(x,a,t))if(!s.ann)L.push({id:s.id,x:s.x,dt:s.date})}else if(x.date&&x.date>=a&&x.date<=t)L.push({id:x.id,x,dt:x.date});
   return L.sort((p,q)=>q.dt.localeCompare(p.dt))}
+/* Liste à cocher d'une séance : la section d'abord, les autres repliés. Sans pointage, les « Je viens » sont cochés. */
+function ptRows(S){const pt=(pointage[S.id]||{}).p,by=(p,q)=>fullName(p).localeCompare(fullName(q)),dans=p=>cat(S.x)==="course"||inGrp(S.x,p)||!!(pt&&pt[p.key]),
+    row=p=>{const oui=(p.presences||{})[S.id]==="oui",on=pt?!!pt[p.key]:oui;return`<label><input type="checkbox" data-pt="${esc(p.key)}" ${on?"checked":""}> <span>${esc(fullName(p))}${oui?' <span class="names">(avait dit « Je viens »)</span>':""}</span></label>`},a=parts.filter(dans).sort(by),b=parts.filter(p=>!dans(p)).sort(by);
+  return(a.map(row).join("")||'<p class="names">Personne dans cette section.</p>')+(b.length?`<details class="ptAut"><summary>Ajouter quelqu'un d'une autre section</summary>${b.map(row).join("")}</details>`:"")}
+const ptLu=box=>{const p={};for(const c of box.querySelectorAll("input[data-pt]:checked"))p[c.dataset.pt]=true;return p};
+const ptSet=(S,p)=>db.collection("pointage").doc(S.id).set({p,le:new Date().toISOString(),titre:S.x.titre||"",date:S.dt});
+/* Fenêtre d'appel ouverte depuis une séance ou une course */
+let ptbS=null;
+const ptbN=()=>{$("#ptbNb").textContent=plu(Object.keys(ptLu($("#ptbList"))).length,"présent")};
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-pto]");if(!b)return;flatten();ptbS=ptSessions().find(v=>v.id===b.dataset.pto);if(!ptbS)return;
+  $("#ptbT").textContent=ptbS.x.titre;$("#ptbD").textContent=jL(ptbS.dt)+(ptbS.x.heure?" à "+hF(ptbS.x.heure):"");$("#ptbList").innerHTML=ptRows(ptbS);$("#mPtb").textContent="";$("#ptbSave").disabled=false;ptbN();$("#ptBox").hidden=false;$("#ptBox").scrollTop=0});
+$("#ptbList").addEventListener("change",()=>{$("#mPtb").textContent="";ptbN()});
+$("#ptbClose").addEventListener("click",()=>$("#ptBox").hidden=true);
+$("#ptbSave").addEventListener("click",()=>{if(!ptbS)return;const p=ptLu($("#ptbList")),b=$("#ptbSave");b.disabled=true;$("#mPtb").textContent="Enregistrement…";
+  ptSet(ptbS,p).then(()=>$("#mPtb").textContent=plu(Object.keys(p).length,"présent enregistré","présents enregistrés")+" ✓").catch(err=>{console.error(err);$("#mPtb").textContent="Échec, réessayez."}).finally(()=>b.disabled=false)});
+const ptBtn=(x,PS)=>{const S=PS.find(v=>v.x.id===(x.tid||x.id));if(!S)return"";const n=pointage[S.id]?Object.keys(pointage[S.id].p||{}).length:-1,q=S.dt===today()?"aujourd'hui":pd(S.dt).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+  return`<button type="button" class="ptGo" data-pto="${esc(S.id)}">${n<0?`✅ Pointer les présents · ${esc(q)}`:`✅ ${esc(plu(n,"présent pointé","présents pointés"))} · ${esc(q)}`}</button>`};
 function renderPt(){const sel=$("#ptSel");if(!sel||!isBureau)return;const L=ptSessions();if(!L.some(s=>s.id===ptCur))ptCur=L[0]?L[0].id:"";
   sel.innerHTML=L.length?L.map(s=>`<option value="${esc(s.id)}" ${s.id===ptCur?"selected":""}>${esc(fmt(s.dt))} · ${esc(s.x.titre)}${cat(s.x)==="course"?" (course)":""}${pointage[s.id]?" ✓ pointé":""}</option>`).join(""):'<option value="">Aucune séance passée</option>';
   const S=L.find(s=>s.id===ptCur);if(!S){$("#ptList").innerHTML="";return}const pt=pointage[S.id];$("#ptClear").hidden=!pt;if($("#ptList").contains(document.activeElement)&&$("#ptList").dataset.id===S.id)return;$("#ptList").dataset.id=S.id;flatten();
-  const tg=parts.filter(p=>cat(S.x)==="course"||inGrp(S.x,p)).sort((p,q)=>fullName(p).localeCompare(fullName(q)));
-  $("#ptList").innerHTML=tg.length?tg.map(p=>{const oui=(p.presences||{})[S.id]==="oui",on=pt?!!(pt.p||{})[p.key]:oui;return`<label><input type="checkbox" data-pt="${esc(p.key)}" ${on?"checked":""}> ${esc(fullName(p))}${oui?' <span class="names">(avait dit « Je viens »)</span>':""}</label>`}).join(""):'<p class="names">Personne dans cette section.</p>';
+  $("#ptList").innerHTML=ptRows(S);
   $("#ptClear").hidden=!pt}
 $("#ptSel").addEventListener("change",e=>{ptCur=e.target.value;$("#mPt").textContent="";renderPt()});
-$("#ptAll").addEventListener("click",()=>{for(const c of $("#ptList").querySelectorAll("input[data-pt]"))c.checked=true});
-$("#ptSave").addEventListener("click",()=>{if(!ptCur)return;const S=ptSessions().find(s=>s.id===ptCur),p={};for(const c of $("#ptList").querySelectorAll("input[data-pt]:checked"))p[c.dataset.pt]=true;
-  db.collection("pointage").doc(ptCur).set({p,le:new Date().toISOString(),titre:S?S.x.titre:"",date:S?S.dt:""}).then(()=>$("#mPt").textContent=plu(Object.keys(p).length,"présent enregistré","présents enregistrés")+" ✓").catch(e=>$("#mPt").textContent=e&&e.code==="permission-denied"?"Refusé par Firebase : les nouvelles règles (pointage) ne sont pas encore publiées.":"Échec, réessayez.")});
+$("#ptAll").addEventListener("click",()=>{for(const c of $("#ptList").querySelectorAll(":scope>label input[data-pt]"))c.checked=true});
+$("#ptSave").addEventListener("click",()=>{if(!ptCur)return;const S=ptSessions().find(s=>s.id===ptCur),p=ptLu($("#ptList"));if(!S)return;
+  ptSet(S,p).then(()=>$("#mPt").textContent=plu(Object.keys(p).length,"présent enregistré","présents enregistrés")+" ✓").catch(e=>$("#mPt").textContent=e&&e.code==="permission-denied"?"Refusé par Firebase : les nouvelles règles (pointage) ne sont pas encore publiées.":"Échec, réessayez.")});
 $("#ptClear").addEventListener("click",()=>{if(!ptCur)return;db.collection("pointage").doc(ptCur).delete().then(()=>$("#mPt").textContent="Pointage effacé : les réponses « Je viens » comptent à nouveau.").catch(()=>$("#mPt").textContent="Échec, réessayez.")});
 
 /* ---------- Postes de bénévolat ---------- */
@@ -1862,7 +1938,7 @@ $("#plusSheet").addEventListener("click",e=>{if(e.target.id==="plusSheet"||e.tar
 $("#plInstall").addEventListener("click",()=>{plusClose();$("#btnInstall").click()});
 /* Échap ferme la fenêtre du dessus (l'aide à l'installation gère la sienne, en bas du fichier) */
 addEventListener("keydown",e=>{if(e.key!=="Escape"||e.isComposing||$("#instHelp").style.display==="flex")return;
-  if(!$("#plusSheet").hidden)plusClose();else if(!$("#relBox").hidden)$("#relBox").hidden=true;else $("#csvBox").hidden=true});
+  if(!$("#plusSheet").hidden)plusClose();else if(!$("#ptBox").hidden)$("#ptBox").hidden=true;else if(!$("#relBox").hidden)$("#relBox").hidden=true;else $("#csvBox").hidden=true});
 function renderHome(){if(!meLoaded)return;const sd=(typeof sondages!=="undefined"?sondages:[]).filter(x=>sondOpen(x)&&!sVotes[x.id+"_"+uid]);
   const sn=$("#plSondNb"),pn=$("#bnPlusNb");sn.hidden=pn.hidden=!sd.length;sn.textContent=pn.textContent=sd.length;renderNb()}
 /* Pastilles : entraînements et courses sans réponse, journées de bénévolat pas encore vues (mémorisées sur l'appareil) */
@@ -2171,12 +2247,20 @@ function renderStats(){if(!isBureau)return;const ss=seasonStart(),t=today();
   const jBen=bs.filter(b=>b.date<t).reduce((a,b)=>a+nb(b),0);
   $("#statsSub").textContent="Depuis le "+fmt(ss)+" · "+plu(parts.length,"adhérent")+" dans "+plu(adhs.length,"foyer");
   $("#statsKpi").innerHTML=[[entr.length,"entraînements passés"],[String(moyE).replace(".",","),"présents en moyenne"],[jBen,"journées de bénévolat données"],[kmTot+" km","en covoiturage"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
+  {const T={};for(const a of parts){const k=a.taille||"",o=T[k]=T[k]||[0,0];o[0]++;if(suivi(a,"mai"))o[1]++}const l=Object.keys(T).sort((a,b)=>(a?TAILLES.indexOf(a):99)-(b?TAILLES.indexOf(b):99)),tot=l.reduce((t,k)=>k?[t[0]+T[k][0],t[1]+T[k][1]]:t,[0,0]),tr=(n,o,r)=>`<tr><td>${n}</td><td class="n">${o[0]}</td><td class="n">${o[1]}</td><td class="n"><b>${r}</b></td></tr>`;
+   $("#tbMai").innerHTML=l.length?l.map(k=>k?tr(esc(k),T[k],T[k][0]-T[k][1]):tr('<span class="names">Taille non renseignée</span>',T[k],"—")).join("")+tr("<b>Total</b>",tot,tot[0]-tot[1]):'<tr><td colspan="4" class="msg">Aucun adhérent.</td></tr>'}
   $("#stEntr").innerHTML=bars(entr.slice(-16),e=>cnt(e.id),e=>lbl(e.date)+" · "+e.titre);
   $("#stCourse").innerHTML=bars(courses,c=>cnt(c.id),c=>lbl(c.date)+" · "+c.titre);
   {const pc=courses.filter(c=>c.date<=t);const rows=parts.map(a=>{const pr=a.presences||{},bv=a.benevolat||{},tE=entr.filter(e=>inGrp(rawEv[e.id.split("@")[0]]||{},a));
      return{a,e:tE.filter(e=>pr[e.id]==="oui").length,te:tE.length,c:pc.filter(c=>pr[c.id]==="oui").length,b:bs.filter(b=>b.date<t&&bv[b.id]).length}}).sort((x,y)=>y.e-x.e||y.c-x.c||y.b-x.b);
    assidRows=rows;$("#tbAssid").innerHTML=rows.map(r=>`<tr><td>${esc(fullName(r.a))}</td><td>${esc(secs(r.a).join(", "))}</td><td class="n">${r.e} / ${r.te}${r.te?` <span class="names">(${Math.round(r.e/r.te*100)} %)</span>`:""}</td><td class="n">${r.c}</td><td class="n">${r.b}</td></tr>`).join("")||'<tr><td colspan="5" class="msg">Aucun adhérent.</td></tr>'}
   $("#stBen").innerHTML=bs.length?bs.map(b=>{const n=nb(b),need=b.maxi?Math.max(n,1):Number(b.besoin)||1;return`<div class="hb" title="${esc(b.titre)} : ${n} / ${need}"><span>${esc(lbl(b.date)+" · "+b.titre)}</span><div class="bar"><i style="width:${Math.min(100,n/need*100)}%"></i></div><b>${n}/${need}</b></div>`}).join(""):'<p class="names">Rien pour le moment.</p>'}
+/* Suivi par personne, écrit par le bureau : validations/{foyer}.lic = {personne: saison} et .mai = {personne: date} */
+const FEDS=["FFA","FFS","FFPM"],suivi=(a,k)=>((valids[secHid(a)]||{})[k]||{})[secKey(a)]||"";
+const licOk=a=>suivi(a,"lic")===curS(),licDue=a=>FEDS.includes(a.typeLicence)&&!licOk(a)&&(a.paye||recuOk(secHid(a))),maiDue=a=>!!a.taille&&!suivi(a,"mai");
+$("#tbAdh").addEventListener("change",e=>{const c=e.target.closest("input[data-suivi]");if(!c)return;const[k,key]=c.dataset.suivi.split("|"),a=parts.find(p=>p.key===key);if(!a)return;const h=secHid(a),v=valids[h]||{};
+  db.collection("validations").doc(h).set({...v,[k]:{...(v[k]||{}),[secKey(a)]:c.checked?(k==="lic"?curS():today()):""}}).catch(err=>{console.error(err);c.checked=!c.checked})});
+for(const k of["#onlyLic","#onlyMai"])$(k).addEventListener("change",()=>renderB());
 const adhOpen=new Set(),adhNar=matchMedia("(max-width:760px)");adhNar.addEventListener("change",()=>renderB());
 $("#tbAdh").addEventListener("toggle",e=>{const k=e.target.dataset.adhk;if(k)adhOpen[e.target.open?"add":"delete"](k)},true);
 function renderB(){
@@ -2187,22 +2271,22 @@ function renderB(){
   $("#bSaison").textContent=sLbl(curS());{const n=adhs.filter(h=>regOf(h)).length;$("#regStat").textContent=`Signé par ${n} foyer${n>1?"s":""} sur ${adhs.length} cette saison.`;const f=$("#fRegUrl");if(f&&document.activeElement!==f.elements.url)f.elements.url.value=cfg.reglementUrl||REG_DEF}{const n=adhs.filter(tooOld).length;$("#rgpdOld").innerHTML=n?`<b>RGPD :</b> ${n} foyer${n>1?"s ont":" a"} cotisé pour la dernière fois en ${sLbl(prevS(prevS(curS())))} ou avant. Leurs données doivent être supprimées : cochez « À supprimer (RGPD) uniquement » pour les retrouver.`:"<b>RGPD :</b> les fiches sont à supprimer au plus tard une saison après la dernière cotisation. Aucun foyer concerné pour le moment."}if(!$("#btnSaison").dataset.armed)$("#btnSaison").textContent="Passer à la saison "+sLbl(nextS(curS()));
   {const c={};for(const a of parts)for(const g of secs(a))c[g]=(c[g]||0)+1;$("#grpCount").textContent=groupes().map(g=>g+" : "+(c[g]||0)).join(" · ")+" · sans section : "+parts.filter(a=>!secs(a).length).length}
   const onlyNew=$("#onlyNew").checked;$("#waCount").textContent=newcomers().length+" nouveau"+(newcomers().length>1?"x":"")+" foyer"+(newcomers().length>1?"s":"")+" à ajouter.";
-  const list=parts.filter(a=>(fullName(a)+" "+a.foyer).toLowerCase().includes(q)&&(!$("#qGrp").value||secs(a).includes($("#qGrp").value))&&(!onlyNew||!valids[a.titulaire?a.id:a.hid]?.whatsapp)&&(!$("#onlyRgpd").checked||tooOld(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))&&(!$("#onlyOld").checked||!payeOk(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))).sort((a,b)=>(a.foyer.split(" ").pop()+a.foyer).localeCompare(b.foyer.split(" ").pop()+b.foyer)||(b.titulaire-a.titulaire));
+  const list=parts.filter(a=>(fullName(a)+" "+a.foyer).toLowerCase().includes(q)&&(!$("#qGrp").value||secs(a).includes($("#qGrp").value))&&(!onlyNew||!valids[a.titulaire?a.id:a.hid]?.whatsapp)&&(!$("#onlyLic").checked||licDue(a))&&(!$("#onlyMai").checked||maiDue(a))&&(!$("#onlyRgpd").checked||tooOld(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))&&(!$("#onlyOld").checked||!payeOk(adhs.find(h=>h.id===(a.titulaire?a.id:a.hid))||{}))).sort((a,b)=>(a.foyer.split(" ").pop()+a.foyer).localeCompare(b.foyer.split(" ").pop()+b.foyer)||(b.titulaire-a.titulaire));
   const nPaye=adhs.filter(payeOk).length,vAdh=adhs.filter(a=>recuOk(a.id));
   const total=vAdh.reduce((s,a)=>s+PRIX*(1+famOf(a).length),0);
   const nCert=parts.filter(a=>{const d=pd(a.certificat);if(!d)return false;d.setFullYear(d.getFullYear()+1);return d>=new Date()}).length;
   $("#kpis").innerHTML=[[parts.length,`adhérents (${plu(adhs.length,"foyer")})`],[`${nPaye}`,"foyers déclarent avoir payé"],[`${total} €`,`encaissés (${plu(vAdh.length,"confirmé","confirmés")})`],[`${nCert}/${parts.length}`,"certificats valides"],[`${adhs.filter(h=>regOf(h)).length}/${adhs.length}`,"règlements signés (foyers)"]].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
   $("#tAdh").classList.toggle("adhN",adhNar.matches);$("#tbAdh").innerHTML=list.length?list.map(a=>{const vid=a.titulaire?a.id:a.hid,v={...(valids[vid]||{}),recu:recuOk(vid)};
     const cot=regTag(a)+" "+(!a.titulaire?`<span class="tag">Famille de ${esc(a.foyer)}</span>`:(a.paye?`<span class="tag ${v?.recu?"ok":"warn"}">${PRIX*a.nFoyer} €${a.nFoyer>1?` (${a.nFoyer} pers.)`:""}</span><div class="names">${esc(a.mode||"")} ${a.datePaiement?"le "+esc(fmt(a.datePaiement)):""}</div>`:v.recu?`<span class="tag ok">${PRIX*a.nFoyer} € reçus</span>`:`<span class="tag no">Non payée (${PRIX*a.nFoyer} €)</span>`));
-    const att=a.titulaire&&accAtt(adhs.find(h=>h.id===a.id)),tags=`${att?' <span class="tag warn">Accès à accepter</span>':""}${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}`,plus=`${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Naissance : ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}`,contact=`${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div>`,bur=`${att?`<button type="button" class="mini main" data-acc="${esc(a.id)}">Accepter</button> `:""}${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button>`;
+    const att=a.titulaire&&accAtt(adhs.find(h=>h.id===a.id)),tags=`${att?' <span class="tag warn">Accès à accepter</span>':""}${a.titulaire&&!v?.whatsapp?' <span class="tag warn">Nouveau</span>':""}${a.titulaire&&tooOld(adhs.find(h=>h.id===a.id)||{})?' <span class="tag warn">À supprimer (RGPD)</span>':""}`,plus=`${(a.typeLicence||a.licence)?`<div class="names">${esc(a.typeLicence||"Licence")}${a.licence?" · n° "+esc(a.licence):""}</div>`:""}${a.naissance?`<div class="names">Naissance : ${esc(fmt(a.naissance))}</div>`:""}${secCell(a)}`,contact=`${esc(a.email||"")}<div class="names" style="white-space:nowrap">${a.tel?`<a href="tel:${esc(String(a.tel).replace(/[^\d+]/g,""))}">${esc(fmtTel(a.tel))}</a>`:""}</div>`,bur=`${att?`<button type="button" class="mini main" data-acc="${esc(a.id)}">Accepter</button> `:""}${a.titulaire&&a.email&&okMail(String(a.email).trim().toLowerCase())?(bureauMails.includes(String(a.email).trim().toLowerCase())?'<span class="tag ok">Bureau</span> ':`<button type="button" class="mini" data-badd="${esc(String(a.email).trim().toLowerCase())}">Mettre au bureau</button> `):""}${a.titulaire?`<label class="check"><input type="checkbox" data-val="${esc(a.id)}" ${v?.recu?"checked":""}> Paiement reçu</label>`:""}${FEDS.includes(a.typeLicence)?`<label class="check"><input type="checkbox" data-suivi="lic|${esc(a.key)}" ${licOk(a)?"checked":""}> Licence ${esc(a.typeLicence)} validée</label>`:""}${a.taille?`<label class="check"><input type="checkbox" data-suivi="mai|${esc(a.key)}" ${suivi(a,"mai")?"checked":""}> Maillot ${esc(a.taille)} remis</label>`:""}<button type="button" class="mini" data-rm-adh="${esc(a.titulaire?a.id:a.hid+"|"+a.mid)}">${a.titulaire?(a.nFoyer>1?"Retirer le foyer":"Retirer"):"Retirer ce membre"}</button>`;
     if(adhNar.matches){const h=a.titulaire?a:adhs.find(z=>z.id===a.hid)||{},cd=pd(a.certificat),cok=cd?(cd.setFullYear(cd.getFullYear()+1),cd>=new Date()?1:0):-1,pill=(k,l)=>`<span class="${k>0?"ok":k?"no":"warn"}">${k>0?"✓":k?"✕":"!"} ${l}</span>`;
-      return`<tr><td colspan="5"><details class="adhL" data-adhk="${esc(a.key)}" ${adhOpen.has(a.key)?"open":""}><summary><span><b>${esc(fullName(a))}</b>${tags}<span class="pst">${pill(cok,"Certificat")}${pill(recuOk(vid)?1:a.paye?0:-1,"Cotisation")}${pill((a.titulaire?regOf(h):regCovers(h,a.mid))?1:-1,"Règlement")}</span></span></summary><div class="adhD">${plus?`<div>${plus}</div>`:""}${a.email||a.tel?`<div><small>Contact</small>${contact}</div>`:""}<div><small>Certificat</small>${certTag(a.certificat)}</div><div><small>Cotisation et règlement</small>${cot}</div><div>${bur}</div></div></details></td></tr>`}
+      return`<tr><td colspan="5"><details class="adhL" data-adhk="${esc(a.key)}" ${adhOpen.has(a.key)?"open":""}><summary><span><b>${esc(fullName(a))}</b>${tags}<span class="pst">${pill(cok,"Certificat")}${pill(recuOk(vid)?1:a.paye?0:-1,"Cotisation")}${pill((a.titulaire?regOf(h):regCovers(h,a.mid))?1:-1,"Règlement")}${FEDS.includes(a.typeLicence)?pill(licOk(a)?1:-1,"Licence"):""}</span></span></summary><div class="adhD">${plus?`<div>${plus}</div>`:""}${a.email||a.tel?`<div><small>Contact</small>${contact}</div>`:""}<div><small>Certificat</small>${certTag(a.certificat)}</div><div><small>Cotisation et règlement</small>${cot}</div><div>${bur}</div></div></details></td></tr>`}
     return`<tr><td><b>${esc(fullName(a))}</b>${tags}${plus}</td><td>${contact}</td><td>${certTag(a.certificat)}</td><td>${cot}</td><td>${bur}</td></tr>`}).join(""):parts.length?'<tr><td colspan="5" class="msg">Personne ne correspond à cette recherche.</td></tr>':'<tr><td colspan="5" class="msg">Aucun adhérent pour le moment. Partagez la page aux coureurs pour qu\'ils remplissent leur fiche.</td></tr>';
   const sorted=l=>[...l].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  const evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[],sans:[]},tg=parts.filter(a=>inGrp(x,a));for(const a of tg){const r=(a.presences||{})[x.id];(g[r]||g.sans).push(fullName(a)+(r==="oui"&&(a.formats||{})[x.id]?" ("+a.formats[x.id]+")":""))}const op=plOpen[x.id];
+  const PS=ptSessions(),evB=c=>sorted(events.filter(x=>cat(x)===c)).map(x=>{const g={oui:[],non:[],sans:[]},tg=parts.filter(a=>inGrp(x,a));for(const a of tg){const r=(a.presences||{})[x.id];(g[r]||g.sans).push(fullName(a)+(r==="oui"&&(a.formats||{})[x.id]?" ("+a.formats[x.id]+")":""))}const op=plOpen[x.id];
     return`<div class="ev${x.ann?" evX":""}">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><p>${grpTag(x)}${evMeta(x)}</p>${chgHtml(x,1)}${x.note?`<p class="names" style="white-space:pre-line">${esc(x.note)}</p>`:""}${mapLink(x)}${capaLine(x)}
     <div class="row" style="margin-top:0"><button type="button" class="tag ok tagbtn" data-pl="${esc(x.id)}|oui" aria-pressed="${op==="oui"}">${g.oui.length} présent${g.oui.length>1?"s":""} ▾</button><button type="button" class="tag no tagbtn" data-pl="${esc(x.id)}|non" aria-pressed="${op==="non"}">${g.non.length} absent${g.non.length>1?"s":""} ▾</button><button type="button" class="tag tagbtn" data-pl="${esc(x.id)}|sans" aria-pressed="${op==="sans"}">${g.sans.length} sans réponse ▾</button>${x.date>=today()&&!x.ann&&tg.length-g.oui.length-g.non.length>0?`<button type="button" class="mini" data-rel="e:${esc(x.id)}">Relancer</button>`:""}</div>
-    ${op?`<div class="fam" style="margin:6px 0"><b>${{oui:"Présents",non:"Absents",sans:"Sans réponse"}[op]} (${g[op].length})</b><p class="names" style="margin:4px 0 0">${g[op].length?esc(g[op].sort((a,b)=>a.localeCompare(b)).join(", ")):"Personne."}</p></div>`:""}${fmtBlock(x)}<div class="row">${x.date>=today()&&!x.ann?`<button type="button" data-inv="e:${esc(x.tid||x.id)}">Inviter par e-mail</button>${c==="entr"?`<button type="button" data-chgo="${esc(x.tid||x.id)}|${esc(x.prevu||x.date)}">Annuler ou déplacer</button>`:""}`:""}<button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
+    ${op?`<div class="fam" style="margin:6px 0"><b>${{oui:"Présents",non:"Absents",sans:"Sans réponse"}[op]} (${g[op].length})</b><p class="names" style="margin:4px 0 0">${g[op].length?esc(g[op].sort((a,b)=>a.localeCompare(b)).join(", ")):"Personne."}</p></div>`:""}${fmtBlock(x)}<div class="row">${ptBtn(x,PS)}${x.date>=today()&&!x.ann?`<button type="button" data-inv="e:${esc(x.tid||x.id)}">Inviter par e-mail</button>${c==="entr"?`<button type="button" data-chgo="${esc(x.tid||x.id)}|${esc(x.prevu||x.date)}">Annuler ou déplacer</button>`:""}`:""}<button type="button" data-csv="${esc(x.id)}">Télécharger le CSV (tous les inscrits)</button><button type="button" data-edit="evenements/${esc(x.tid||x.id)}">Modifier</button><button type="button" data-del="evenements/${esc(x.tid||x.id)}">${x.hebdo?"Arrêter cet entraînement":"Supprimer"}</button></div></div></div>`}).join("")||'<p class="msg">Rien de prévu. Ajoutez-en un ci-dessus.</p>';
   $("#bEntr").innerHTML=evB("entr");fillChg();lazyB("course",()=>{$("#bCourse").innerHTML=evB("course");renderPersoB();
   $("#bRes").innerHTML=sorted(events.filter(x=>cat(x)==="course"&&x.date<today())).map(x=>{const rs=parts.filter(a=>(a.resultats||{})[x.id]).map(a=>({a,r:a.resultats[x.id]})).sort((p,q)=>toSec(p.r.temps)-toSec(q.r.temps));if(!rs.length)return"";
     return`<div class="ev">${dateBox(x.date)}<div><h3>${esc(x.titre)}</h3><div class="scroll"><table><thead><tr><th>Adhérent</th><th>Format</th><th style="text-align:right">Temps</th><th style="text-align:right">Classement</th></tr></thead><tbody>${rs.map(({a,r})=>`<tr><td>${esc(fullName(a))}</td><td>${esc((a.formats||{})[x.id]||"")}</td><td class="n">${esc(r.temps||"—")}</td><td class="n">${esc(r.place||"—")}</td></tr>`).join("")}</tbody></table></div><div class="row"><button type="button" data-rescsv="${esc(x.id)}">Télécharger les résultats (CSV)</button></div></div></div>`}).join("")||'<p class="msg">Aucun résultat saisi pour le moment.</p>'});
@@ -2326,7 +2410,7 @@ $("#btnBackup").addEventListener("click",async()=>{const b=$("#btnBackup"),m=$("
   b.disabled=false;
   if(ko.length>Object.keys(SAUV).length){m.textContent="Sauvegarde impossible : vérifiez votre connexion et réessayez.";return}
   if(ko.length)all.incomplete=ko;
-  getCsv("sauvegarde-action12-"+today()+(ko.length?"-incomplete":"")+".json",JSON.stringify(all,null,1),t=>m.textContent=t+(ko.length?" Attention, il manque : "+ko.map(c=>SAUVN[c]).join(", ")+". Réessayez.":" "+plu(n,"élément enregistré","éléments enregistrés")+"."))});
+  getCsv("sauvegarde-action12-"+today()+(ko.length?"-incomplete":"")+".json",JSON.stringify(all,null,1),t=>{if(!ko.length&&t.startsWith("Fichier"))db.collection("config").doc("club").set({sauvLe:today()},{merge:true}).catch(console.error);m.textContent=t+(ko.length?" Attention, il manque : "+ko.map(c=>SAUVN[c]).join(", ")+". Réessayez.":" "+plu(n,"élément enregistré","éléments enregistrés")+".")})});
 /* Annonce : config/club.annonce = {texte, le, fin}. « fin » (facultatif) est le dernier jour d'affichage. */
 const annVive=a=>!!(a&&(a.texte||"").trim())&&!(a.fin&&a.fin<today());
 let annDirty=false,annJour=today();
@@ -2341,10 +2425,10 @@ $("#annDel").addEventListener("click",()=>pubAnn(""));
 /* Page restée ouverte la nuit : l'annonce et la semaine suivent le nouveau jour */
 setInterval(()=>{if(annJour===today()||!db)return;annJour=today();renderAnn();renderWeek()},60000);
 $("#btnCsv").addEventListener("click",()=>{
-  flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","taille","droitImage","rgpdLe","sections","mode","datePaiement","paye"];
+  flatten();const cols=["prenom","nom","naissance","email","tel","adresse","typeLicence","licence","certificat","urgNom","urgTel","taille","droitImage","droitNom","rgpdLe","sections","mode","datePaiement","paye"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const regLe=a=>{const h=a.titulaire?a:adhs.find(x=>x.id===a.hid)||{};return(a.titulaire?regOf(h):regCovers(h,a.mid))?String(regOf(h).le).slice(0,10)+" ("+regOf(h).nom+")":""};
-  const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau","reglementSigne"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non"),q(regLe(a))].join(";"))].join("\n");
+  const csv=[[...cols,"famille","titulaire","montantFoyer","recuParBureau","reglementSigne","licenceValidee","maillotRemisLe"].join(";"),...parts.map(a=>[...cols.map(c=>/tel$/i.test(c)?qTel(a[c]):c==="sections"?q(secs(a).join(", ")):q(a[c])),q(a.foyer),q(a.titulaire?"oui":"non"),q(a.titulaire?PRIX*a.nFoyer:""),q(recuOk(a.titulaire?a.id:a.hid)?"oui":"non"),q(regLe(a)),q(licOk(a)?"oui":"non"),q(suivi(a,"mai"))].join(";"))].join("\n");
   getCsv("adherents-action12-"+today()+".csv",csv,m=>$("#mCsv").textContent=m)});
 
 /* ---------- Bénévolat : enregistrer les réponses ---------- */
@@ -2445,6 +2529,10 @@ function renderTodo(){const c=$("#todoCard");if(!isBureau||!accLu.adhs||!accLu.v
   if(ce.length)row("cert","🩺",plu(ce.length,"certificat à mettre à jour","certificats à mettre à jour"),'<p class="names">La date manque dans la fiche ou elle a plus d\'un an.</p>'+ce.map(a=>li(`<b>${esc(fullName(a))}</b>${a.titulaire?"":` <span class="names">(famille de ${esc(a.foyer)})</span>`}`,certTag(a.certificat))).join("")+`<div class="row"><button type="button" data-tdcert>Leur écrire</button></div>`);
   const be=upcoming(bens).map(x=>({x,v:benVide(x)})).filter(o=>o.v.k||o.v.lib),nb=be.reduce((t,o)=>t+o.v.k,0),nl=be.reduce((t,o)=>t+o.v.lib,0);
   if(be.length)row("ben","🙌",nb?plu(nb,"bénévole à trouver","bénévoles à trouver"):plu(nl,"bénévole à placer","bénévoles à placer"),be.map(({x,v})=>li(`<b>${esc(x.titre)}</b> · ${esc(jL(x.date))}<br><span class="names">${esc([v.po.length?v.po.map(q=>`${q.t} : ${q.k}`).join(", "):v.k?`il manque ${plu(v.k,"personne")}`:"",v.lib?plu(v.lib,"bénévole libre à placer","bénévoles libres à placer"):""].filter(Boolean).join(" · "))}</span>`,v.k?`<button type="button" class="mini" data-rel="b:${esc(x.id)}">Relancer</button>`:'<a class="maplink" href="#bureau-benevolat">Placer</a>')).join(""));
+  const li_=parts.filter(licDue);
+  if(li_.length)row("lic","🪪",plu(li_.length,"licence à prendre","licences à prendre"),'<p class="names">Leur cotisation est payée ou déclarée. Une fois la licence prise auprès de la fédération, cochez « Licence validée » dans Inscription.</p>'+li_.map(a=>li(`<b>${esc(fullName(a))}</b>`,`<span class="tag">${esc(a.typeLicence)}</span>`)).join("")+'<div class="row"><button type="button" data-tdlic>Ouvrir la liste « À licencier »</button></div>');
+  const sj_=cfg.sauvLe?nJ(cfg.sauvLe,today()):-1;
+  if(sj_<0||sj_>30)row("sauv","💾",sj_<0?"Sauvegarde à faire":`Dernière sauvegarde il y a ${sj_} jours`,'<p class="names">Une copie par mois met les données du club à l\'abri. Elle se fait en un clic dans Réglages.</p><div class="row"><a class="maplink" href="#bureau-reglages">Ouvrir Réglages</a></div>');
   const se=cfg.secBureau?parts.filter(secPending):[];
   if(se.length)row("sec","🏷️",plu(se.length,"demande de section à valider","demandes de section à valider"),se.map(a=>li(`<b>${esc(fullName(a))}</b>`,esc(secReq(a).join(", ")))).join("")+'<div class="row"><a class="maplink" href="#bureau-inscription">Ouvrir la liste des adhérents</a></div>');
   const id=idees.filter(x=>!x.lu).length;
@@ -2453,6 +2541,7 @@ function renderTodo(){const c=$("#todoCard");if(!isBureau||!accLu.adhs||!accLu.v
   $("#todoList").innerHTML=R.join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-tdpaye]");if(b){const id=b.dataset.tdpaye,h=adhs.find(a=>a.id===id);b.disabled=true;
     db.collection("validations").doc(id).set({...(valids[id]||{}),recu:true,saison:curS(),le:new Date().toISOString()}).then(()=>accMsg(`Paiement de ${h?fullName(h):"ce foyer"} confirmé ✓ Une erreur ? Décochez « Paiement reçu » dans Inscription.`)).catch(err=>{console.error(err);b.disabled=false;accMsg("Échec, réessayez.",1)});return}
+  if(e.target.closest("button[data-tdlic]")){for(const k of["#onlyNew","#onlyOld","#onlyRgpd","#onlyMai"])$(k).checked=false;$("#q").value="";$("#qGrp").value="";$("#onlyLic").checked=true;renderB();location.hash="bureau-inscription";return}
   if(!e.target.closest("button[data-tdcert]"))return;flatten();
   relOpen({titre:"Certificats à mettre à jour",sub:"Votre certificat médical",tg:parts.filter(certKo),L:["Bonjour,","","Dans l'appli du club, la date de votre certificat médical ou de votre PPS (ou celle d'un membre de votre famille) manque ou a plus d'un an.","","Merci de la mettre à jour dans votre fiche, onglet Inscription :",appUrl()+"#inscription","","Sportivement,","Le bureau d'Action 12"]})});
 
@@ -2484,7 +2573,10 @@ const accAtt=h=>!!h&&!!(accLu.valids&&accLu.cfg&&cfg.accesLe)&&(valids[h.id]||{}
 function accSet(id){return db.collection("validations").doc(id).set({accepte:true,accepteLe:today()},{merge:true})}
 /* Fait par le bureau, à l'ouverture : 1. la première fois, tous les adhérents déjà inscrits sont acceptés d'office ;
    2. les réglages utiles à l'inscription sont recopiés dans config/public, lisible par un compte pas encore accepté. */
+addEventListener("a12srv",()=>accSync());
 async function accSync(){
+  /* Jamais à partir de la seule copie de l'appareil : elle peut être ancienne ou incomplète */
+  if(window.a12Net&&!window.a12Net.srv)return;
   if(!isBureau||!accLu.cfg||!accLu.adhs||!accLu.valids)return;
   if(!cfg.accesLe&&!accOnce){accOnce=true;
     try{await Promise.all(adhs.filter(a=>(valids[a.id]||{}).accepte!==true).map(a=>accSet(a.id)));await db.collection("config").doc("club").set({accesLe:new Date().toISOString()},{merge:true})}
@@ -2588,9 +2680,12 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db=d;uid=await user.id();
   isBureau=!!(await user.canEdit());isMembre=isBureau||!!(await user.accepte());
   $("#navB").hidden=!isBureau;show();
-  db.collection("adherents").doc(uid).onSnapshot(s=>{
+  /* Avec du réseau, on attend la fiche du serveur (4 s au plus) avant de laisser répondre */
+  let meTm=0,meDer=null;const mePose=s=>{clearTimeout(meTm);const d=s.exists?{...s.data()}:{};if(meDer&&memeV(d,meDer)&&memeV(d,me))return;meDer=JSON.parse(JSON.stringify(d));me=d;meBase=JSON.parse(JSON.stringify(d));meLoaded=true;fillForms();renderC()};
+  db.collection("adherents").doc(uid).onSnapshot({includeMetadataChanges:true},s=>{
     if(s.metadata?.fromCache&&!s.exists&&!meLoaded)return;
-    me=s.exists?{...s.data()}:{};meLoaded=true;fillForms();renderC();
+    if(s.metadata?.fromCache&&!meLoaded&&navigator.onLine){clearTimeout(meTm);meTm=setTimeout(()=>mePose(s),4000);return}
+    mePose(s);
   },e=>{console.error(e);meLoaded=true;fillForms();renderC()});
   db.collection("validations").doc(uid).onSnapshot(s=>{myVal=s.exists?s.data():{};secStateUpd();renderC();if(!isMembre&&myVal.accepte===true)accOuvre()},()=>{});
   if(!isMembre){db.collection("config").doc("public").onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};fillGrpSel();if(meLoaded)fillForms();renderC()},()=>{});renderC();return}
@@ -2598,7 +2693,7 @@ const timer=setTimeout(()=>{$("#loading").textContent="La connexion prend du tem
   db.collection("voitures").onSnapshot(s=>{cars={};for(const x of s.docs)cars[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("passagers").onSnapshot(s=>{pass={};for(const x of s.docs)pass[x.id]=x.data();renderCov();renderCovB()},console.error);
   db.collection("sorties").onSnapshot(s=>{sorties=s.docs.map(x=>({...x.data(),id:x.id}));renderSort();renderPhSend();renderCov();renderCovB();renderCal();renderChal();try{renderAgenda()}catch(e){}},console.error);
-  db.collection("pointage").onSnapshot(s=>{pointage={};for(const x of s.docs)pointage[x.id]=x.data();renderChal();if(isBureau)renderChalB()},console.error);
+  db.collection("pointage").onSnapshot(s=>{pointage={};for(const x of s.docs)pointage[x.id]=x.data();renderChal();if(isBureau){renderChalB();renderB()}},console.error);
   db.collection("sondages").onSnapshot(s=>{sondages=s.docs.map(x=>({...x.data(),id:x.id}));renderSond()},e=>{console.error(e);const m='<p class="notice" style="padding:12px 14px">Les sondages ne sont pas encore activés : le bureau doit publier les nouvelles règles Firebase.</p>';$("#lSond").innerHTML=m;$("#bSond").innerHTML=m});
   db.collection("sondVotes").onSnapshot(s=>{sVotes={};for(const x of s.docs)sVotes[x.id]=x.data();renderSond()},console.error);
   db.collection("biblio").onSnapshot(s=>{biblio=s.docs.map(x=>({...x.data(),id:x.id}));renderBib()},console.error);
